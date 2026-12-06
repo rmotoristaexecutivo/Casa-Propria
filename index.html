@@ -492,6 +492,7 @@ input.cr-data:disabled{opacity:.4}
         <button role="menuitem" id="btnNuvem" onclick="fecharMenu(); abrirNuvem()">Sincronização na nuvem</button>
         <button role="menuitem" onclick="fecharMenu(); exportar()">Baixar backup</button>
         <button role="menuitem" onclick="fecharMenu(); document.getElementById('arqImp').click()">Restaurar backup</button>
+        <button role="menuitem" onclick="fecharMenu(); abrirCopias()">Cópias de segurança</button>
         <div class="sep"></div>
         <div class="rot-menu">Tela</div>
         <button role="menuitem" onclick="todosCartoes(true)">Abrir todos os blocos</button>
@@ -500,7 +501,7 @@ input.cr-data:disabled{opacity:.4}
         <button role="menuitem" onclick="fecharMenu(); window.print()">Imprimir</button>
       </div>
     </div>
-    <input type="file" id="arqImp" accept=".json" style="display:none" onchange="importar(this)">
+    <input type="file" id="arqImp" style="display:none" onchange="importar(this)">
   </div>
 </header>
 
@@ -673,7 +674,7 @@ input.cr-data:disabled{opacity:.4}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-11-13-m';
+const VERSAO = '2026-12-06-c';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
@@ -715,9 +716,9 @@ function esc(s){
   return String(s===undefined||s===null?'':s)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function toast(msg){
+function toast(msg, ms){
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 2200);
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), ms || 2200);
 }
 
 /* =========================================================
@@ -773,18 +774,90 @@ function exportar(){
   setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
   toast('Backup baixado');
 }
+/* O navegador do celular consegue guardar dados? (arquivo aberto direto pelo gerenciador de arquivos muitas vezes não consegue) */
+function armazenamentoOk(){
+  try{ localStorage.setItem(CHAVE+'-teste','1'); const ok = localStorage.getItem(CHAVE+'-teste') === '1'; localStorage.removeItem(CHAVE+'-teste'); return ok; }
+  catch(e){ return false; }
+}
+function avisoArmazenamento(){
+  if(armazenamentoOk() || document.getElementById('avisoArm')) return;
+  const d = document.createElement('div'); d.id = 'avisoArm';
+  d.style.cssText = 'position:sticky;top:0;z-index:50;background:#b3261e;color:#fff;padding:10px 14px;font-size:14px;line-height:1.4';
+  d.innerHTML = '<strong>Este navegador não guarda os dados.</strong> Você abriu o arquivo direto do celular. Abra o app pelo endereço do GitHub Pages (https://rmotoristaexecutivo.github.io/Casa-Propria/) e entre na Nuvem, ou use o Chrome para abrir o arquivo.';
+  document.body.insertBefore(d, document.body.firstChild);
+}
+function resumoDados(d){
+  const q = k => Array.isArray(d[k]) ? d[k].length : 0;
+  return q('entradas') + ' entradas, ' + q('custos') + ' custos, ' + q('itens') + ' itens da reforma, ' + q('cronograma') + ' parcelas, ' + q('amortiz') + ' amortizações';
+}
+/* Cópias de segurança automáticas: antes de qualquer troca de dados (restaurar backup, baixar da nuvem)
+   o conteúdo atual é guardado neste navegador. Ficam as 4 mais recentes. */
+const CH_COPIAS = CHAVE + '-copias';
+function listaCopias(){ try{ return JSON.parse(localStorage.getItem(CH_COPIAS) || '[]'); }catch(e){ return []; } }
+function guardarCopia(motivo){
+  try{
+    if(projetoVazio(D)) return;
+    const bruto = JSON.stringify(D), lista = listaCopias();
+    if(lista.length && lista[0].bruto === bruto) return;
+    lista.unshift({quando:new Date().toISOString(), motivo:motivo, resumo:resumoDados(D), bruto:bruto});
+    while(lista.length > 4) lista.pop();
+    localStorage.setItem(CH_COPIAS, JSON.stringify(lista));
+  }catch(e){}
+}
+function abrirCopias(){
+  ctx = {tipo:'nuvem', id:null};
+  const lista = listaCopias();
+  const corpo = lista.length
+    ? '<p style="margin:0 0 12px">Antes de cada restauração de backup ou download da nuvem, este navegador guarda uma cópia do que estava no app. Escolha uma para voltar.</p>' +
+      lista.map((c,i) => '<div class="aviso ok" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
+        '<div><strong>' + new Date(c.quando).toLocaleString('pt-BR') + '</strong> · ' + esc(c.motivo) + '<br><span class="dica">' + esc(c.resumo) + '</span></div>' +
+        '<button class="btn" onclick="restaurarCopia(' + i + ')">Voltar para esta</button></div>').join('')
+    : '<p class="vazio">Ainda não há cópias neste navegador. Elas passam a ser criadas a partir desta versão do app.</p>';
+  abrirModal('Cópias de segurança', corpo, false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Fechar';
+}
+function restaurarCopia(i){
+  const c = listaCopias()[i]; if(!c) return;
+  guardarCopia('antes de voltar a uma cópia');
+  adotarRemoto(JSON.parse(c.bruto), new Date().toISOString());
+  salvar(); fecharModal();
+  toast('Cópia restaurada: ' + resumoDados(D), 6000);
+}
+/* Aceita o backup deste app e também variações (BOM, texto duplo, dados dentro de outra chave). */
+function lerBackup(texto){
+  let v = String(texto).replace(/^﻿/, '').trim();
+  for(let t = 0; t < 3 && typeof v === 'string'; t++) v = JSON.parse(v);
+  if(v && typeof v === 'object' && !Array.isArray(v) && !('entradas' in v) && !('imovel' in v)){
+    const dentro = ['dados','D','data','backup'].map(k => v[k]).find(x => x && typeof x === 'object');
+    if(dentro) v = dentro;
+  }
+  if(!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('não é um objeto de dados');
+  if(!('entradas' in v || 'imovel' in v || 'fin' in v || 'itens' in v || 'cronograma' in v)) throw new Error('não parece um backup deste app');
+  return v;
+}
+/* Sem confirm(): vários navegadores de celular bloqueiam essa janela e o botão parece não fazer nada.
+   Os dados que estavam antes ficam guardados numa cópia de segurança. */
 function importar(input){
   const f = input.files && input.files[0]; if(!f) return;
   const r = new FileReader();
+  r.onerror = () => { toast('Não consegui ler o arquivo'); input.value = ''; };
   r.onload = () => {
     try{
-      const novo = JSON.parse(r.result);
-      if(!confirm('Isso substitui todos os dados atuais deste navegador. Continuar?')) return;
+      const novo = lerBackup(r.result);
+      if(projetoVazio(novo) && !projetoVazio(D)){ toast('Este backup está vazio — não restaurei, para não apagar o que você já tem aqui.', 7000); input.value = ''; return; }
+      guardarCopia('antes de restaurar backup');
       D = Object.assign(JSON.parse(JSON.stringify(D_VAZIO)), novo);
       ['entradas','custos','itens','comodos','amortiz','cronograma'].forEach(k => { if(!Array.isArray(D[k])) D[k] = []; });
+      if(!D.comodos.length) D.comodos = COMODOS_PADRAO.map(nome => ({id:uid(), nome:nome, larg:'', comp:'', orcado:0}));
+      if(!D.imovel || typeof D.imovel !== 'object') D.imovel = {};
+      if(!D.fin || typeof D.fin !== 'object') D.fin = {};
       migrarEntradas();
-      salvar(); tudo(); toast('Backup restaurado');
-    }catch(e){ alert('Arquivo inválido. Escolha um backup baixado por este aplicativo.'); }
+      salvar(); tudo();
+      toast('Backup restaurado: ' + resumoDados(D), 6000);
+      if(!armazenamentoOk()) avisoArmazenamento();
+    }catch(e){
+      toast('Arquivo inválido: ' + (e && e.message ? e.message : 'não foi possível ler'), 6000);
+    }
     input.value = '';
   };
   r.readAsText(f);
@@ -2544,6 +2617,16 @@ function statusNuvem(texto, classe){
   el.textContent = texto;
   el.className = 'nuvem' + (classe ? ' ' + classe : '');
 }
+/* Separa falha de rede (Supabase inacessível, projeto pausado, URL errada) de erro ao processar os dados. */
+function erroNuvem(e){
+  const msg = String((e && e.message) || e || '');
+  const rede = (e instanceof TypeError) && /fetch|network|load failed|failed to/i.test(msg);
+  SB.diag = rede
+    ? 'Não consegui falar com ' + SB.url + ' (' + msg + '). Verifique no painel do Supabase se o projeto não está pausado — o plano gratuito pausa depois de cerca de 1 semana sem uso — e se a URL está certa.'
+    : 'Erro ao processar os dados da nuvem: ' + msg;
+  statusNuvem(rede ? 'sem conexão' : 'erro nos dados', 'erro');
+  try{ console.error('nuvem:', e); }catch(_){}
+}
 function statusPadrao(){
   if(!SB.url || !SB.key) return statusNuvem('só neste aparelho');
   if(!SB.tok) return statusNuvem('nuvem configurada — falta entrar', 'pend');
@@ -2622,7 +2705,7 @@ async function nuvemEnviar(silencioso){
     SB.ultimo = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     statusPadrao();
     return true;
-  }catch(e){ statusNuvem('sem conexão', 'erro'); return false; }
+  }catch(e){ erroNuvem(e); return false; }
 }
 function nuvemAgendar(){
   if(!sbLigado()) return;
@@ -2683,10 +2766,11 @@ async function nuvemBaixar(forcar){
     statusPadrao();
     _ultimoPull = Date.now();
     _pullFeito = true;
-  }catch(e){ statusNuvem('sem conexão', 'erro'); }
+  }catch(e){ erroNuvem(e); }
   finally{ _pullando = false; }
 }
 function adotarRemoto(dados, ts){
+  guardarCopia('antes de trocar pelos dados da nuvem/cópia');
   D = Object.assign(JSON.parse(JSON.stringify(D_VAZIO)), dados||{});
   ['entradas','custos','itens','comodos','amortiz','cronograma'].forEach(k => { if(!Array.isArray(D[k])) D[k] = []; });
   migrarEntradas();
@@ -2905,6 +2989,7 @@ function tudo(){
   if(rv) rv.textContent = 'versão ' + VERSAO;
   sbCarregarCfg();
   statusPadrao();
+  avisoArmazenamento();
   if(sbLigado()) nuvemBaixar(false);
 })();
 </script>
