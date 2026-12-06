@@ -547,7 +547,15 @@ input.cr-data:disabled{opacity:.4}
 .venc .dt{font:700 12px "JetBrains Mono",monospace; color:var(--tinta2); min-width:46px; text-align:center}
 .venc.atraso .dt{color:var(--alerta)}
 .venc .tx b{display:block; font-size:13.5px} .venc .tx span{font-size:12px; color:var(--tinta3)}
-.venc .vl{font:700 13.5px "JetBrains Mono",monospace}
+.venc{cursor:pointer; transition:transform .1s, box-shadow .1s}
+.venc:hover{box-shadow:0 3px 12px rgba(0,0,0,.12); transform:translateY(-1px)} .venc:active{transform:scale(.99)}
+.venc .vl{font:700 13.5px "JetBrains Mono",monospace; display:flex; align-items:center; gap:9px}
+.venc .go{font-size:22px; color:var(--tinta3); line-height:1}
+@keyframes flashbg{0%,55%{background:#FDE68A; box-shadow:0 0 0 3px #F59E0B} 100%{background:transparent; box-shadow:0 0 0 0 transparent}}
+tr.flash > td{animation:flashbg 2.4s ease-out}
+.sanfona.flash, .painel-parc.flash{animation:flashbg 2.4s ease-out}
+html[data-tema="escuro"] tr.flash > td{animation-name:flashbgd}
+@keyframes flashbgd{0%,55%{background:#4B3B0B} 100%{background:transparent}}
 .fin-mini{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
 .fin-mini .donut{width:132px; height:132px}
 .fin-mini .fm{display:flex; flex-direction:column; gap:9px; flex:1; min-width:170px}
@@ -828,7 +836,7 @@ a.btn.primario{color:#fff}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-i';
+const VERSAO = '2026-12-06-j';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
@@ -1686,7 +1694,7 @@ function linhaEntrada(e){
     : (pagas === q ? '<span class="tag pago">pago</span>'
       : '<span class="tag plan">'+pagas+' de '+q+' pagas</span>');
 
-  let h = '<tr>' +
+  let h = '<tr id="ent-'+e.id+'">' +
     '<td onclick="abrirEntrada(\''+e.id+'\')" style="cursor:pointer"><strong>'+esc(e.desc||e.tipo||'Entrada')+'</strong>' +
       '<div style="font-size:12px;color:var(--tinta3)">'+esc(e.tipo||'')+'</div></td>' +
     '<td>'+esc(e.forma||'—')+'</td>' +
@@ -3757,15 +3765,43 @@ function fluxoHome(){
 }
 function pendenciasHome(max){
   const L = [];
-  D.entradas.forEach(e => { const q = qtdParcelas(e); garantirParcelas(e).forEach((p, i) => { if(!p.pago) L.push({d:p.venc, o:'Entrada', q:(e.desc || e.tipo || 'Entrada') + (q > 1 ? ' ' + (i+1) + '/' + q : ''), v:valorParcela(e, i), cor:'var(--c2)'}); }); });
-  D.custos.filter(c => !c.pago && n(c.valor) > 0).forEach(c => L.push({d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor), cor:'var(--c4)'}));
+  D.entradas.forEach(e => { const q = qtdParcelas(e); garantirParcelas(e).forEach((p, i) => { if(!p.pago) L.push({d:p.venc, o:'Entrada', q:(e.desc || e.tipo || 'Entrada') + (q > 1 ? ' ' + (i+1) + '/' + q : ''), v:valorParcela(e, i), cor:'var(--c2)', ir:['entrada', e.id]}); }); });
+  D.custos.filter(c => !c.pago && n(c.valor) > 0).forEach(c => L.push({d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor), cor:'var(--c4)', ir:['custo', c.id]}));
   itensAtivos().forEach(i => {
-    if(itemParcelado(i)){ const q = itemQtdParc(i); itemGarantirParcelas(i).forEach((p, k) => { if(!p.pago) L.push({d:p.venc, o:'Produtos', q:i.desc + ' ' + (k+1) + '/' + q, v:itemValorParcela(i, k), cor:'var(--c3)'}); }); }
-    else if(!i.pago) L.push({d:i.data, o:'Produtos', q:i.desc, v:totalItem(i), cor:'var(--c3)'});
+    if(itemParcelado(i)){ const q = itemQtdParc(i); itemGarantirParcelas(i).forEach((p, k) => { if(!p.pago) L.push({d:p.venc, o:'Produtos', q:i.desc + ' ' + (k+1) + '/' + q, v:itemValorParcela(i, k), cor:'var(--c3)', ir:['item', i.id]}); }); }
+    else if(!i.pago) L.push({d:i.data, o:'Produtos', q:i.desc, v:totalItem(i), cor:'var(--c3)', ir:['item', i.id]});
   });
-  cronoAtivas().filter(r => !r.pago).slice(0, 2).forEach(r => L.push({d:r.venc, o:'Financiamento', q:'Parcela ' + r.n, v:n(r.enc), cor:'var(--c1)'}));
-  Object.keys(D.condominio || {}).sort().forEach(k => { const c = D.condominio[k]; if(c && !c.pago && condTotal(c) > 0) L.push({d:c.venc || (k + '-01'), o:'Condomínio', q:MESES_NOME[+k.slice(5) - 1] + '/' + k.slice(0, 4), v:condTotal(c), cor:'var(--c6)'}); });
+  cronoAtivas().filter(r => !r.pago).slice(0, 2).forEach(r => L.push({d:r.venc, o:'Financiamento', q:'Parcela ' + r.n, v:n(r.enc), cor:'var(--c1)', ir:['crono', r.n]}));
+  Object.keys(D.condominio || {}).sort().forEach(k => { const c = D.condominio[k]; if(c && !c.pago && condTotal(c) > 0) L.push({d:c.venc || (k + '-01'), o:'Condomínio', q:MESES_NOME[+k.slice(5) - 1] + '/' + k.slice(0, 4), v:condTotal(c), cor:'var(--c6)', ir:['cond', k]}); });
   return L.filter(x => x.d).sort((a, b) => String(a.d).localeCompare(String(b.d))).slice(0, max);
+}
+/* Leva do painel inicial ao lugar onde o lançamento mora, já aberto e destacado. */
+function abrirCartaoDe(seletor){
+  const el = document.querySelector(seletor), c = el && el.closest('.cartao');
+  if(c && c.dataset.cartao){ cartoesAbertos[c.dataset.cartao] = true; gravarAbertos(); c.classList.remove('recolhido'); }
+}
+function destacar(el){
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 2600);
+}
+function irOrigem(tipo, id){
+  if(tipo === 'entrada'){
+    irAba('fin'); entradasAbertas[id] = true; renderEntradas(); blindarAutofill($('#tbEntradas')); abrirCartaoDe('#tbEntradas');
+    setTimeout(() => { const tr = document.getElementById('ent-' + id); destacar(tr && tr.nextElementSibling && tr.nextElementSibling.classList.contains('det') ? tr.nextElementSibling : tr); }, 120);
+  } else if(tipo === 'custo'){
+    irAba('fin'); abrirCartaoDe('#tbEntradas'); setTimeout(() => abrirCusto(id), 120);
+  } else if(tipo === 'item'){
+    irAba('ref'); setTimeout(() => abrirItem(id), 120);
+  } else if(tipo === 'crono'){
+    const num = +id, r = D.cronograma.find(x => x.n === num);
+    irAba('fin'); cronoFiltro = 'ativas'; if(r) cronoAnosAbertos[String(r.venc).slice(0, 4)] = true;
+    renderCronograma(); abrirCartaoDe('#cronoLista');
+    setTimeout(() => { const inp = document.querySelector('#cronoLista input[aria-label="Parcela ' + num + ' paga"]'); destacar(inp && inp.closest('tr')); }, 150);
+  } else if(tipo === 'cond'){
+    irAba('con'); condAno = +String(id).slice(0, 4); setTimeout(() => { condIr(id); const el = document.getElementById('cm-' + id); if(el) destacar(el); }, 120);
+  }
 }
 function renderInicio(){
   const pg = document.getElementById('pg-ini'); if(!pg || pg.hidden) return;
@@ -3819,8 +3855,8 @@ function renderInicio(){
   } else pFin = '<p class="vazio">Importe a planilha de parcelas na tela de Financiamento para acompanhar o saldo devedor.</p>';
   const venc = pendenciasHome(7), h = hojeISO();
   const pVenc = venc.length
-    ? '<div class="venc-lista">' + venc.map(v => '<div class="venc' + (v.d < h ? ' atraso' : '') + '" style="--vc:' + v.cor + '"><span class="dt">' + dataBR(v.d).slice(0, 5) + '<br>' + String(v.d).slice(0, 4) + '</span>' +
-        '<span class="tx"><b>' + esc(v.q) + '</b><span>' + esc(v.o) + (v.d < h ? ' · vencido ⚠' : '') + '</span></span><span class="vl">' + moeda(v.v) + '</span></div>').join('') + '</div>'
+    ? '<div class="venc-lista">' + venc.map(v => '<div class="venc' + (v.d < h ? ' atraso' : '') + '" style="--vc:' + v.cor + '" role="button" tabindex="0" title="Abrir no lugar de origem" onclick="irOrigem(\'' + v.ir[0] + '\',\'' + v.ir[1] + '\')" onkeydown="if(event.key===\'Enter\')irOrigem(\'' + v.ir[0] + '\',\'' + v.ir[1] + '\')"><span class="dt">' + dataBR(v.d).slice(0, 5) + '<br>' + String(v.d).slice(0, 4) + '</span>' +
+        '<span class="tx"><b>' + esc(v.q) + '</b><span>' + esc(v.o) + (v.d < h ? ' · vencido ⚠' : '') + '</span></span><span class="vl">' + moeda(v.v) + '<span class="go">›</span></span></div>').join('') + '</div>'
     : '<p class="vazio">Nada em aberto com data de vencimento.</p>';
   document.getElementById('iniPaineis').innerHTML =
     '<div class="painel" style="--cc:var(--c1)"><h3>Para onde vai o dinheiro</h3>' + pDonut + '</div>' +
