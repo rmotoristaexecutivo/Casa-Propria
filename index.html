@@ -594,6 +594,49 @@ a.btn{text-decoration:none; display:inline-flex; align-items:center; justify-con
 a.btn.primario{color:#fff}
 .cond-acoes{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
 @media (max-width:540px){ .cond-faixa{grid-template-columns:repeat(6,1fr)} .cond-linha{grid-template-columns:1fr 104px 34px} }
+/* ---------- relatório em PDF ---------- */
+#relatorio{display:none}
+#relatorio.on{display:block; position:fixed; inset:0; z-index:9000; background:#D1D5DB; overflow:auto; -webkit-overflow-scrolling:touch}
+.rel-barra{position:sticky; top:0; z-index:2; background:#111827; color:#fff; padding:10px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.rel-barra .btn{background:#fff; color:#111827; border-color:#fff}
+.rel-barra .btn.primario{background:#16A34A; color:#fff; border-color:#16A34A}
+.rel-barra label{font-size:13px; display:flex; gap:8px; align-items:center; color:#fff; text-transform:none; letter-spacing:0; font-weight:600}
+.rel-barra label input{width:18px; height:18px; flex:none}
+.rel-barra .dica{color:#CBD5E1; font-size:12px; flex-basis:100%}
+.rel-folha{background:#fff; color:#111; max-width:920px; margin:14px auto; padding:26px 28px; font:12.5px/1.4 Inter,Arial,sans-serif; box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.rel-folha h1{font:800 24px "Bricolage Grotesque",Arial,sans-serif; margin:0 0 2px}
+.rel-folha .rel-sub{color:#555; margin:0 0 14px}
+.rel-folha h2{font:800 15px "Bricolage Grotesque",Arial,sans-serif; margin:22px 0 7px; padding:5px 9px; background:#EEF2FF; border-left:5px solid #4F46E5; break-after:avoid}
+.rel-folha h3{font:700 12.5px Arial,sans-serif; margin:12px 0 4px; color:#333; break-after:avoid}
+.rel-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0}
+.rel-kpi{border:1px solid #CBD5E1; border-radius:8px; padding:8px 10px}
+.rel-kpi span{display:block; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#555; font-weight:700}
+.rel-kpi b{display:block; font:700 16px "JetBrains Mono",monospace; margin-top:2px}
+.rel-kpi small{color:#555; font-size:11px}
+.rel-dl{display:grid; grid-template-columns:repeat(2,1fr); gap:3px 18px}
+.rel-dl div{border-bottom:1px dotted #CBD5E1; padding:2px 0; display:flex; gap:8px; justify-content:space-between}
+.rel-dl span{color:#555} .rel-dl b{text-align:right; font-weight:600}
+table.rt{width:100%; border-collapse:collapse; font-size:11px; margin:3px 0 6px}
+table.rt th{background:#F1F5F9; text-align:left; padding:4px 6px; border-bottom:1.5px solid #94A3B8; font-size:10px; text-transform:uppercase; letter-spacing:.04em}
+table.rt td{padding:3px 6px; border-bottom:1px solid #E2E8F0; vertical-align:top}
+table.rt th.n, table.rt td.n{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+table.rt tfoot td{font-weight:700; border-top:1.5px solid #94A3B8; background:#F8FAFC}
+table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
+.rel-folha .ok{color:#15803D; font-weight:700} .rel-folha .ab{color:#B45309; font-weight:700} .rel-folha .at{color:#B91C1C; font-weight:700}
+.rel-folha .peq{color:#555; font-size:10.5px}
+.rel-folha .vz{color:#777; font-style:italic; margin:4px 0}
+.rel-rodape{margin-top:18px; padding-top:8px; border-top:1px solid #CBD5E1; color:#555; font-size:10.5px}
+@media (max-width:640px){ .rel-folha{padding:14px 12px; margin:0} .rel-kpis{grid-template-columns:1fr 1fr} .rel-dl{grid-template-columns:1fr} .rel-folha{overflow-x:auto} }
+@page{size:A4; margin:12mm}
+@media print{
+  body.imprimindo{overflow:visible !important; height:auto !important; background:#fff !important; background-image:none !important}
+  body.imprimindo > *:not(#relatorio){display:none !important}
+  #relatorio.on{position:static; background:#fff; overflow:visible; display:block}
+  .rel-barra{display:none !important}
+  .rel-folha{max-width:none; margin:0; padding:0; box-shadow:none; font-size:10.5pt}
+  .rel-folha *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .rel-folha h2{break-after:avoid} .rel-sec-quebra{break-before:page}
+}
 @media print{
   body{background:#fff; background-image:none; padding:0; color:#000}
   .menu-wrap,nav.abas,.chips,.btn,.nuvem{display:none !important}
@@ -619,6 +662,7 @@ a.btn.primario{color:#fff}
       <div class="menu" id="menuTopo" role="menu">
         <div class="rot-menu">Dados</div>
         <button role="menuitem" id="btnNuvem" onclick="fecharMenu(); abrirNuvem()">Sincronização na nuvem</button>
+        <button role="menuitem" onclick="fecharMenu(); abrirRelatorio()">Exportar PDF (relatório completo)</button>
         <button role="menuitem" onclick="fecharMenu(); exportar()">Baixar backup</button>
         <button role="menuitem" onclick="fecharMenu(); document.getElementById('arqImp').click()">Restaurar backup</button>
         <button role="menuitem" onclick="fecharMenu(); abrirCopias()">Cópias de segurança</button>
@@ -836,7 +880,7 @@ a.btn.primario{color:#fff}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-j';
+const VERSAO = '2026-12-06-k';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
@@ -3826,6 +3870,7 @@ function renderInicio(){
       {href:u, go:u ? 'ABRIR PASTA ›' : 'DEFINIR PASTA ›', edit:u ? "editarPasta('" + k + "')" : ''});
   }).join('');
   document.getElementById('iniFerr').innerHTML =
+    tile('#B91C1C', '📄', 'Relatório em PDF', 'Tudo que foi pago e o que falta — para guardar ou imprimir', 'abrirRelatorio()') +
     tile('#475569', '☁️', 'Sincronização', 'Nuvem e outros aparelhos', 'abrirNuvem()') +
     tile('#475569', '💾', 'Baixar backup', 'Cópia completa em arquivo .json', 'exportar()') +
     tile('#475569', '🛟', 'Cópias de segurança', 'Voltar a uma versão anterior', 'abrirCopias()');
@@ -3864,6 +3909,200 @@ function renderInicio(){
     '<div class="painel larga" style="--cc:var(--c5)"><h3>Saídas por mês</h3>' + pFluxo + '</div>' +
     '<div class="painel larga" style="--cc:var(--c4)"><h3>Próximos vencimentos</h3>' + pVenc + '</div>';
 }
+
+/* =========================================================
+   Relatório completo em PDF (tela própria, pronta para "Salvar como PDF" / imprimir)
+   ========================================================= */
+let relCompleto = false;
+function abrirRelatorio(){
+  let el = document.getElementById('relatorio');
+  if(!el){ el = document.createElement('div'); el.id = 'relatorio'; document.body.appendChild(el); }
+  el.innerHTML = relHtml();
+  el.classList.add('on'); document.body.classList.add('imprimindo'); document.body.style.overflow = 'hidden';
+  el.scrollTop = 0;
+}
+function fecharRelatorio(){
+  const el = document.getElementById('relatorio'); if(el) el.classList.remove('on');
+  document.body.classList.remove('imprimindo'); document.body.style.overflow = '';
+}
+function relCompletoSet(v){
+  relCompleto = !!v;
+  const el = document.getElementById('relatorio'), top = el ? el.scrollTop : 0;
+  if(el){ el.innerHTML = relHtml(); el.scrollTop = top; }
+}
+function imprimirRelatorio(){
+  try{ window.print(); }catch(e){ toast('Este aparelho não abriu a impressão — use o menu do navegador > Imprimir'); }
+}
+const relSit = {
+  pago:(d) => '<span class="ok">pago' + (d ? ' em ' + dataBR(d) : '') + '</span>',
+  ab:(venc) => (venc && venc < hojeISO()) ? '<span class="at">vencido</span>' : '<span class="ab">a pagar</span>'
+};
+function relTab(cab, linhas, foot){
+  if(!linhas.length) return '<p class="vz">Nenhum lançamento.</p>';
+  return '<table class="rt"><thead><tr>' + cab.map(c => '<th' + (c.n ? ' class="n"' : '') + '>' + c.t + '</th>').join('') + '</tr></thead><tbody>' +
+    linhas.map(r => '<tr>' + r.map((c, i) => '<td' + (cab[i] && cab[i].n ? ' class="n"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody>' +
+    (foot ? '<tfoot><tr>' + foot.map((c, i) => '<td' + (cab[i] && cab[i].n ? ' class="n"' : '') + '>' + c + '</td>').join('') + '</tr></tfoot>' : '') + '</table>';
+}
+function relDL(campos, dados){
+  const lista = campos.filter(f => { const v = dados[f.k]; return v !== undefined && v !== null && String(v).trim() !== ''; });
+  if(!lista.length) return '<p class="vz">Nada preenchido.</p>';
+  return '<div class="rel-dl">' + lista.map(f => {
+    let v = dados[f.k];
+    if(f.m) v = moeda(v); else if(f.t === 'date') v = dataBR(v); else v = esc(v);
+    return '<div' + (f.t === 'textarea' ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(f.l) + '</span><b>' + v + '</b></div>';
+  }).join('') + '</div>';
+}
+/* Tudo que foi pago e tudo que está em aberto, no mesmo formato, para as duas listas finais. */
+function relLancamentos(){
+  const pagos = [], abertos = [];
+  D.entradas.forEach(e => {
+    const q = qtdParcelas(e);
+    garantirParcelas(e).forEach((p, i) => {
+      const nome = (e.desc || e.tipo || 'Entrada') + (q > 1 ? ' — parcela ' + (i+1) + '/' + q : '');
+      if(p.pago) pagos.push({d:p.dataPago || p.venc, o:'Entrada', q:nome, v:valorParcela(e, i) - n(p.desconto)});
+      else abertos.push({d:p.venc, o:'Entrada', q:nome, v:valorParcela(e, i)});
+    });
+  });
+  D.custos.forEach(c => {
+    if(c.pago) pagos.push({d:c.dataPago || c.data, o:'Aquisição', q:c.desc, v:efetivo(c.valor, c)});
+    else if(n(c.valor) > 0) abertos.push({d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor)});
+  });
+  (D.amortiz || []).forEach(a => pagos.push({d:a.data, o:'Financiamento', q:(a.tipo || 'Amortização'), v:n(a.valor)}));
+  cronoAtivas().filter(r => r.pago).forEach(r => pagos.push({d:r.dataPago || r.venc, o:'Financiamento', q:'Parcela ' + r.n + ' de ' + cronoTotalAtivo(), v:cronoValorPago(r)}));
+  itensAtivos().forEach(i => {
+    const nome = i.desc + ' (' + comodoNome(i.comodoId) + ')';
+    if(itemParcelado(i)){
+      const q = itemQtdParc(i);
+      itemGarantirParcelas(i).forEach((p, k) => {
+        const it = {o:'Produtos', q:nome + ' — parcela ' + (k+1) + '/' + q};
+        if(p.pago) pagos.push(Object.assign(it, {d:p.dataPago || p.venc, v:itemValorParcela(i, k) - n(p.desconto)}));
+        else abertos.push(Object.assign(it, {d:p.venc, v:itemValorParcela(i, k)}));
+      });
+    } else if(i.pago) pagos.push({d:i.dataPago || i.data, o:'Produtos', q:nome, v:efetivo(totalItem(i), i)});
+    else abertos.push({d:i.data, o:'Produtos', q:nome, v:totalItem(i)});
+  });
+  Object.keys(D.condominio || {}).sort().forEach(k => {
+    const c = D.condominio[k]; if(!c) return;
+    const nome = 'Condomínio ' + MESES_NOME[+k.slice(5) - 1] + '/' + k.slice(0, 4);
+    if(c.pago) pagos.push({d:c.dataPago || c.venc, o:'Condomínio', q:nome, v:condPagoValor(c)});
+    else if(condTotal(c) > 0) abertos.push({d:c.venc || (k + '-01'), o:'Condomínio', q:nome, v:condTotal(c)});
+  });
+  const ord = (a, b) => String(a.d || '9999').localeCompare(String(b.d || '9999'));
+  return {pagos:pagos.sort(ord), abertos:abertos.sort(ord)};
+}
+function relHtml(){
+  const agora = new Date(), hoje = hojeISO();
+  const k = id => (document.getElementById(id) || {}).textContent || '—';
+  const L = relLancamentos(), somaV = a => a.reduce((s, x) => s + n(x.v), 0);
+  const CAB_L = [{t:'Data'}, {t:'Origem'}, {t:'Descrição'}, {t:'Valor', n:1}];
+  const lin = x => [x.d ? dataBR(x.d) : '—', esc(x.o), esc(x.q), moeda(x.v)];
+  let h = '<div class="rel-barra"><button class="btn primario" onclick="imprimirRelatorio()">Imprimir / Salvar como PDF</button>' +
+    '<button class="btn" onclick="fecharRelatorio()">Fechar</button>' +
+    '<label><input type="checkbox"' + (relCompleto ? ' checked' : '') + ' onchange="relCompletoSet(this.checked)"> Incluir todas as parcelas do financiamento</label>' +
+    '<span class="dica">No celular: toque em “Imprimir / Salvar como PDF” e, na tela que abrir, escolha “Salvar como PDF”. Os dados são os de agora.</span></div>';
+  h += '<div class="rel-folha">';
+  h += '<h1>Casa própria — relatório completo</h1><p class="rel-sub">' + esc(D.imovel.empreendimento || '') +
+    (D.imovel.unidade ? ' · unidade ' + esc(D.imovel.unidade) : '') + '<br>Emitido em ' + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) + ' · versão ' + VERSAO + '</p>';
+
+  /* 1. resumo */
+  h += '<h2>1. Resumo geral</h2><div class="rel-kpis">' +
+    '<div class="rel-kpi"><span>Valor do imóvel</span><b>' + esc(k('k1')) + '</b></div>' +
+    '<div class="rel-kpi"><span>Custo total do projeto</span><b>' + esc(k('k4')) + '</b><small>imóvel + custos + reforma</small></div>' +
+    '<div class="rel-kpi"><span>Já desembolsado</span><b>' + esc(k('k2')) + '</b><small>pago de fato até hoje</small></div>' +
+    '<div class="rel-kpi"><span>Falta pagar</span><b>' + esc(k('k5')) + '</b><small>' + esc(k('k5p')) + '</small></div>' +
+    '<div class="rel-kpi"><span>Produtos e reforma</span><b>' + esc(k('k3')) + '</b><small>' + esc(k('k3p')) + '</small></div>' +
+    '<div class="rel-kpi"><span>Do custo total já quitado</span><b>' + numFmt(KPI.pct, 0) + '%</b></div></div>' +
+    '<p class="peq">Somando os lançamentos das seções 11 e 12: pago <b>' + moeda(somaV(L.pagos)) + '</b> · ainda em aberto, fora as parcelas futuras do financiamento, <b>' + moeda(somaV(L.abertos)) + '</b>.</p>';
+
+  /* 2. imóvel e financiamento */
+  h += '<h2>2. Imóvel e vendedor</h2>' + (n(D.valorImovel) ? '<div class="rel-dl"><div><span>Valor total do imóvel</span><b>' + moeda(D.valorImovel) + '</b></div></div>' : '') + relDL(CAMPOS_IMOVEL, D.imovel);
+  h += '<h2>3. Financiamento bancário</h2>' + relDL(CAMPOS_FIN, D.fin);
+
+  /* 4. entradas */
+  const linE = [];
+  D.entradas.slice().sort((a, b) => String(a.data || '9').localeCompare(String(b.data || '9'))).forEach(e => {
+    const q = qtdParcelas(e);
+    garantirParcelas(e).forEach((p, i) => linE.push([esc(e.desc || e.tipo || 'Entrada') + (e.forma ? '<div class="peq">' + esc(e.forma) + '</div>' : ''), (i+1) + '/' + q, dataBR(p.venc), moeda(valorParcela(e, i)),
+      p.pago ? relSit.pago(p.dataPago) : relSit.ab(p.venc), n(p.desconto) ? moeda(p.desconto) : '—', p.pago ? moeda(valorParcela(e, i) - n(p.desconto)) : '—']));
+  });
+  h += '<h2>4. Entrada</h2>' + relTab([{t:'Entrada'}, {t:'Parc.'}, {t:'Vencimento'}, {t:'Valor', n:1}, {t:'Situação'}, {t:'Desconto', n:1}, {t:'Pago', n:1}], linE,
+    ['<b>Total</b>', '', '', moeda(somaEntradas()), '', moeda(D.entradas.reduce((s, e) => s + descontoEntrada(e), 0)), moeda(somaEntradasPagas())]);
+
+  /* 5. custos */
+  const linC = D.custos.slice().sort((a, b) => String(a.data || '9').localeCompare(String(b.data || '9'))).map(c =>
+    [esc(c.desc || '—'), esc(c.forma || '—'), dataBR(c.data), moeda(c.valor), c.pago ? relSit.pago(c.dataPago) : relSit.ab(c.data), n(c.desconto) && c.pago ? moeda(c.desconto) : '—', c.pago ? moeda(efetivo(c.valor, c)) : '—']);
+  h += '<h2>5. Custos de aquisição</h2>' + relTab([{t:'Custo'}, {t:'Forma'}, {t:'Data'}, {t:'Valor', n:1}, {t:'Situação'}, {t:'Desconto', n:1}, {t:'Pago', n:1}], linC,
+    ['<b>Total</b>', '', '', moeda(somaCustos()), '', '', moeda(somaCustosPagos())]);
+
+  /* 6. parcelas do financiamento */
+  h += '<h2>6. Parcelas do financiamento</h2>';
+  if(!temCrono()) h += '<p class="vz">Planilha de parcelas não importada.</p>';
+  else {
+    const ativas = cronoTotalAtivo(), pg = cronoPagas(), abertas = cronoAtivas().filter(r => !r.pago);
+    h += '<p>' + pg.length + ' de ' + ativas + ' parcelas pagas · total pago <b>' + moeda(cronoPagoTotal()) + '</b>' +
+      (Math.abs(cronoPagoTotal() - cronoPagoPrevisto()) >= 0.005 ? ' (previsto ' + moeda(cronoPagoPrevisto()) + ')' : '') +
+      ' · saldo devedor estimado <b>' + moeda(cronoSaldoAtual()) + '</b> · restam ' + abertas.length + ' parcelas (' + moeda(cronoMontanteAberto()) + ')' +
+      ' · comprovantes guardados: ' + cronoComprovantes() + ' de ' + pg.length + '.</p>';
+    const linP = pg.map(r => [String(r.n), dataBR(r.venc), moeda(r.enc), moeda(cronoValorPago(r)), relSit.pago(r.dataPago), r.anexado ? '✓' : '—']);
+    h += '<h3>Parcelas pagas</h3>' + relTab([{t:'Nº'}, {t:'Vencimento'}, {t:'Encargo', n:1}, {t:'Valor pago', n:1}, {t:'Pago em'}, {t:'Comprovante guardado'}], linP,
+      ['<b>Total</b>', '', moeda(cronoPagoPrevisto()), moeda(cronoPagoTotal()), '', '']);
+    const lista = relCompleto ? abertas : abertas.slice(0, 12);
+    h += '<h3>' + (relCompleto ? 'Todas as parcelas em aberto' : 'Próximas parcelas em aberto') + '</h3>' +
+      relTab([{t:'Nº'}, {t:'Vencimento'}, {t:'Encargo', n:1}, {t:'Prestação', n:1}, {t:'Seguros', n:1}, {t:'Tx adm', n:1}, {t:'Saldo devedor', n:1}, {t:'Situação'}],
+        lista.map(r => [String(r.n), dataBR(r.venc), moeda(r.enc), moeda(r.prest), moeda(n(r.mip) + n(r.dfi)), moeda(r.adm), moeda(r.saldo), relSit.ab(r.venc)]));
+    if(!relCompleto && abertas.length > 12) h += '<p class="peq">… e mais ' + (abertas.length - 12) + ' parcelas até ' + dataBR(abertas[abertas.length - 1].venc) + '. Marque “Incluir todas as parcelas” para listá-las.</p>';
+  }
+
+  /* 7. amortizações */
+  const linA = (D.amortiz || []).slice().sort((a, b) => String(a.data || '').localeCompare(String(b.data || ''))).map(a =>
+    [dataBR(a.data), esc(a.tipo || 'Amortização') + (a.obs ? '<div class="peq">' + esc(a.obs) + '</div>' : ''), moeda(a.valor), n(a.abatido) ? moeda(a.abatido) : '—', n(a.desconto) ? moeda(a.desconto) : '—', n(a.parcelasAbatidas) ? String(Math.round(n(a.parcelasAbatidas))) : '—']);
+  h += '<h2>7. Amortizações antecipadas</h2>' + relTab([{t:'Data'}, {t:'Tipo'}, {t:'Valor pago', n:1}, {t:'Abatido', n:1}, {t:'Desconto', n:1}, {t:'Parcelas abatidas', n:1}], linA,
+    ['', '<b>Total</b>', moeda(somaAmortiz()), moeda(cronoAbatidoValor()), moeda((D.amortiz || []).reduce((s, a) => s + n(a.desconto), 0)), '']);
+
+  /* 8. cômodos e produtos */
+  const linCm = D.comodos.map(c => { const g = gastoComodo(c.id), pg = itensDoComodo(c.id).reduce((s, i) => s + itemPagoValor(i), 0), orc = n(c.orcado);
+    return [esc(c.nome), (n(c.larg) && n(c.comp)) ? numFmt(c.larg) + ' × ' + numFmt(c.comp) + ' m = ' + numFmt(n(c.larg) * n(c.comp)) + ' m²' : '—', orc ? moeda(orc) : '—', moeda(g), moeda(pg), orc ? (g > orc ? '<span class="at">estourou ' + moeda(g - orc) + '</span>' : 'sobram ' + moeda(orc - g)) : '—']; });
+  h += '<h2>8. Cômodos</h2>' + relTab([{t:'Cômodo'}, {t:'Medidas'}, {t:'Orçamento', n:1}, {t:'Lançado', n:1}, {t:'Pago', n:1}, {t:'Situação'}], linCm);
+  const itens = itensAtivos().slice().sort((a, b) => comodoNome(a.comodoId).localeCompare(comodoNome(b.comodoId)) || String(a.desc).localeCompare(String(b.desc)));
+  const linI = itens.map(i => { const q = itemQtdParc(i);
+    return [esc(comodoNome(i.comodoId)), '<b>' + esc(i.desc) + '</b>' + (i.categoria ? '<div class="peq">' + esc(i.categoria) + '</div>' : ''), esc(i.empresa || '—'), esc(i.forma || 'à vista') + (q > 1 ? ' · ' + q + 'x' : ''), moeda(totalItem(i)),
+      itemQuitado(i) ? relSit.pago(i.dataPago) : (q > 1 ? '<span class="ab">' + itemPagas(i) + ' de ' + q + ' pagas</span>' : relSit.ab(i.data)), moeda(itemPagoValor(i))]; });
+  h += '<h2>9. Produtos e serviços</h2>' + relTab([{t:'Cômodo'}, {t:'Produto / serviço'}, {t:'Loja / fornecedor'}, {t:'Pagamento'}, {t:'Total', n:1}, {t:'Situação'}, {t:'Pago', n:1}], linI,
+    ['', '<b>Total</b>', '', '', moeda(somaReforma()), '', moeda(somaReformaPaga())]);
+  const linIP = [];
+  itens.filter(itemParcelado).forEach(i => itemGarantirParcelas(i).forEach((p, k) => linIP.push([esc(i.desc), (k+1) + '/' + itemQtdParc(i), dataBR(p.venc), moeda(itemValorParcela(i, k)), p.pago ? relSit.pago(p.dataPago) : relSit.ab(p.venc), n(p.desconto) && p.pago ? moeda(p.desconto) : '—'])));
+  if(linIP.length) h += '<h3>Parcelas das compras parceladas</h3>' + relTab([{t:'Item'}, {t:'Parc.'}, {t:'Vencimento'}, {t:'Valor', n:1}, {t:'Situação'}, {t:'Desconto', n:1}], linIP);
+
+  /* 10. condomínio */
+  h += '<h2>10. Condomínio</h2>';
+  let temCond = false;
+  for(let a = COND_ANO_INI; a <= COND_ANO_FIM; a++){
+    const st = condStats(a), linM = [];
+    for(let m = 1; m <= 12; m++){
+      const kk = condChave(a, m), c = condMes(kk); if(!c || !condTemDados(c)) continue;
+      const sit = c.pago ? relSit.pago(c.dataPago) : relSit.ab(c.venc);
+      linM.push([MESES_NOME[m-1], c.venc ? dataBR(c.venc) : '—', (c.itens || []).map(it => esc(it.desc) + ' ' + moeda(it.valor)).join('; ') || '—', moeda(condTotal(c)), sit, c.pago ? moeda(condPagoValor(c)) : '—']);
+    }
+    if(!linM.length) continue;
+    temCond = true;
+    h += '<h3>' + a + ' — total ' + moeda(st.total) + ' · pago ' + moeda(st.pago) + ' · em aberto ' + moeda(st.aberto) + '</h3>' +
+      relTab([{t:'Mês'}, {t:'Vencimento'}, {t:'Itens da cobrança'}, {t:'Total', n:1}, {t:'Situação'}, {t:'Valor pago', n:1}], linM);
+  }
+  if(!temCond) h += '<p class="vz">Nenhum mês lançado.</p>';
+
+  /* 11. tudo que foi pago / a pagar */
+  h += '<h2>11. Tudo que foi pago</h2>' + relTab(CAB_L, L.pagos.map(lin), ['', '', '<b>Total pago</b>', moeda(somaV(L.pagos))]);
+  const abSemFin = L.abertos;
+  h += '<h2>12. Tudo que falta pagar</h2>' + relTab(CAB_L, abSemFin.map(lin), ['', '', '<b>Total em aberto (sem as parcelas futuras do financiamento)</b>', moeda(somaV(abSemFin))]);
+  if(temCrono()) h += '<p class="peq">As parcelas futuras do financiamento (' + cronoAtivas().filter(r => !r.pago).length + ' restantes, ' + moeda(cronoMontanteAberto()) + ') estão na seção 6.</p>';
+
+  /* 13. pastas */
+  const linPs = Object.keys(PASTAS).map(kk => [esc(PASTAS[kk].nome), esc(PASTAS[kk].desc), pastaUrl(kk) ? esc(pastaUrl(kk)) : '<span class="peq">não definida</span>']);
+  h += '<h2>13. Pastas dos anexos (OneDrive)</h2>' + relTab([{t:'Área'}, {t:'O que guardar'}, {t:'Link da pasta'}], linPs);
+  h += '<div class="rel-rodape">Relatório gerado pelo app Casa própria em ' + agora.toLocaleDateString('pt-BR') + '. Valores “pagos” são os efetivamente lançados como pagos (com descontos e valores reais quando informados). Guarde junto os comprovantes das pastas acima.</div></div>';
+  return h;
+}
+
 function tudo(){
   renderKPIs(); renderImovel(); renderEntradas(); renderFin(); renderCustos();
   renderCronograma(); renderAmortiz(); renderFechamento(); renderPlanta(); renderChips(); renderItens(); renderResumo(); renderCondominio(); renderAnexos(); renderInicio();
