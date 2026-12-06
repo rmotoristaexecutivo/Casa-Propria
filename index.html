@@ -880,9 +880,9 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-k';
+const VERSAO = '2026-12-06-l';
 
-const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
+const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
 const D_VAZIO = {
   imovel:{}, valorImovel:0,
@@ -952,6 +952,13 @@ async function carregar(){
 function migrarEntradas(){
   if(!D.cronMeta || typeof D.cronMeta !== 'object') D.cronMeta = {};
   (D.itens || []).forEach(itemMigrar);
+  /* uma vez só: remove o cômodo "Geral / toda a casa" se estiver vazio (sem itens e sem orçamento) */
+  if(!D.migr || typeof D.migr !== 'object') D.migr = {};
+  if(!D.migr.semGeral){
+    D.comodos = (D.comodos || []).filter(c => !(/^geral\b/i.test(c.nome || '') && /toda a casa/i.test(c.nome || '') &&
+      !(D.itens || []).some(i => i.comodoId === c.id) && !n(c.orcado) && !n(c.larg) && !n(c.comp)));
+    D.migr.semGeral = true;
+  }
   if(!D.pastas || typeof D.pastas !== 'object' || Array.isArray(D.pastas)) D.pastas = {};
   ['fin','ref','cond','docs'].forEach(k => { if(typeof D.pastas[k] !== 'string') D.pastas[k] = ''; });
   (D.cronograma || []).forEach(r => { if(r.anexado === undefined) r.anexado = !!(r.comprovante); });
