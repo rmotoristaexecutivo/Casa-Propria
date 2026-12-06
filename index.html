@@ -29,7 +29,7 @@
   --campo:#F7F8F6;
   --topo-bg:#191C1A; --topo-fg:#FFFFFF; --topo-sub:#A8B0AB;
   --topo-btn-b:#3A403C; --topo-btn-f:#E6EAE7;
-  --c1:#1D4ED8; --c2:#0E9F6E; --c3:#7C3AED; --c4:#DB4A3D; --c5:#B45309; --c6:#0E7490;
+  --c1:#1D4ED8; --c2:#0E9F6E; --c3:#7C3AED; --c4:#DB4A3D; --c5:#B45309; --c6:#0E7490; --sobre:#FFFFFF;
   --grade-linha:#E4E7E0;
   --sombra:0 1px 2px rgba(25,28,26,.05), 0 10px 26px rgba(25,28,26,.05);
   --raio:16px;
@@ -48,7 +48,7 @@ html[data-tema="escuro"]{
   --campo:#101728;
   --topo-bg:#101728; --topo-fg:#EAF0FA; --topo-sub:#6C7B94;
   --topo-btn-b:#28324A; --topo-btn-f:#A3B0C7;
-  --c1:#4CC9F0; --c2:#3DD68C; --c3:#A78BFA; --c4:#FF7A6B; --c5:#F4B860; --c6:#22D3EE;
+  --c1:#4CC9F0; --c2:#3DD68C; --c3:#A78BFA; --c4:#FF7A6B; --c5:#F4B860; --c6:#22D3EE; --sobre:#08121F;
   --grade-linha:#141C2E;
   --sombra:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.28);
 }
@@ -146,10 +146,12 @@ nav.abas button{
   font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:14px;
   padding:9px 17px; border-radius:22px; white-space:nowrap; transition:.15s;
 }
-nav.abas button[aria-selected="true"]{background:var(--tinta); border-color:var(--tinta); color:var(--papel)}
-html[data-tema="escuro"] nav.abas button[aria-selected="true"]{
-  background:var(--acento); border-color:var(--acento); color:#08121F
-}
+nav.abas button{--ta:var(--c1); display:inline-flex; align-items:center; gap:8px; border-color:var(--ta)}
+nav.abas button::before{content:""; width:9px; height:9px; border-radius:50%; background:var(--ta); flex:none}
+nav.abas button[aria-selected="true"]{background:var(--ta); border-color:var(--ta); color:var(--sobre)}
+nav.abas button[aria-selected="true"]::before{background:var(--sobre)}
+#ab-fin{--ta:var(--c1)} #ab-ref{--ta:var(--c3)} #ab-con{--ta:var(--c6)} #ab-res{--ta:var(--c2)}
+#pg-fin{--sec:var(--c1)} #pg-ref{--sec:var(--c3)} #pg-con{--sec:var(--c6)} #pg-res{--sec:var(--c2)}
 
 /* ---------- cartões ---------- */
 .cartao{background:var(--carta); border:1px solid var(--linha); border-radius:var(--raio); box-shadow:var(--sombra); margin-bottom:14px; overflow:hidden}
@@ -220,8 +222,8 @@ html[data-tema="escuro"] .tag{border-color:currentColor}
   border:1.5px solid var(--linha); background:var(--carta); color:var(--tinta2);
   border-radius:20px; padding:6px 14px; font-size:13.5px; font-weight:600; transition:.15s;
 }
-.chip[aria-pressed="true"]{background:var(--acento); border-color:var(--acento); color:#fff}
-html[data-tema="escuro"] .chip[aria-pressed="true"]{color:#08121F}
+.chip[aria-pressed="true"]{background:var(--cc, var(--sec, var(--acento))); border-color:var(--cc, var(--sec, var(--acento))); color:var(--sobre)}
+.chip.cc:not([aria-pressed="true"]){border-color:var(--cc)}
 .planta{display:grid; grid-template-columns:repeat(4,1fr); gap:11px}
 .comodo{
   border:1.5px solid var(--linha); border-radius:15px; padding:13px 14px; background:var(--carta);
@@ -410,7 +412,6 @@ html[data-tema="escuro"] .lb-trilho{background:#0E1524}
 /* ---------- compras dentro do modal do cômodo ---------- */
 .compras{display:flex; flex-direction:column; gap:8px}
 .li-compra{
-  display:grid; grid-template-columns:1fr 150px 120px 84px auto; gap:10px; align-items:center;
   border:1px solid var(--linha); border-radius:11px; padding:9px 12px; background:var(--carta);
 }
 .li-compra.quitada{border-color:var(--ok); background:var(--ok-f)}
@@ -420,7 +421,6 @@ html[data-tema="escuro"] .lb-trilho{background:#0E1524}
 .lc-val small{display:block; color:var(--ok); font-size:11px; font-weight:600}
 .lc-check{font-size:12.5px}
 @media (max-width:640px){
-  .li-compra{grid-template-columns:1fr auto; row-gap:6px}
   .lc-nome{grid-column:1/3}
   .lc-val{text-align:left}
 }
@@ -435,12 +435,16 @@ html[data-tema="escuro"] .lb-trilho{background:#0E1524}
 .ano-crono > summary:hover{color:var(--acento)}
 .ano-crono[open] > summary{background:var(--carta2)}
 .ano-crono .ct{font:600 12px "JetBrains Mono",monospace; color:var(--tinta3)}
-.crono table{min-width:760px}
+.crono table{min-width:1040px}
+input.cr-val{padding:5px 8px; font-size:13px; border-radius:8px; width:112px; text-align:right}
+input.cr-val:disabled{opacity:.4}
+.cr-anexo{white-space:nowrap}
+.cr-anexo .btn + .btn, .cr-anexo a.btn + .btn{margin-left:5px}
 .crono th, .crono td{padding:8px 10px}
 tr.cr-paga td{background:var(--ok-f)}
 tr.cr-venc td:nth-child(3){color:var(--alerta); font-weight:600}
 tr.cr-abatida td{opacity:.5; text-decoration:line-through}
-tr.cr-abatida td.cel-check, tr.cr-abatida td:nth-child(5){text-decoration:none}
+tr.cr-abatida td.cel-check, tr.cr-abatida td:nth-child(5), tr.cr-abatida td:nth-child(6), tr.cr-abatida td:nth-child(7){text-decoration:none}
 input.cr-data{padding:5px 8px; font-size:13px; border-radius:8px; width:auto; min-width:136px}
 input.cr-data:disabled{opacity:.4}
 
@@ -465,6 +469,38 @@ input.cr-data:disabled{opacity:.4}
   .kpi .val{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+/* ---------- cores: cartões, modais e sub-guias ---------- */
+.cartao{border-top:4px solid var(--cc, var(--sec, var(--linha)))}
+.cartao > .cab{background:linear-gradient(90deg, color-mix(in srgb, var(--cc, var(--sec, var(--acento))) 12%, var(--carta)), var(--carta) 72%)}
+.cartao > .cab h2::before{content:""; display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--cc, var(--sec, var(--acento))); margin-right:9px}
+.cartao .seta-cartao{color:var(--cc, var(--sec, var(--tinta3)))}
+.sanfona{border-left:5px solid var(--sec, var(--linha))}
+.sanfona.cond{border-left-color:var(--cm, var(--linha))}
+.modal{border-top:6px solid var(--mc, var(--acento)); overflow:hidden}
+.modal .cab{background:linear-gradient(90deg, color-mix(in srgb, var(--mc, var(--acento)) 15%, var(--carta)), var(--carta) 75%)}
+.modal .cab h2::before{content:""; display:inline-block; width:11px; height:11px; border-radius:4px; background:var(--mc, var(--acento)); margin-right:10px}
+.modal .btn.primario{background:var(--mc, var(--acento)); border-color:var(--mc, var(--acento)); color:var(--sobre)}
+.modal input:focus, .modal select:focus, .modal textarea:focus{border-color:var(--mc, var(--acento))}
+.modal .checa input{accent-color:var(--mc, var(--acento))}
+.mtabs{display:flex; gap:8px; margin:0 0 16px; flex-wrap:wrap}
+.mtab{border:1.5px solid var(--mt); background:var(--carta); color:var(--mt); border-radius:12px; padding:9px 15px;
+  font:700 14px "Bricolage Grotesque",sans-serif; display:inline-flex; gap:8px; align-items:center}
+.mtab.on{background:var(--mt); color:var(--sobre)}
+.mt-cont{font:700 11px "JetBrains Mono",monospace; padding:2px 8px; border-radius:10px; background:rgba(0,0,0,.14)}
+.mtab:not(.on) .mt-cont{background:var(--carta2); color:var(--tinta2)}
+.li-compra{border-left:5px solid var(--linha)}
+.li-compra.parcial{border-left-color:var(--latao)}
+.li-compra.quitada{border-left-color:var(--ok)}
+.lc-topo{display:grid; grid-template-columns:1fr 150px 120px 84px auto; gap:10px; align-items:center}
+.lc-parc{margin-top:9px; border-top:1px dashed var(--linha); padding-top:8px}
+.lc-parc > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:9px; font-size:13px; font-weight:700; color:var(--latao); flex-wrap:wrap}
+.lc-parc > summary::-webkit-details-marker{display:none}
+.lc-parc > summary::after{content:"▾"; margin-left:auto; color:var(--tinta3)}
+.lc-parc[open] > summary::after{transform:rotate(180deg)}
+.lc-parc .painel-parc, #iParcPainel .painel-parc{position:static; width:auto; max-width:none; margin-top:10px}
+.prog{display:inline-block; width:70px; height:7px; border-radius:6px; background:var(--linha2); overflow:hidden; vertical-align:middle}
+.prog > i{display:block; height:100%; background:var(--ok)}
+@media (max-width:640px){ .lc-topo{grid-template-columns:1fr auto; row-gap:6px} }
 /* ---------- condomínio ---------- */
 .cond-kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px; margin:0 0 14px}
 .cond-faixa{display:grid; grid-template-columns:repeat(12,1fr); gap:5px; margin:0 0 16px}
@@ -481,6 +517,13 @@ input.cr-data:disabled{opacity:.4}
 .cond-linha .x{padding:7px 0; text-align:center}
 .cond-soma{display:flex; justify-content:space-between; font-weight:800; padding:10px 2px 2px; border-top:1px solid var(--linha); margin-top:6px}
 .cond-soma span:last-child{font-family:"JetBrains Mono",monospace}
+.cond-ctl{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:14px 0 4px}
+.cond-ctl .rot{font:700 11px "Bricolage Grotesque",sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--tinta3); margin-right:4px}
+.chip.cc[aria-pressed="true"]{background:var(--cc); border-color:var(--cc)}
+.cond-graf h3.t{font:800 15px "Bricolage Grotesque",sans-serif; margin:20px 0 4px; text-transform:none; letter-spacing:0; color:var(--tinta)}
+.cond-graf .sub{font-size:12.5px; color:var(--tinta3); margin:0 0 8px}
+.cond-graf .alta{color:var(--alerta)} .cond-graf .baixa{color:var(--ok)}
+.cond-graf table{width:100%}
 a.btn{text-decoration:none; display:inline-flex; align-items:center; justify-content:center; color:inherit}
 a.btn.primario{color:#fff}
 .cond-acoes{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
@@ -530,14 +573,14 @@ a.btn.primario{color:#fff}
   <div class="kpis">
     <div class="kpi"><div class="rot">Valor do imóvel</div><div class="val" id="k1">—</div><div class="pe" id="k1p"></div></div>
     <div class="kpi"><div class="rot">Já desembolsado</div><div class="val" id="k2">—</div><div class="pe" id="k2p">entradas, custos, reforma e parcelas pagos</div></div>
-    <div class="kpi"><div class="rot">Reforma</div><div class="val" id="k3">—</div><div class="pe" id="k3p"></div></div>
+    <div class="kpi"><div class="rot">Produtos e reforma</div><div class="val" id="k3">—</div><div class="pe" id="k3p"></div></div>
     <div class="kpi"><div class="rot">Falta pagar</div><div class="val" id="k5">—</div><div class="pe" id="k5p"></div></div>
     <div class="kpi destaque"><div class="rot">Custo total do projeto</div><div class="val" id="k4">—</div><div class="pe" id="k4p">imóvel + custos + reforma</div></div>
   </div>
 
   <nav class="abas" role="tablist">
     <button role="tab" aria-selected="true" onclick="irAba('fin')" id="ab-fin">Financiamento</button>
-    <button role="tab" aria-selected="false" onclick="irAba('ref')" id="ab-ref">Reforma</button>
+    <button role="tab" aria-selected="false" onclick="irAba('ref')" id="ab-ref">Produtos e Reforma</button>
     <button role="tab" aria-selected="false" onclick="irAba('con')" id="ab-con">Condomínio</button>
     <button role="tab" aria-selected="false" onclick="irAba('res')" id="ab-res">Resumo</button>
   </nav>
@@ -545,12 +588,12 @@ a.btn.primario{color:#fff}
   <!-- ================= FINANCIAMENTO ================= -->
   <section id="pg-fin">
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c1)">
       <div class="cab"><h2>Imóvel e vendedor</h2><span class="dica">salva sozinho enquanto você digita</span></div>
       <div class="corpo"><div class="grade" id="formImovel"></div></div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c2)">
       <div class="cab">
         <h2>Entrada</h2>
         <button class="btn primario pequeno" onclick="abrirEntrada()">Adicionar entrada</button>
@@ -560,7 +603,7 @@ a.btn.primario{color:#fff}
       </div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c3)">
       <div class="cab"><h2>Financiamento bancário</h2><span class="dica">preencha com o que consta no contrato</span></div>
       <div class="corpo">
         <div class="aviso ok" style="margin:0 0 14px">
@@ -572,7 +615,7 @@ a.btn.primario{color:#fff}
       </div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c6)">
       <div class="cab">
         <h2>Parcelas do financiamento</h2>
         <div class="junto">
@@ -584,7 +627,7 @@ a.btn.primario{color:#fff}
       <div id="cronoLista"></div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c5)">
       <div class="cab">
         <h2>Amortização antecipada</h2>
         <button class="btn primario pequeno" onclick="abrirAmortiz()">Lançar amortização</button>
@@ -594,7 +637,7 @@ a.btn.primario{color:#fff}
       </div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c4)">
       <div class="cab">
         <h2>Custos de aquisição</h2>
         <div class="junto">
@@ -621,7 +664,7 @@ a.btn.primario{color:#fff}
       </div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c1)">
       <div class="cab"><h2>Fechamento da compra</h2></div>
       <div class="corpo" id="fechamento"></div>
     </div>
@@ -630,7 +673,7 @@ a.btn.primario{color:#fff}
 
   <!-- ================= REFORMA ================= -->
   <section id="pg-ref" hidden>
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c3)">
       <div class="cab">
         <h2>Cômodos</h2>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
@@ -638,9 +681,9 @@ a.btn.primario{color:#fff}
       <div class="corpo"><div class="planta" id="planta"></div></div>
     </div>
 
-    <div class="cartao">
+    <div class="cartao" style="--cc:var(--c5)">
       <div class="cab">
-        <h2 id="tituloItens">Itens da reforma</h2>
+        <h2 id="tituloItens">Produtos e serviços</h2>
         <button class="btn primario pequeno" onclick="abrirItem()">Adicionar item</button>
       </div>
       <div class="corpo" style="padding:14px 16px 0">
@@ -657,6 +700,7 @@ a.btn.primario{color:#fff}
   <section id="pg-con" hidden>
     <div class="chips" id="condAnos"></div>
     <div id="condResumo"></div>
+    <div id="condGraf"></div>
     <div id="condMeses"></div>
     <p class="dica" style="margin:6px 2px 0">Como anexar o boleto: guarde o PDF no seu OneDrive, toque em <strong>Compartilhar → Copiar link</strong> e cole no campo do mês. O botão “Abrir boleto” leva direto ao arquivo. O app guarda só o link — o PDF continua no seu OneDrive.</p>
     <datalist id="condSug"></datalist>
@@ -670,7 +714,7 @@ a.btn.primario{color:#fff}
         <select id="filtroRes" onchange="renderResumo()" style="width:auto; min-width:170px">
           <option value="tudo">Projeto inteiro</option>
           <option value="compra">Só a compra</option>
-          <option value="reforma">Só a reforma</option>
+          <option value="reforma">Só produtos e reforma</option>
         </select>
       </div>
       <div class="corpo" id="resTopo"></div>
@@ -704,7 +748,7 @@ a.btn.primario{color:#fff}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-d';
+const VERSAO = '2026-12-06-g';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
@@ -774,6 +818,7 @@ async function carregar(){
    entrada estava marcada como paga, considera todas as parcelas quitadas. */
 function migrarEntradas(){
   if(!D.cronMeta || typeof D.cronMeta !== 'object') D.cronMeta = {};
+  (D.itens || []).forEach(itemMigrar);
   if(!D.condominio || typeof D.condominio !== 'object' || Array.isArray(D.condominio)) D.condominio = {};
   D.entradas.forEach(e => {
     if(Array.isArray(e.pagamentos)) return;
@@ -820,7 +865,7 @@ function avisoArmazenamento(){
 function resumoDados(d){
   const q = k => Array.isArray(d[k]) ? d[k].length : 0;
   const meses = (d.condominio && typeof d.condominio === 'object') ? Object.keys(d.condominio).length : 0;
-  return q('entradas') + ' entradas, ' + q('custos') + ' custos, ' + q('itens') + ' itens da reforma, ' + q('cronograma') + ' parcelas, ' + q('amortiz') + ' amortizações' + (meses ? ', ' + meses + ' meses de condomínio' : '');
+  return q('entradas') + ' entradas, ' + q('custos') + ' custos, ' + q('itens') + ' produtos e serviços, ' + q('cronograma') + ' parcelas, ' + q('amortiz') + ' amortizações' + (meses ? ', ' + meses + ' meses de condomínio' : '');
 }
 /* Cópias de segurança automáticas: antes de qualquer troca de dados (restaurar backup, baixar da nuvem)
    o conteúdo atual é guardado neste navegador. Ficam as 4 mais recentes. */
@@ -1020,7 +1065,7 @@ function descontoEntrada(e){
 function descontoTotal(){
   return D.entradas.reduce((s,e)=>s+descontoEntrada(e),0) +
     D.custos.reduce((s,c)=>s+descontoDe(c),0) +
-    itensAtivos().reduce((s,i)=>s+descontoDe(i),0) +
+    itensAtivos().reduce((s,i)=>s+itemDesconto(i),0) +
     (D.amortiz||[]).reduce((s,a)=>s+n(a.desconto),0);
 }
 function somaAmortiz(){ return (D.amortiz||[]).reduce((s,a)=>s+n(a.valor),0); }
@@ -1038,7 +1083,11 @@ function parcelasAbatidasTotal(ignoreId){
 function cronoTotalAtivo(ignoreId){ return Math.max(0, D.cronograma.length - parcelasAbatidasTotal(ignoreId)); }
 function cronoAtivas(){ return D.cronograma.slice(0, cronoTotalAtivo()); }
 function cronoPagas(){ return cronoAtivas().filter(r => r.pago); }
-function cronoPagoTotal(){ return cronoPagas().reduce((s,r) => s + n(r.enc), 0); }
+/* Valor realmente pago na parcela: o campo "valor pago" quando preenchido; senão, o encargo da planilha. */
+function cronoValorPago(r){ return n(r.valorPago) > 0 ? n(r.valorPago) : n(r.enc); }
+function cronoPagoTotal(){ return cronoPagas().reduce((s,r) => s + cronoValorPago(r), 0); }
+function cronoPagoPrevisto(){ return cronoPagas().reduce((s,r) => s + n(r.enc), 0); }
+function cronoComprovantes(){ return D.cronograma.filter(r => condLinkOk(r.comprovante)).length; }
 function cronoMontanteTotal(){ return cronoAtivas().reduce((s,r) => s + n(r.enc), 0); }
 function cronoMontanteAberto(){ return cronoAtivas().filter(r => !r.pago).reduce((s,r) => s + n(r.enc), 0); }
 function cronoAbatidoValor(){ return (D.amortiz||[]).reduce((s,a) => s + n(a.abatido), 0); }
@@ -1153,8 +1202,51 @@ function somaCustos(){ return D.custos.reduce((s,c)=>s+n(c.valor),0); }
 function somaCustosPagos(){ return D.custos.filter(c=>c.pago).reduce((s,c)=>s+efetivo(c.valor,c),0); }
 function totalItem(it){ return n(it.qtd) * n(it.valorUnit); }
 function itensAtivos(){ return D.itens.filter(i=>i.status !== 'Cancelado'); }
+
+/* Parcelas por item (cartão, boleto, carnê…): cada parcela tem vencimento, pago e data do pagamento.
+   O item continua com i.pago / i.dataPago / i.desconto, mas em item parcelado eles são só o resumo das parcelas. */
+function itemQtdParc(i){ return Math.max(1, Math.round(n(i.parcelas)) || 1); }
+function itemParcelado(i){ return itemQtdParc(i) > 1; }
+function itemValorParcela(i, k){
+  const q = itemQtdParc(i), total = totalItem(i), base = Math.round((total / q) * 100) / 100;
+  return k === q - 1 ? Math.round((total - base * (q - 1)) * 100) / 100 : base;
+}
+function itemGarantirParcelas(i){
+  if(!itemParcelado(i)) return [];
+  const q = itemQtdParc(i), antes = Array.isArray(i.pagamentos) ? i.pagamentos : [], novo = [];
+  const desloc = /cart/i.test(i.forma || '') ? 1 : 0;   /* no cartão a 1ª parcela cai na fatura do mês seguinte */
+  for(let k = 0; k < q; k++){
+    const a = antes[k] || {};
+    novo.push({venc:a.venc || mesesDepois(i.data, k + desloc), pago:!!a.pago, dataPago:a.dataPago || '', desconto:n(a.desconto)});
+  }
+  i.pagamentos = novo;
+  return novo;
+}
+function itemSync(i){
+  if(!itemParcelado(i)) return;
+  const ps = itemGarantirParcelas(i);
+  i.pago = ps.length > 0 && ps.every(p => p.pago);
+  i.dataPago = i.pago ? ps.reduce((m, p) => (p.dataPago || '') > m ? p.dataPago : m, '') : '';
+  i.desconto = ps.reduce((s, p) => s + (p.pago ? n(p.desconto) : 0), 0);
+}
+/* Item parcelado que ainda não tinha lista de parcelas (criado antes, ou trocado de à vista para parcelado). */
+function itemMigrar(i){
+  if(!itemParcelado(i)) return;
+  if(!Array.isArray(i.pagamentos)){
+    const quitada = !!i.pago, d = i.dataPago, desc = n(i.desconto);
+    itemGarantirParcelas(i).forEach((p, k) => { if(quitada){ p.pago = true; p.dataPago = d || p.venc || ''; if(k === 0) p.desconto = desc; } });
+  }
+  itemSync(i);
+}
+function itemPagas(i){ return itemParcelado(i) ? itemGarantirParcelas(i).filter(p => p.pago).length : (i.pago ? 1 : 0); }
+function itemQuitado(i){ return itemParcelado(i) ? itemPagas(i) === itemQtdParc(i) : !!i.pago; }
+function itemDesconto(i){ return itemParcelado(i) ? itemGarantirParcelas(i).reduce((s, p) => s + (p.pago ? n(p.desconto) : 0), 0) : descontoDe(i); }
+function itemPagoValor(i){
+  if(itemParcelado(i)) return itemGarantirParcelas(i).reduce((s, p, k) => s + (p.pago ? itemValorParcela(i, k) - n(p.desconto) : 0), 0);
+  return i.pago ? efetivo(totalItem(i), i) : 0;
+}
 function somaReforma(){ return itensAtivos().reduce((s,i)=>s+totalItem(i),0); }
-function somaReformaPaga(){ return itensAtivos().filter(i=>i.pago).reduce((s,i)=>s+efetivo(totalItem(i),i),0); }
+function somaReformaPaga(){ return itensAtivos().reduce((s,i)=>s+itemPagoValor(i),0); }
 function totalProjeto(){ return n(D.valorImovel) + somaCustos() + somaReforma(); }
 
 
@@ -1255,7 +1347,9 @@ function renderCronograma(){
   if(!abatidasN && (cronoFiltro === 'abatidas' || cronoFiltro === 'todas')) cronoFiltro = 'ativas';
   const ultimaAtiva = ativas ? R[ativas - 1] : null;
   let html = '<div class="stats s5" style="margin-bottom:12px">' +
-    st('Parcelas pagas', cronoPagas().length + ' de ' + ativas, moeda(cronoPagoTotal()) + ' pagos', 'var(--ok)') +
+    st('Parcelas pagas', cronoPagas().length + ' de ' + ativas, moeda(cronoPagoTotal()) + ' pagos' +
+      (Math.abs(cronoPagoTotal() - cronoPagoPrevisto()) >= 0.005 ? ' · ' + (cronoPagoTotal() > cronoPagoPrevisto() ? moeda(cronoPagoTotal() - cronoPagoPrevisto()) + ' acima do previsto' : moeda(cronoPagoPrevisto() - cronoPagoTotal()) + ' abaixo do previsto') : '') +
+      (cronoComprovantes() ? ' · ' + cronoComprovantes() + ' comprovante' + (cronoComprovantes() > 1 ? 's' : '') : ''), 'var(--ok)') +
     st('Próxima parcela', prox ? moeda(prox.enc) : '—', prox ? 'nº ' + prox.n + ' · ' + dataBR(prox.venc) : 'todas pagas', 'var(--c1)') +
     st('Saldo devedor', moeda(cronoSaldoAtual()), 'estimado pela planilha, sem a correção da TR', 'var(--c3)') +
     st('Montante a pagar', moeda(cronoMontanteAberto()),
@@ -1296,6 +1390,11 @@ function renderCronograma(){
       '<td class="num"><strong>'+moeda(r.enc)+'</strong></td>' +
       '<td>'+(abat ? '<span class="tag neutra">abatida</span>'
         : '<input type="date" class="cr-data" value="'+esc(r.dataPago||'')+'"'+(pago?'':' disabled')+' onchange="cronoData('+r.n+',this.value)">')+'</td>' +
+      '<td>'+(abat ? '—' : '<input class="mo cr-val" inputmode="decimal" value="'+(n(r.valorPago)?numFmt(r.valorPago):'')+'" placeholder="'+numFmt(r.enc)+'"'+
+        (pago?'':' disabled')+' title="Valor real pago nesta parcela (deixe em branco se foi o valor do encargo)" onchange="cronoValor('+r.n+',n(this.value))" aria-label="Valor pago da parcela '+r.n+'">')+'</td>' +
+      '<td class="cr-anexo">'+(abat ? '—' : (condLinkOk(r.comprovante)
+        ? '<a class="btn pequeno" href="'+esc(r.comprovante)+'" target="_blank" rel="noopener">Ver</a><button class="btn pequeno" title="Trocar ou remover o comprovante" onclick="cronoAnexo('+r.n+')">✎</button>'
+        : '<button class="btn pequeno" onclick="cronoAnexo('+r.n+')">📎 Anexar</button>'))+'</td>' +
       '<td class="num">'+moeda(r.prest)+'</td>' +
       '<td class="num">'+moeda(n(r.mip)+n(r.dfi))+'</td>' +
       '<td class="num">'+moeda(r.adm)+'</td>' +
@@ -1312,7 +1411,7 @@ function renderCronograma(){
         (nAbat === L.length ? ' abatida'+(nAbat>1?'s':'') : (nAbat ? ' · '+nAbat+' abatida'+(nAbat>1?'s':'') : '')+' · '+nPag+' paga'+(nPag===1?'':'s'))+'</span>' +
       '<span class="ct" style="margin-left:auto">'+(nAbat === L.length ? '—' : moeda(tot))+'</span></summary>' +
       '<div class="tab-rolo crono"><table><thead><tr><th class="cel-check">Pago</th><th class="num">Nº</th><th>Vencimento</th><th class="num">Encargo</th>' +
-      '<th>Pago em</th><th class="num">Prestação</th><th class="num">Seguros</th><th class="num">Tx adm</th><th class="num">Saldo dev.</th></tr></thead>' +
+      '<th>Pago em</th><th>Valor pago</th><th>Comprovante</th><th class="num">Prestação</th><th class="num">Seguros</th><th class="num">Tx adm</th><th class="num">Saldo dev.</th></tr></thead>' +
       '<tbody>'+L.map(x => linha(x.r, x.abat)).join('')+'</tbody></table></div></details>';
   }).join('') : '<p class="vazio">Nenhuma parcela neste filtro.</p>';
 }
@@ -1320,15 +1419,42 @@ function cronoToggle(ano, aberto){ cronoAnosAbertos[ano] = aberto; }
 function setFiltroCrono(f){ cronoFiltro = f; renderCronograma(); }
 
 /* Marcar carimba o dia do clique; desmarcar apaga a data. */
+function cronoRender(){
+  /* redesenha sem perder a rolagem lateral da tabela (importante no celular) */
+  const rolos = [...document.querySelectorAll('#cronoLista .tab-rolo')].map(e => e.scrollLeft);
+  renderCronograma();
+  document.querySelectorAll('#cronoLista .tab-rolo').forEach((e, i) => { if(rolos[i]) e.scrollLeft = rolos[i]; });
+  renderKPIs(); renderResumo();
+}
 function cronoPago(num, pago){
   const r = D.cronograma.find(x => x.n === num); if(!r) return;
   marcarPago(r, pago);
-  salvar(); renderCronograma(); renderKPIs(); renderResumo();
+  if(!pago) r.valorPago = '';
+  salvar(); cronoRender();
   toast(pago ? 'Parcela ' + num + ' paga em ' + dataBR(r.dataPago) : 'Parcela ' + num + ' desmarcada');
 }
 function cronoData(num, valor){
   const r = D.cronograma.find(x => x.n === num); if(!r) return;
   r.dataPago = valor; salvar();
+}
+function cronoValor(num, valor){
+  const r = D.cronograma.find(x => x.n === num); if(!r) return;
+  r.valorPago = valor > 0 ? Math.round(valor * 100) / 100 : '';
+  salvar(); cronoRender();
+  const dif = cronoValorPago(r) - n(r.enc);
+  toast(Math.abs(dif) < 0.005 ? 'Parcela ' + num + ': valor igual ao encargo' : 'Parcela ' + num + ': ' + moeda(Math.abs(dif)) + (dif > 0 ? ' a mais' : ' a menos') + ' que o encargo');
+}
+/* Anexo do comprovante: o app guarda só o link do arquivo (OneDrive), como no Condomínio. */
+function cronoAnexo(num){
+  const r = D.cronograma.find(x => x.n === num); if(!r) return;
+  ctx = {tipo:'comprovante', id:'cp', n:num};
+  abrirModal('Comprovante — parcela ' + num,
+    '<p style="margin:0 0 12px">Parcela <strong>' + num + '</strong> · vence em <strong>' + dataBR(r.venc) + '</strong> · encargo <strong>' + moeda(r.enc) + '</strong>' +
+    (r.pago ? ' · paga em <strong>' + dataBR(r.dataPago) + '</strong> · valor pago <strong>' + moeda(cronoValorPago(r)) + '</strong>' : ' · <em>ainda não marcada como paga</em>') + '</p>' +
+    '<div class="campo"><label>Link do comprovante (OneDrive)</label><input type="url" inputmode="url" id="cpLink" placeholder="Cole aqui o link de compartilhamento" value="' + esc(r.comprovante || '') + '"></div>' +
+    '<p class="dica" style="margin:10px 2px 0">Guarde o PDF ou a foto do comprovante no seu OneDrive, toque em <strong>Compartilhar → Copiar link</strong> e cole acima. O app guarda só o link. Para remover o anexo, apague o link e salve.</p>' +
+    (condLinkOk(r.comprovante) ? '<p style="margin:12px 0 0"><a class="btn pequeno" href="' + esc(r.comprovante) + '" target="_blank" rel="noopener">Abrir comprovante atual</a></p>' : ''),
+    false);
 }
 function quitarCronoAteHoje(){
   if(!temCrono()) return;
@@ -1345,7 +1471,7 @@ function abrirCronograma(){
   ctx = {tipo:'cronograma', id: temCrono() ? 'cron' : null};
   abrirModal(temCrono() ? 'Atualizar planilha de parcelas' : 'Importar planilha de parcelas',
     '<p style="margin:0 0 12px">Escolha o arquivo <strong>.json</strong> da planilha ou cole abaixo o texto copiado do PDF da Caixa (“Planilha de Evolução”). ' +
-    'Se já houver planilha, as marcações de pago e as datas são mantidas nas parcelas de mesmo número.</p>' +
+    'Se já houver planilha, as marcações de pago, datas, valores pagos e comprovantes são mantidos nas parcelas de mesmo número.</p>' +
     '<div class="campo"><label>Arquivo da planilha</label><input type="file" id="crArq" accept=".json,.txt,application/json,text/plain" onchange="lerArquivoCrono(this)"></div>' +
     '<div class="campo" style="margin-top:12px"><label>Ou cole o texto da planilha</label>' +
     '<textarea id="crTexto" style="min-height:120px" placeholder="1   06/12/2026   R$ 2.845,56   R$ 115,98   R$ 25,17 ..." oninput="previaCrono()"></textarea></div>' +
@@ -1415,12 +1541,13 @@ function parseCronograma(texto){
   return out;
 }
 function importarCronograma(r){
-  if(temCrono() && !confirm('Já existe uma planilha importada. Substituir pela nova?\n\nAs marcações de pago e as datas são mantidas nas parcelas de mesmo número.')) return;
-  const pagas = {};
-  (D.cronograma || []).forEach(p => { if(p.pago) pagas[p.n] = p; });
+  if(temCrono() && !confirm('Já existe uma planilha importada. Substituir pela nova?\n\nAs marcações de pago, datas, valores pagos e comprovantes são mantidos nas parcelas de mesmo número.')) return;
+  const antes = {};
+  (D.cronograma || []).forEach(p => { antes[p.n] = p; });
   D.cronograma = r.parcelas.map(p => {
-    const a = pagas[p.n];
-    return Object.assign({}, p, {pago: !!a, dataPago: a ? (a.dataPago || '') : ''});
+    const a = antes[p.n] || {};
+    return Object.assign({}, p, {pago: !!a.pago, dataPago: a.pago ? (a.dataPago || '') : '',
+      valorPago: a.pago && n(a.valorPago) > 0 ? a.valorPago : '', comprovante: a.comprovante || ''});
   });
   const c = r.contrato || {};
   D.cronMeta = Object.assign({}, D.cronMeta || {}, {importadoEm: new Date().toISOString()});
@@ -1860,7 +1987,7 @@ function condMesHtml(ano, mes){
   const botaoLink = (u, rot) => condLinkOk(u)
     ? '<a class="btn pequeno" href="' + esc(u.trim()) + '" target="_blank" rel="noopener noreferrer">' + rot + '</a>'
     : '<button class="btn pequeno" disabled title="Cole o link do OneDrive ao lado">' + rot + '</button>';
-  let h = '<details class="sanfona cond" id="cm-' + k + '"' + (condAbertos[k] ? ' open' : '') + ' ontoggle="condAbertos[\'' + k + '\']=this.open">' +
+  let h = '<details class="sanfona cond" id="cm-' + k + '" style="--cm:' + ({vazio:'var(--linha)', pago:'var(--ok)', aberto:'var(--latao)', perigo:'var(--alerta)'}[sit]) + '"' + (condAbertos[k] ? ' open' : '') + ' ontoggle="condAbertos[\'' + k + '\']=this.open">' +
     '<summary>' + MESES_NOME[mes-1] + (atual ? ' <span class="tag plan">mês atual</span>' : '') + ' <span class="cond-tag">' + tag + '</span>' +
     '<span class="cond-tot">' + (tot ? moeda(tot) : '—') + '</span></summary><div class="cond-corpo">';
   h += '<div class="grade" style="margin-top:14px">' +
@@ -1890,6 +2017,157 @@ function condMesHtml(ano, mes){
   h += '<div class="cond-acoes"><button class="btn pequeno perigo" onclick="condLimpar(\'' + k + '\',this)">Limpar este mês</button></div>';
   return h + '</div></details>';
 }
+
+/* ---------- gráficos e comparações do condomínio ---------- */
+let condGraf = {gran:'mes', anos:null, a:null, b:null};
+const COND_CORES = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+function condValorMes(ano, mes){
+  const m = condMes(condChave(ano, mes)); if(!m || !condTemDados(m)) return null;
+  const v = m.pago ? condPagoValor(m) : condTotal(m);
+  return v ? v : null;
+}
+function condPeriodos(g){
+  const seq = (a, b) => { const r = []; for(let i = a; i <= b; i++) r.push(i); return r; };
+  if(g === 'tri') return [1,2,3,4].map(t => ({rot:'T' + t, meses:seq((t-1)*3+1, t*3)}));
+  if(g === 'sem') return [1,2].map(x => ({rot:x + 'º semestre', meses:seq((x-1)*6+1, x*6)}));
+  if(g === 'ano') return [{rot:'Ano', meses:seq(1,12)}];
+  return MESES_NOME.map((nm, i) => ({rot:nm.slice(0,3), meses:[i+1]}));
+}
+function condSomaPeriodo(ano, meses){
+  let s = 0, q = 0;
+  meses.forEach(m => { const v = condValorMes(ano, m); if(v !== null){ s += v; q++; } });
+  return {soma:q ? s : null, q:q};
+}
+/* Compara dois anos só nos meses lançados nos dois (senão um ano incompleto pareceria mais barato). */
+function condComparar(anoA, anoB, meses){
+  let a = 0, b = 0, q = 0;
+  meses.forEach(m => { const x = condValorMes(anoA, m), y = condValorMes(anoB, m); if(x !== null && y !== null){ a += x; b += y; q++; } });
+  return {a:a, b:b, q:q};
+}
+function condAnosGraf(){
+  if(Array.isArray(condGraf.anos) && condGraf.anos.length) return condGraf.anos.slice().sort((x, y) => x - y);
+  const com = [];
+  for(let a = COND_ANO_INI; a <= COND_ANO_FIM; a++) if(condPeriodos('ano')[0].meses.some(m => condValorMes(a, m) !== null)) com.push(a);
+  return (com.length ? com : [condAno]).slice(-6);
+}
+function condEscala(min, max){
+  if(max <= 0 && min >= 0) max = 1;
+  const bruto = (max - min) / 4 || 1, pot = Math.pow(10, Math.floor(Math.log10(bruto)));
+  const passo = [1, 2, 2.5, 5, 10].find(x => x * pot >= bruto) * pot;
+  const lo = Math.floor(min / passo + 1e-9) * passo, hi = Math.ceil(max / passo - 1e-9) * passo, ticks = [];
+  for(let v = lo; v <= hi + passo / 2; v += passo) ticks.push(Math.round(v * 100) / 100);
+  return {lo:lo, hi:hi, ticks:ticks};
+}
+function condEixo(t){ return Math.abs(t) >= 1000 ? numFmt(t / 1000, t % 1000 ? 1 : 0) + ' mil' : numFmt(t, 0); }
+/* Barras agrupadas em SVG: cats = categorias do eixo x; series = [{nome, cor, valores[], dicas[]}]. Aceita valores negativos. */
+function svgBarras(cats, series, opt){
+  opt = opt || {};
+  const W = 640, H = opt.h || 250, L = 52, R = 10, T = 16, B = 32, vals = [];
+  series.forEach(s => s.valores.forEach(v => { if(v !== null && v !== undefined) vals.push(v); }));
+  if(!vals.length) return '';
+  const e = condEscala(Math.min(0, ...vals), Math.max(0, ...vals));
+  const y = v => T + (H - T - B) * (1 - (v - e.lo) / (e.hi - e.lo));
+  const gw = (W - L - R) / cats.length, ns = series.length, bw = Math.min(34, (gw * 0.8) / ns);
+  const rotulos = cats.length * ns <= 8;
+  let g = '';
+  e.ticks.forEach(t => {
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '" style="stroke:var(--linha)" stroke-width="' + (t === 0 ? 1.6 : 1) + '"/>' +
+         '<text x="' + (L - 6) + '" y="' + (y(t) + 3.5) + '" text-anchor="end" style="fill:var(--tinta3);font:600 10px JetBrains Mono,monospace">' + esc(condEixo(t)) + '</text>';
+  });
+  cats.forEach((c, i) => {
+    const x0 = L + gw * i + (gw - bw * ns) / 2;
+    series.forEach((s, j) => {
+      const v = s.valores[i]; if(v === null || v === undefined) return;
+      const x = x0 + bw * j, y1 = y(Math.max(v, 0)), y2 = y(Math.min(v, 0)), h = Math.max(1.5, y2 - y1);
+      const cor = opt.corValor ? opt.corValor(v) : s.cor;
+      g += '<rect x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" style="fill:' + cor + '">' +
+           '<title>' + esc(s.nome + ' · ' + c + ': ' + moeda(v) + (s.dicas && s.dicas[i] ? ' (' + s.dicas[i] + ')' : '')) + '</title></rect>';
+      if(rotulos) g += '<text x="' + (x + (bw - 2) / 2).toFixed(1) + '" y="' + (v >= 0 ? y1 - 4 : y2 + 11).toFixed(1) + '" text-anchor="middle" style="fill:var(--tinta2);font:700 9.5px JetBrains Mono,monospace">' + esc(numFmt(v, 0)) + '</text>';
+    });
+    g += '<text x="' + (L + gw * i + gw / 2).toFixed(1) + '" y="' + (H - 11) + '" text-anchor="middle" style="fill:var(--tinta3);font:600 10.5px Inter,sans-serif">' + esc(c) + '</text>';
+  });
+  return '<div style="overflow-x:auto"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:' + (opt.min || 540) + 'px;height:auto" role="img" aria-label="' + esc(opt.rotulo || 'Gráfico') + '">' + g + '</svg></div>';
+}
+function condGrafSet(campo, v){ condGraf[campo] = v; renderCondominio(); }
+function condGrafAno(a){
+  let lista = condAnosGraf();
+  if(lista.includes(a)){ if(lista.length === 1) return; lista = lista.filter(x => x !== a); }
+  else { if(lista.length >= 6){ toast('No máximo 6 anos no gráfico'); return; } lista.push(a); }
+  condGraf.anos = lista; renderCondominio();
+}
+function condGrafHtml(){
+  const g = condGraf, anos = condAnosGraf(), per = condPeriodos(g.gran);
+  const GRANS = [['mes','Mês'],['tri','Trimestre'],['sem','Semestre'],['ano','Ano']];
+  let h = '<div class="cond-ctl"><span class="rot">Agrupar por</span>' +
+    GRANS.map(x => '<button class="chip" aria-pressed="' + (g.gran === x[0]) + '" onclick="condGrafSet(\'gran\',\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="cond-ctl"><span class="rot">Anos</span>';
+  for(let a = COND_ANO_INI; a <= COND_ANO_FIM; a++){
+    const i = anos.indexOf(a);
+    h += '<button class="chip cc" aria-pressed="' + (i >= 0) + '"' + (i >= 0 ? ' style="--cc:' + COND_CORES[i % 6] + '"' : '') + ' onclick="condGrafAno(' + a + ')">' + a + '</button>';
+  }
+  h += '</div>';
+
+  /* 1) comparativo */
+  let cats, series;
+  if(g.gran === 'ano'){
+    cats = anos.map(String);
+    series = [{nome:'Total do ano', cor:COND_CORES[0], valores:anos.map(a => condSomaPeriodo(a, per[0].meses).soma),
+      dicas:anos.map(a => condSomaPeriodo(a, per[0].meses).q + ' de 12 meses lançados')}];
+  } else {
+    cats = per.map(p => p.rot);
+    series = anos.map((a, i) => ({nome:String(a), cor:COND_CORES[i % 6],
+      valores:per.map(p => condSomaPeriodo(a, p.meses).soma),
+      dicas:per.map(p => condSomaPeriodo(a, p.meses).q + ' de ' + p.meses.length + ' meses lançados')}));
+  }
+  const grafico = svgBarras(cats, series, {rotulo:'Comparativo do condomínio'});
+  h += '<h3 class="t">' + ({mes:'Mês a mês', tri:'Por trimestre', sem:'Por semestre', ano:'Total por ano'}[g.gran]) + '</h3>' +
+       '<p class="sub">' + (g.gran === 'ano' ? 'Soma do que foi lançado em cada ano.' : 'Cada cor é um ano — compare, por exemplo, janeiro de 2026 com janeiro de 2027.') +
+       ' Períodos com meses faltando somam só o que foi lançado.</p>';
+  if(!grafico){
+    return h + '<div class="vazio">Ainda não há valores lançados nos anos escolhidos. Preencha os itens dos meses para ver os gráficos.</div>';
+  }
+  if(g.gran !== 'ano') h += '<div class="leg" style="margin-bottom:6px">' + anos.map((a, i) => '<span><i style="background:' + COND_CORES[i % 6] + '"></i>' + a + '</span>').join('') + '</div>';
+  h += grafico;
+
+  /* 2) diferença */
+  let linhas = [], titulo, nomeA = '', nomeB = '';
+  if(g.gran === 'ano'){
+    anos.forEach(a => { if(a > COND_ANO_INI){ const c = condComparar(a - 1, a, per[0].meses); linhas.push({rot:a + ' × ' + (a - 1), a:c.a, b:c.b, q:c.q, de:12}); } });
+    titulo = 'Diferença de cada ano para o anterior'; nomeA = 'Ano anterior'; nomeB = 'Ano';
+  } else {
+    const ult = anos[anos.length - 1];
+    const B = (g.b >= COND_ANO_INI && g.b <= COND_ANO_FIM) ? g.b : ult;
+    const A = (g.a >= COND_ANO_INI && g.a <= COND_ANO_FIM) ? g.a : Math.max(COND_ANO_INI, B - 1);
+    const sel = (id, v) => '<select style="width:auto" onchange="condGrafSet(\'' + id + '\',+this.value)">' +
+      Array.from({length:COND_ANO_FIM - COND_ANO_INI + 1}, (_, i) => COND_ANO_INI + i).map(a => '<option' + (a === v ? ' selected' : '') + '>' + a + '</option>').join('') + '</select>';
+    h += '<h3 class="t">Diferença entre dois anos</h3><div class="cond-ctl" style="margin-top:6px"><span class="rot">Comparar</span>' + sel('b', B) + '<span class="rot">com</span>' + sel('a', A) + '</div>';
+    if(A === B) return h + '<div class="vazio">Escolha dois anos diferentes para ver a diferença.</div>';
+    per.forEach(p => { const c = condComparar(A, B, p.meses); linhas.push({rot:p.rot, a:c.a, b:c.b, q:c.q, de:p.meses.length}); });
+    titulo = null; nomeA = String(A); nomeB = String(B);
+  }
+  if(titulo) h += '<h3 class="t">' + titulo + '</h3>';
+  h += '<p class="sub">Só entram os meses lançados nos dois anos. Vermelho = ficou mais caro, verde = ficou mais barato.</p>';
+  const com = linhas.filter(l => l.q);
+  if(!com.length) return h + '<div class="vazio">Nenhum mês lançado nos dois anos ao mesmo tempo.</div>';
+  const dif = linhas.map(l => l.q ? l.b - l.a : null);
+  h += svgBarras(linhas.map(l => l.rot), [{nome:'Diferença', cor:'var(--c1)', valores:dif,
+    dicas:linhas.map(l => l.q + ' de ' + l.de + ' meses comparados')}],
+    {rotulo:'Diferença do condomínio', corValor:v => v > 0 ? 'var(--alerta)' : v < 0 ? 'var(--ok)' : 'var(--tinta3)', min:g.gran === 'ano' ? 320 : 540});
+  const ta = com.reduce((x, l) => x + l.a, 0), tb = com.reduce((x, l) => x + l.b, 0), td = tb - ta;
+  const pct = (b, a) => a ? (b - a) / a * 100 : null;
+  const cel = (d, a, b) => { const p = pct(b, a); return '<span class="' + (d > 0 ? 'alta' : d < 0 ? 'baixa' : '') + '">' + (d > 0 ? '+' : '') + moeda(d) + (p === null ? '' : ' (' + (p > 0 ? '+' : '') + numFmt(p, 1) + '%)') + '</span>'; };
+  h += '<div class="tab-rolo"><table><thead><tr><th>Período</th><th class="num">' + esc(nomeA) + '</th><th class="num">' + esc(nomeB) + '</th><th class="num">Diferença</th></tr></thead><tbody>' +
+    linhas.map(l => l.q
+      ? '<tr><td>' + esc(l.rot) + (l.q < l.de ? ' <small style="color:var(--tinta3)">(' + l.q + '/' + l.de + ' meses)</small>' : '') + '</td><td class="num">' + moeda(l.a) + '</td><td class="num">' + moeda(l.b) + '</td><td class="num">' + cel(l.b - l.a, l.a, l.b) + '</td></tr>'
+      : '<tr><td>' + esc(l.rot) + '</td><td class="num" colspan="3" style="color:var(--tinta3)">sem meses lançados nos dois anos</td></tr>').join('') +
+    '</tbody><tfoot><tr><td>Total comparado</td><td class="num">' + moeda(ta) + '</td><td class="num">' + moeda(tb) + '</td><td class="num">' + cel(td, ta, tb) + '</td></tr></tfoot></table></div>';
+  return h;
+}
+function condGrafSanfona(){
+  return '<details class="sanfona cond cond-graf" id="cm-graf"' + (condAbertos.graf ? ' open' : '') + ' ontoggle="condAbertos.graf=this.open">' +
+    '<summary>Gráficos e comparações</summary><div class="cond-corpo">' + condGrafHtml() + '</div></details>';
+}
+
 function renderCondominio(){
   const alvo = document.getElementById('condMeses'); if(!alvo) return;
   const chips = document.getElementById('condAnos'), sug = document.getElementById('condSug');
@@ -1898,6 +2176,7 @@ function renderCondominio(){
   for(let a = COND_ANO_INI; a <= COND_ANO_FIM; a++) c += '<button class="chip" aria-pressed="' + (a === condAno) + '" onclick="condAnoIr(' + a + ')">' + a + '</button>';
   chips.innerHTML = c;
   document.getElementById('condResumo').innerHTML = condResumoHtml();
+  document.getElementById('condGraf').innerHTML = condGrafSanfona();
   let h = '';
   for(let mes = 1; mes <= 12; mes++) h += condMesHtml(condAno, mes);
   alvo.innerHTML = h;
@@ -1915,6 +2194,7 @@ function condAtualizaMes(k){
     const v = det.querySelector('.cond-somav'); if(v) v.textContent = moeda(tot);
   }
   const r = document.getElementById('condResumo'); if(r) r.innerHTML = condResumoHtml();
+  const gr = document.getElementById('condGraf'); if(gr) gr.innerHTML = condGrafSanfona();
 }
 function condSet(k, campo, valor, semRender){
   const m = condMes(k, true); m[campo] = valor; salvar();
@@ -2061,22 +2341,24 @@ function renderItens(){
   if(filtroComodo !== 'todos') lista = lista.filter(i=>i.comodoId===filtroComodo);
   if(filtroCat !== 'todas') lista = lista.filter(i=>i.categoria===filtroCat);
 
-  $('#tituloItens').textContent = filtroComodo === 'todos' ? 'Itens da reforma' : 'Itens — ' + comodoNome(filtroComodo);
+  $('#tituloItens').textContent = filtroComodo === 'todos' ? 'Produtos e serviços' : 'Itens — ' + comodoNome(filtroComodo);
 
   const t = $('#tbItens');
   if(!lista.length){
-    t.innerHTML = '<tr><td class="vazio">Nenhum item aqui ainda. Cada compra, orçamento ou serviço vira uma linha — material, móvel, eletro ou mão de obra.</td></tr>';
+    t.innerHTML = '<tr><td class="vazio">Nenhum item aqui ainda. Cada compra, orçamento ou serviço vira uma linha — fechadura, cortina, piso, azulejo, móvel, eletro ou mão de obra.</td></tr>';
     return;
   }
   const linhas = lista.map(i => {
     const medida = n(i.medida) ? numFmt(i.medida,2) + ' ' + (i.unidade||'') : '—';
-    const parc = n(i.parcelas) > 1 ? numFmt(i.parcelas,0)+'x de '+moeda(totalItem(i)/n(i.parcelas)) : (i.forma||'—');
+    const qP = itemQtdParc(i), parcelado = qP > 1;
+    const parc = parcelado ? (i.forma ? esc(i.forma)+' · ' : '')+qP+'x de '+moeda(totalItem(i)/qP)+'<div style="font-size:12px;color:var(--latao);font-weight:600">'+itemPagas(i)+' de '+qP+' pagas</div>' : esc(i.forma||'—');
     const desc = esc(i.desc) + (i.profissao ? ' <span class="tag roxa">'+esc(i.profissao)+'</span>' : '');
-    const descI = descontoDe(i);
+    const descI = itemDesconto(i), quit = itemQuitado(i);
     return '<tr onclick="abrirItem(\''+i.id+'\')" style="cursor:pointer'+(i.status==='Cancelado'?';opacity:.5':'')+'">' +
-      '<td class="cel-check" onclick="event.stopPropagation()">' +
-        '<label class="checa"><input type="checkbox"'+(i.pago?' checked':'')+
-        ' onchange="baixarPagamento(\'item\',\''+i.id+'\',this.checked,event)" title="Marcar como pago hoje"></label></td>' +
+      (parcelado
+        ? '<td class="cel-check"><span class="tag '+(quit?'pago':'aberto')+'">'+itemPagas(i)+'/'+qP+'</span></td>'
+        : '<td class="cel-check" onclick="event.stopPropagation()"><label class="checa"><input type="checkbox"'+(i.pago?' checked':'')+
+          ' onchange="baixarPagamento(\'item\',\''+i.id+'\',this.checked,event)" title="Marcar como pago hoje"></label></td>') +
       '<td><strong>'+desc+'</strong><div style="font-size:12px;color:var(--tinta3)">'+esc(i.categoria||'')+
         (filtroComodo==='todos' ? ' · '+esc(comodoNome(i.comodoId)) : '')+'</div></td>' +
       '<td>'+esc(i.empresa||'—')+'</td>' +
@@ -2085,12 +2367,12 @@ function renderItens(){
       '<td class="num">'+moeda(i.valorUnit)+'</td>' +
       '<td>'+parc+'</td>' +
       '<td><span class="tag '+(TAG_STATUS[i.status]||'plan')+'">'+esc(i.status||'Orçado')+'</span>'+
-        (i.pago?' <span class="tag pago">pago em '+dataBR(i.dataPago)+'</span>':'')+'</td>' +
+        (quit?' <span class="tag pago">'+(parcelado?'quitado em ':'pago em ')+dataBR(i.dataPago)+'</span>':'')+'</td>' +
       '<td class="num"><strong>'+moeda(totalItem(i))+'</strong>' +
-        (descI ? '<small style="display:block;color:var(--ok);font-size:11px">pagou '+moeda(totalItem(i)-descI)+'</small>' : '')+'</td></tr>';
+        (descI ? '<small style="display:block;color:var(--ok);font-size:11px">'+(quit?'pagou '+moeda(totalItem(i)-descI):'desconto '+moeda(descI))+'</small>' : '')+'</td></tr>';
   }).join('');
   const tot = lista.filter(i=>i.status!=='Cancelado').reduce((s,i)=>s+totalItem(i),0);
-  const pg = lista.filter(i=>i.status!=='Cancelado' && i.pago).reduce((s,i)=>s+efetivo(totalItem(i),i),0);
+  const pg = lista.filter(i=>i.status!=='Cancelado').reduce((s,i)=>s+itemPagoValor(i),0);
   t.innerHTML = '<thead><tr><th class="cel-check">Pago</th><th>Item</th><th>Empresa</th><th class="num">Medida</th><th class="num">Qtd</th>' +
     '<th class="num">Valor un.</th><th>Pagamento</th><th>Situação</th><th class="num">Total</th></tr></thead>' +
     '<tbody>'+linhas+'</tbody>' +
@@ -2119,7 +2401,7 @@ function porFornecedor(){
     const k = (i.empresa||'').trim() || 'Sem fornecedor informado';
     if(!m[k]) m[k] = {valor:0, itens:0, pago:0};
     m[k].valor += totalItem(i); m[k].itens++;
-    if(i.pago) m[k].pago += totalItem(i);
+    m[k].pago += itemPagoValor(i);
   });
   return Object.keys(m).map(k => Object.assign({nome:k}, m[k])).sort((a,b)=>b.valor-a.valor);
 }
@@ -2146,7 +2428,10 @@ function fluxoMensal(escopo){
     (D.amortiz||[]).forEach(a => põe(a.data, n(a.valor), true));
   }
   if(escopo !== 'compra'){
-    itensAtivos().forEach(i => põe(i.pago ? (i.dataPago||i.data) : i.data, efetivo(totalItem(i),i), i.pago));
+    itensAtivos().forEach(i => {
+      if(itemParcelado(i)) itemGarantirParcelas(i).forEach((p,k) => põe(p.pago ? (p.dataPago||p.venc) : p.venc, itemValorParcela(i,k) - (p.pago ? n(p.desconto) : 0), p.pago));
+      else põe(i.pago ? (i.dataPago||i.data) : i.data, efetivo(totalItem(i),i), i.pago);
+    });
   }
   return Object.keys(m).sort().map(k => Object.assign({mes:k}, m[k]));
 }
@@ -2268,8 +2553,8 @@ function renderResumo(){
       moeda(cronoPagoTotal()) + ' pagos · saldo ' + moeda(cronoSaldoAtual()), 'var(--c6)');
   }
   if(escopo !== 'compra'){
-    stats += st('Reforma', moeda(ref), itensAtivos().length + ' itens lançados', 'var(--c3)');
-    stats += st('Reforma paga', moeda(pagoRef),
+    stats += st('Produtos e reforma', moeda(ref), itensAtivos().length + ' itens lançados', 'var(--c3)');
+    stats += st('Produtos e reforma pagos', moeda(pagoRef),
       ref ? numFmt(pagoRef/ref*100,0)+'% dos itens' : 'nada lançado', 'var(--ok)');
     const planejado = D.comodos.reduce((s,c)=>s+n(c.orcado),0);
     stats += st('Orçamento planejado', moeda(planejado),
@@ -2311,7 +2596,7 @@ function renderResumo(){
     partesTotal.push({nome:'Imóvel', valor:imovel, cor:'var(--c1)'});
     partesTotal.push({nome:'Custos de aquisição', valor:custos, cor:'var(--c5)'});
   }
-  if(escopo !== 'compra') partesTotal.push({nome:'Reforma', valor:ref, cor:'var(--c3)'});
+  if(escopo !== 'compra') partesTotal.push({nome:'Produtos e reforma', valor:ref, cor:'var(--c3)'});
 
   let g = '';
   if(totalEscopo){
@@ -2329,7 +2614,7 @@ function renderResumo(){
   }
   const cats = porCategoria();
   if(escopo !== 'compra' && cats.length){
-    g += '<div class="cartao"><div class="cab"><h2>Reforma por categoria</h2></div>' +
+    g += '<div class="cartao"><div class="cab"><h2>Produtos e reforma por categoria</h2></div>' +
       '<div class="corpo">'+barrasSimples(cats, ['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'])+'</div></div>';
   }
   g += '<div class="cartao"><div class="cab"><h2>Calendário de desembolso</h2>' +
@@ -2353,7 +2638,12 @@ function renderResumo(){
     D.custos.filter(c=>!c.pago && n(c.valor)>0).forEach(c => pend.push({d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor)}));
   }
   if(escopo !== 'compra'){
-    itensAtivos().filter(i=>!i.pago).forEach(i => pend.push({d:i.data, o:'Reforma · '+comodoNome(i.comodoId), q:i.desc, v:totalItem(i)}));
+    itensAtivos().forEach(i => {
+      if(itemParcelado(i)){
+        const q = itemQtdParc(i);
+        itemGarantirParcelas(i).forEach((p,k) => { if(!p.pago) pend.push({d:p.venc, o:'Produtos · '+comodoNome(i.comodoId), q:i.desc+' — parcela '+(k+1)+'/'+q, v:itemValorParcela(i,k)}); });
+      } else if(!i.pago) pend.push({d:i.data, o:'Produtos · '+comodoNome(i.comodoId), q:i.desc, v:totalItem(i)});
+    });
   }
   pend.sort((a,b)=>String(a.d||'9999').localeCompare(String(b.d||'9999')));
   const hoje = hojeISO();
@@ -2395,7 +2685,7 @@ function renderResumo(){
         ? '<div class="tab-rolo"><table><thead><tr><th>Cômodo</th><th class="num">Planejado</th><th class="num">Gasto</th><th class="num">Diferença</th><th class="num">Itens</th></tr></thead><tbody>'+linhas+'</tbody>' +
           '<tfoot><tr><td><strong>Total</strong></td><td class="num">'+moeda(D.comodos.reduce((s,c)=>s+n(c.orcado),0))+'</td>' +
           '<td class="num"><strong>'+moeda(ref)+'</strong></td><td colspan="2"></td></tr></tfoot></table></div>'
-        : '<p class="vazio">Sem itens de reforma lançados.</p>', false, true);
+        : '<p class="vazio">Sem produtos ou serviços lançados.</p>', false, true);
 
     const forn = porFornecedor();
     L += sanfona('Por fornecedor', forn.length ? forn.length + ' empresas' : '',
@@ -2434,7 +2724,12 @@ function renderResumo(){
       (n(a.desconto)?' (desconto de '+moeda(a.desconto)+')':''), v:n(a.valor)}));
   }
   if(escopo !== 'compra'){
-    itensAtivos().filter(i=>i.pago).forEach(i => feitos.push({d:i.dataPago||i.data, o:'Reforma · '+comodoNome(i.comodoId), q:i.desc, v:efetivo(totalItem(i),i)}));
+    itensAtivos().forEach(i => {
+      if(itemParcelado(i)){
+        const q = itemQtdParc(i);
+        itemGarantirParcelas(i).forEach((p,k) => { if(p.pago) feitos.push({d:p.dataPago||p.venc, o:'Produtos · '+comodoNome(i.comodoId), q:i.desc+' — parcela '+(k+1)+'/'+q+(n(p.desconto)?' (desconto de '+moeda(p.desconto)+')':''), v:itemValorParcela(i,k)-n(p.desconto)}); });
+      } else if(i.pago) feitos.push({d:i.dataPago||i.data, o:'Produtos · '+comodoNome(i.comodoId), q:i.desc, v:efetivo(totalItem(i),i)});
+    });
   }
   feitos.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
   L += sanfona('Já pago', feitos.length ? feitos.length + ' lançamentos' : '',
@@ -2455,7 +2750,10 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
+const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', comprovante:'var(--c2)', nuvem:'var(--c6)'};
 function abrirModal(titulo, corpo, podeExcluir){
+  const mdl = document.querySelector('#fundo .modal');
+  if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
   $('#mTitulo').textContent = titulo;
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Salvar';
   $('#mCorpo').innerHTML = corpo;
@@ -2511,81 +2809,184 @@ function abrirCusto(id){
     '</div>', !!id);
 }
 /* ---- cômodo ---- */
+let comodoAbaAtual = 'med';
 function abrirComodo(id){
   const c = id ? D.comodos.find(x=>x.id===id) : {nome:'', larg:'', comp:'', orcado:'', obs:''};
   if(!c) return;
   ctx = {tipo:'comodo', id:id||null};
-  const gasto = id ? gastoComodo(id) : 0;
+  const nItens = id ? itensDoComodo(id).length : 0;
+  comodoAbaAtual = (id && nItens) ? 'itens' : 'med';
   abrirModal(id ? 'Cômodo — ' + c.nome : 'Novo cômodo',
-    '<div class="grade">' +
+    '<div class="mtabs">' +
+      '<button class="mtab" style="--mt:var(--c3)" data-t="med" onclick="comodoAba(\'med\')">Medidas e orçamento</button>' +
+      '<button class="mtab" style="--mt:var(--c5)" data-t="itens" onclick="comodoAba(\'itens\')">Itens adquiridos <span class="mt-cont" id="mtCont">'+nItens+'</span></button>' +
+    '</div>' +
+    '<div id="mpMed"><div class="grade">' +
     '<div class="campo l2"><label>Nome do cômodo</label><input id="oNome" value="'+esc(c.nome)+'"></div>' +
-    '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" value="'+(n(c.larg)?numFmt(c.larg):'')+'"></div>' +
-    '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" value="'+(n(c.comp)?numFmt(c.comp):'')+'"></div>' +
-    '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00"></div>' +
-    '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" value="'+moeda(gasto)+'" readonly></div>' +
+    '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo()"></div>' +
+    '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo()"></div>' +
+    '<div class="campo l2"><label>Área calculada</label><input id="oArea" readonly></div>' +
+    '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" inputmode="decimal" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00" oninput="saldoComodo()"></div>' +
+    '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" readonly></div>' +
+    '<div class="campo l2"><label>Já pago neste cômodo</label><input class="mo" id="oPago" readonly></div>' +
+    '<div class="campo l2"><label>Situação do orçamento</label><input id="oSaldo" readonly></div>' +
     '<div class="campo l4"><label>Observações do ambiente</label><textarea id="oObs" placeholder="Restrições, pontos de tomada, medidas de nicho...">'+esc(c.obs||'')+'</textarea></div>' +
     '</div>' +
-    (id ? blocoCompras(id) : '<div class="aviso ok">Salve o cômodo para começar a lançar as compras dele aqui dentro.</div>') +
-    (id ? '<div class="aviso">Excluir o cômodo mantém os itens lançados, mas eles ficam sem ambiente. Reatribua antes, se for o caso.</div>' : ''),
+    (id ? '<div class="aviso" style="margin-top:14px">Excluir o cômodo mantém os itens lançados, mas eles ficam sem ambiente. Reatribua antes, se for o caso.</div>' : '') +
+    '</div>' +
+    '<div id="mpItens" hidden>' +
+      (id ? blocoCompras(id) : '<div class="aviso ok">Salve o cômodo (botão abaixo) para começar a lançar os itens adquiridos dele.</div>') +
+    '</div>',
     !!id);
-  if(id) renderListaComodo(id);
+  areaComodo();
+  if(id) renderListaComodo(id); else saldoComodo();
+  comodoAba(comodoAbaAtual, true);
+}
+function comodoAba(t, silencio){
+  if(t === 'itens' && !(ctx && ctx.id)){ if(!silencio) toast('Salve o cômodo primeiro para lançar itens'); t = 'med'; }
+  comodoAbaAtual = t;
+  const med = document.getElementById('mpMed'), it = document.getElementById('mpItens');
+  if(med) med.hidden = (t !== 'med'); if(it) it.hidden = (t !== 'itens');
+  document.querySelectorAll('#mCorpo .mtab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = t === 'itens' ? 'Concluir' : 'Salvar medidas';
+  if(t === 'itens'){ const f = document.getElementById('ciProd'); if(f && !silencio) setTimeout(() => f.focus(), 40); }
+}
+function areaComodo(){
+  const el = document.getElementById('oArea'); if(!el) return;
+  const l = n(vm('oLarg')), c = n(vm('oComp'));
+  el.value = (l && c) ? numFmt(l * c, 2) + ' m²' : '—';
+}
+function saldoComodo(){
+  const o = document.getElementById('oSaldo'); if(!o) return;
+  const orc = n(vm('oOrc')), g = (ctx && ctx.id) ? gastoComodo(ctx.id) : 0;
+  o.value = !orc ? 'sem orçamento definido' : (g > orc ? 'estourou ' + moeda(g - orc) : 'sobram ' + moeda(orc - g));
 }
 
 /* Lista de compras do ambiente, dentro do próprio modal do cômodo: cada linha
    com loja, produto, valor, parcelamento e baixa de pagamento. O que muda aqui
    é gravado na hora, sem depender do botão Salvar do cômodo. */
 function blocoCompras(comodoId){
-  return '<div style="margin-top:18px; border-top:1px solid var(--linha); padding-top:16px">' +
-    '<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px">' +
-      '<strong class="disp" style="font-size:15px">Compras deste ambiente</strong>' +
+  return '<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap">' +
+      '<strong class="disp" style="font-size:15px">Itens adquiridos neste cômodo</strong>' +
       '<span class="dica" id="comodoTotal"></span></div>' +
     '<div id="listaComodo"></div>' +
-    '<div class="grade" style="margin-top:14px; background:var(--carta2); padding:13px; border-radius:12px">' +
+    '<div class="grade" style="margin-top:14px; background:var(--carta2); padding:13px; border-radius:12px; border:1px solid var(--linha)">' +
+      '<div class="campo l4"><strong class="disp" style="font-size:14px">Novo item</strong></div>' +
       '<div class="campo l2"><label>Produto ou serviço</label>' +
-        '<input id="ciProd" placeholder="Ex.: cooktop 5 bocas" onkeydown="if(event.key===\'Enter\')addItemComodo(\''+comodoId+'\')"></div>' +
-      '<div class="campo"><label>Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Fast Shop"></div>' +
+        '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\''+comodoId+'\')"></div>' +
+      '<div class="campo"><label>Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
       '<div class="campo"><label>Categoria</label><select id="ciCat">'+opcoes(CATEGORIAS,'Móveis prontos')+'</select></div>' +
-      '<div class="campo"><label>Valor total</label><input class="mo" id="ciValor" placeholder="0,00" oninput="previaParcela()"></div>' +
-      '<div class="campo"><label>Forma de pagamento</label><select id="ciForma" onchange="ajustaParcelas()">'+opcoes(FORMAS,'')+'</select></div>' +
-      '<div class="campo"><label>Vezes</label><input class="mo" id="ciParc" value="1" oninput="previaParcela()"></div>' +
-      '<div class="campo"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="ciPago"> Já pago</label></div>' +
-      '<div class="campo l3"><span class="dica" id="ciPrevia">1 = à vista. No cartão parcelado, informe em quantas vezes.</span></div>' +
-      '<div class="campo"><label>&nbsp;</label><button class="btn primario" onclick="addItemComodo(\''+comodoId+'\')">Adicionar compra</button></div>' +
-    '</div></div>';
+      '<div class="campo"><label>Valor total</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
+      '<div class="campo"><label>Forma de pagamento</label><select id="ciForma" onchange="previaParcela()">'+opcoes(FORMAS,'')+'</select></div>' +
+      '<div class="campo"><label>Vezes</label><input class="mo" id="ciParc" inputmode="numeric" value="1" oninput="previaParcela()"></div>' +
+      '<div class="campo"><label>Data da compra</label><input type="date" id="ciData" value="'+hojeISO()+'" oninput="previaParcela()"></div>' +
+      '<div class="campo" id="ciPagoBox"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="ciPago"> Já pago</label></div>' +
+      '<div class="campo l2"><span class="dica" id="ciPrevia"></span></div>' +
+      '<div class="campo"><label>&nbsp;</label><button class="btn primario" onclick="addItemComodo(\''+comodoId+'\')">Adicionar item</button></div>' +
+    '</div>';
 }
 function ajustaParcelas(){ previaParcela(); }
 function previaParcela(){
   const el = document.getElementById('ciPrevia'); if(!el) return;
-  const v = n(vm('ciValor')), q = Math.max(1, Math.round(n(vm('ciParc'))) || 1);
-  el.textContent = (v && q > 1)
-    ? q + 'x de ' + moeda(v/q) + ' — total ' + moeda(v)
-    : '1 = à vista. No cartão parcelado, informe em quantas vezes.';
+  const v = n(vm('ciValor')), q = Math.max(1, Math.round(n(vm('ciParc'))) || 1), forma = vm('ciForma'), data = vm('ciData') || hojeISO();
+  const box = document.getElementById('ciPagoBox'); if(box) box.style.display = q > 1 ? 'none' : '';
+  if(q <= 1){ el.textContent = '1 = à vista. Para cartão ou boleto parcelado, informe em quantas vezes.'; return; }
+  const ini = mesesDepois(data, /cart/i.test(forma) ? 1 : 0);
+  el.textContent = (v ? q + 'x de ' + moeda(v / q) + ' — total ' + moeda(v) : q + ' parcelas — informe o valor total') +
+    (ini ? ' · 1ª parcela em ' + dataBR(ini) : '') + '. Depois de adicionar, marque cada parcela como paga na lista.';
 }
+const itemParcAbertas = {};
+/* Painel de parcelas de um item: vencimento, valor, pago, data do pagamento e desconto — igual ao da entrada. */
+function painelParcelasItem(i){
+  const lista = itemGarantirParcelas(i);
+  let h = '<div class="painel-parc"><div class="parc-cab"><span>Parcela</span><span>Vencimento</span><span style="text-align:right">Valor</span>' +
+    '<span>Pago</span><span>Data do pagamento</span><span style="text-align:right">Desconto</span></div><div class="parcs">';
+  h += lista.map((p, k) => {
+    const bruto = itemValorParcela(i, k), desc = n(p.desconto);
+    return '<div class="parc' + (p.pago ? ' quitada' : '') + '">' +
+      '<span class="n">' + (k+1) + '/' + lista.length + '</span>' +
+      '<input type="date" value="' + esc(p.venc || '') + '" onchange="setParcelaItem(\'' + i.id + '\',' + k + ',\'venc\',this.value)">' +
+      '<span class="v">' + moeda(bruto) + (desc && p.pago ? '<small style="display:block;color:var(--ok);font-size:11px">pagou ' + moeda(bruto - desc) + '</small>' : '') + '</span>' +
+      '<label class="checa"><input type="checkbox"' + (p.pago ? ' checked' : '') + ' onchange="setParcelaItem(\'' + i.id + '\',' + k + ',\'pago\',this.checked)"> pago</label>' +
+      '<input class="pgto" type="date" value="' + esc(p.dataPago || '') + '"' + (p.pago ? '' : ' disabled') + ' onchange="setParcelaItem(\'' + i.id + '\',' + k + ',\'dataPago\',this.value)">' +
+      '<input class="mo desc" inputmode="decimal" value="' + (desc ? numFmt(desc) : '') + '" placeholder="desconto" title="Desconto obtido nesta parcela"' + (p.pago ? '' : ' disabled') +
+        ' onchange="setParcelaItem(\'' + i.id + '\',' + k + ',\'desconto\',n(this.value))">' +
+    '</div>';
+  }).join('');
+  return h + '</div><div class="parc-acoes">' +
+    '<button class="btn pequeno" onclick="marcarParcelasItem(\'' + i.id + '\',true)">Marcar todas como pagas</button>' +
+    '<button class="btn pequeno" onclick="marcarParcelasItem(\'' + i.id + '\',false)">Limpar marcações</button>' +
+    '<button class="btn pequeno" onclick="quitarAteHojeItem(\'' + i.id + '\')">Marcar vencidas até hoje</button></div></div>';
+}
+function itemRefresh(i){
+  salvar();
+  renderItens(); renderPlanta(); renderKPIs(); renderResumo();
+  if(ctx && ctx.tipo === 'comodo' && ctx.id) renderListaComodo(ctx.id);
+  if(ctx && ctx.tipo === 'item' && ctx.id === i.id){ const p = document.getElementById('iParcPainel'); if(p) p.innerHTML = painelParcelasItem(i); }
+}
+function setParcelaItem(id, k, campo, valor){
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  const lista = itemGarantirParcelas(i); if(!lista[k]) return;
+  lista[k][campo] = valor;
+  if(campo === 'pago'){
+    if(valor){ if(!lista[k].dataPago) lista[k].dataPago = hojeISO(); }
+    else { lista[k].dataPago = ''; lista[k].desconto = 0; }
+  }
+  itemSync(i); itemRefresh(i);
+}
+function marcarParcelasItem(id, pago){
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  itemGarantirParcelas(i).forEach(p => { p.pago = pago; p.dataPago = pago ? (p.dataPago || hojeISO()) : ''; if(!pago) p.desconto = 0; });
+  itemSync(i); itemRefresh(i);
+  toast(pago ? 'Todas as parcelas marcadas como pagas' : 'Marcações limpas');
+}
+function quitarAteHojeItem(id){
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  const hoje = hojeISO(); let c = 0;
+  itemGarantirParcelas(i).forEach(p => { if(!p.pago && p.venc && p.venc <= hoje){ p.pago = true; p.dataPago = hoje; c++; } });
+  itemSync(i); itemRefresh(i);
+  toast(c ? c + ' parcela(s) marcada(s) como paga(s)' : 'Nenhuma parcela vencida em aberto');
+}
+let _rlcBusy = false;
 function renderListaComodo(comodoId){
-  const alvo = document.getElementById('listaComodo'); if(!alvo) return;
-  const lista = itensDoComodo(comodoId);
-  const g = document.getElementById('oGasto');
-  if(g) g.value = moeda(gastoComodo(comodoId));
+  const alvo = document.getElementById('listaComodo'); if(!alvo || _rlcBusy) return;
+  _rlcBusy = true;
+  try{ renderListaComodoIn(alvo, comodoId); } finally { _rlcBusy = false; }
+}
+function renderListaComodoIn(alvo, comodoId){
+  const ae = document.activeElement; if(ae && ae !== document.body && alvo.contains(ae)){ try{ ae.blur(); }catch(e){} }
+  const lista = itensDoComodo(comodoId), gasto = gastoComodo(comodoId);
+  const pago = lista.reduce((s, i) => s + itemPagoValor(i), 0);
+  const setv = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+  setv('oGasto', moeda(gasto)); setv('oPago', moeda(pago)); saldoComodo();
+  const mt = document.getElementById('mtCont'); if(mt) mt.textContent = lista.length;
   const tot = document.getElementById('comodoTotal');
-  if(tot) tot.textContent = lista.length
-    ? moeda(gastoComodo(comodoId)) + ' em ' + lista.length + ' item(ns)' : '';
+  if(tot) tot.textContent = lista.length ? moeda(gasto) + ' em ' + lista.length + ' item(ns) · ' + moeda(pago) + ' já pagos' : '';
   if(!lista.length){
-    alvo.innerHTML = '<p class="vazio" style="padding:14px">Nenhuma compra lançada neste ambiente ainda.</p>';
+    alvo.innerHTML = '<p class="vazio" style="padding:14px">Nenhum item adquirido neste cômodo ainda.</p>';
     return;
   }
   alvo.innerHTML = '<div class="compras">' + lista.map(i => {
-    const t = totalItem(i), q = Math.max(1, Math.round(n(i.parcelas)) || 1);
-    const pgto = q > 1 ? q + 'x de ' + moeda(t/q) : (i.forma || 'à vista');
-    return '<div class="li-compra'+(i.pago?' quitada':'')+'">' +
-      '<div class="lc-nome"><strong>'+esc(i.desc)+'</strong>' +
-        '<span>'+(i.empresa ? esc(i.empresa)+' · ' : '')+esc(i.categoria||'')+'</span></div>' +
-      '<div class="lc-pgto">'+esc(q>1 ? (i.forma?esc(i.forma)+' · ':'')+pgto : pgto)+'</div>' +
-      '<div class="lc-val dinheiro">'+moeda(t)+
-        (i.pago && n(i.desconto) ? '<small>pagou '+moeda(t-n(i.desconto))+'</small>' : '')+'</div>' +
-      '<label class="checa lc-check"><input type="checkbox"'+(i.pago?' checked':'')+
-        ' onchange="pagoNoComodo(\''+i.id+'\',\''+comodoId+'\',this.checked)"> pago</label>' +
-      '<button class="btn pequeno" onclick="abrirItem(\''+i.id+'\')">Abrir</button>' +
-    '</div>';
+    const t = totalItem(i), q = itemQtdParc(i), parcelado = q > 1, quit = itemQuitado(i), pg = itemPagas(i);
+    const pgto = parcelado ? (i.forma ? esc(i.forma) + ' · ' : '') + q + 'x de ' + moeda(t / q) : esc(i.forma || 'à vista');
+    const dI = itemDesconto(i);
+    const cls = quit ? ' quitada' : (pg > 0 ? ' parcial' : '');
+    let h = '<div class="li-compra' + cls + '"><div class="lc-topo">' +
+      '<div class="lc-nome"><strong>' + esc(i.desc) + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + '</span></div>' +
+      '<div class="lc-pgto">' + pgto + '</div>' +
+      '<div class="lc-val dinheiro">' + moeda(t) + (dI ? '<small>desconto ' + moeda(dI) + '</small>' : '') + '</div>' +
+      (parcelado
+        ? '<span class="tag ' + (quit ? 'pago' : 'aberto') + '">' + pg + '/' + q + ' pagas</span>'
+        : '<label class="checa lc-check"><input type="checkbox"' + (i.pago ? ' checked' : '') + ' onchange="pagoNoComodo(\'' + i.id + '\',\'' + comodoId + '\',this.checked)"> pago</label>') +
+      '<button class="btn pequeno" onclick="abrirItem(\'' + i.id + '\')">Abrir</button></div>';
+    if(parcelado){
+      const falta = t - itemPagoValor(i) - dI * 0;
+      h += '<details class="lc-parc"' + (itemParcAbertas[i.id] ? ' open' : '') + ' ontoggle="itemParcAbertas[\'' + i.id + '\']=this.open">' +
+        '<summary>Parcelas · ' + pg + ' de ' + q + ' pagas <span class="prog"><i style="width:' + (pg / q * 100) + '%"></i></span> · ' +
+        (quit ? 'quitado' : 'falta ' + moeda(Math.max(0, itemGarantirParcelas(i).reduce((s, p, k) => s + (p.pago ? 0 : itemValorParcela(i, k)), 0)))) + '</summary>' +
+        painelParcelasItem(i) + '</details>';
+    }
+    return h + '</div>';
   }).join('') + '</div>';
 }
 function pagoNoComodo(itemId, comodoId, pago){
@@ -2599,16 +3000,17 @@ function pagoNoComodo(itemId, comodoId, pago){
 function addItemComodo(comodoId){
   const desc = vm('ciProd').trim();
   if(!desc){ toast('Diga o que foi comprado'); document.getElementById('ciProd').focus(); return; }
-  const pago = cm('ciPago');
+  const q = Math.max(1, Math.round(n(vm('ciParc'))) || 1), parcelado = q > 1;
+  const pago = !parcelado && cm('ciPago'), data = vm('ciData') || hojeISO();
   const novo = {
     id:uid(), comodoId:comodoId, categoria:vm('ciCat')||'Outros', profissao:'', desc:desc,
     empresa:vm('ciLoja').trim(), contato:'', medida:0, unidade:'un', qtd:1,
-    valorUnit:n(vm('ciValor')), forma:vm('ciForma'),
-    parcelas:Math.max(1, Math.round(n(vm('ciParc'))) || 1),
-    status:pago ? 'Comprado' : 'Orçado', pago:pago,
-    dataPago:pago ? hojeISO() : '', desconto:0, data:pago ? hojeISO() : '', obs:''
+    valorUnit:n(vm('ciValor')), forma:vm('ciForma'), parcelas:q,
+    status:(pago || parcelado) ? 'Comprado' : 'Orçado', pago:pago,
+    dataPago:pago ? hojeISO() : '', desconto:0, data:data, obs:''
   };
   D.itens.push(novo);
+  if(parcelado){ itemMigrar(novo); itemParcAbertas[novo.id] = true; }
   ['ciProd','ciLoja','ciValor'].forEach(k => { const el = document.getElementById(k); if(el) el.value=''; });
   const p = document.getElementById('ciParc'); if(p) p.value = '1';
   const c = document.getElementById('ciPago'); if(c) c.checked = false;
@@ -2616,7 +3018,7 @@ function addItemComodo(comodoId){
   salvar(); renderListaComodo(comodoId);
   renderItens(); renderPlanta(); renderKPIs(); renderResumo();
   document.getElementById('ciProd').focus();
-  toast('Compra lançada em ' + comodoNome(comodoId));
+  toast(parcelado ? 'Item parcelado lançado — marque as parcelas conforme pagar' : 'Item lançado em ' + comodoNome(comodoId));
 }
 /* ---- item ---- */
 function abrirItem(id){
@@ -2627,7 +3029,7 @@ function abrirItem(id){
   if(!i) return;
   ctx = {tipo:'item', id:id||null};
   const selComodo = D.comodos.map(c=>'<option value="'+c.id+'"'+(c.id===i.comodoId?' selected':'')+'>'+esc(c.nome)+'</option>').join('');
-  abrirModal(id ? 'Editar item' : 'Novo item da reforma',
+  abrirModal(id ? 'Editar item' : 'Novo produto ou serviço',
     '<div class="grade">' +
     '<div class="campo l2"><label>Cômodo</label><select id="iComodo">'+selComodo+'</select></div>' +
     '<div class="campo l2"><label>Categoria</label><select id="iCat" onchange="alternaProfissao()">'+opcoes(CATEGORIAS, i.categoria)+'</select></div>' +
@@ -2643,11 +3045,14 @@ function abrirItem(id){
     '<div class="campo"><label>Nº de parcelas</label><input class="mo" id="iParc" value="'+(n(i.parcelas)||1)+'" oninput="calcItem()"></div>' +
     '<div class="campo"><label>Situação</label><select id="iStatus">'+opcoes(STATUS_ITEM, i.status||'Orçado')+'</select></div>' +
     '<div class="campo"><label>Data da compra / serviço</label><input type="date" id="iData" value="'+esc(i.data)+'"></div>' +
-    '<div class="campo"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="iPago"'+(i.pago?' checked':'')+
+    '<div class="campo pgunico"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="iPago"'+(i.pago?' checked':'')+
       ' onchange="autoDataPgto(this,\'iDataPago\',\'iDesconto\')"> Já pago</label></div>' +
-    '<div class="campo"><label>Data do pagamento</label><input type="date" id="iDataPago" value="'+esc(i.dataPago||'')+'"'+(i.pago?'':' disabled')+'></div>' +
-    '<div class="campo"><label>Desconto obtido</label><input class="mo" id="iDesconto" value="'+(n(i.desconto)?numFmt(i.desconto):'')+'" placeholder="0,00"'+(i.pago?'':' disabled')+'></div>' +
+    '<div class="campo pgunico"><label>Data do pagamento</label><input type="date" id="iDataPago" value="'+esc(i.dataPago||'')+'"'+(i.pago?'':' disabled')+'></div>' +
+    '<div class="campo pgunico"><label>Desconto obtido</label><input class="mo" id="iDesconto" value="'+(n(i.desconto)?numFmt(i.desconto):'')+'" placeholder="0,00"'+(i.pago?'':' disabled')+'></div>' +
     '<div class="campo l2"><label>Total do item</label><input class="mo" id="iTotal" readonly></div>' +
+    '<div class="campo l4" id="iParcBox" style="display:none"><label>Parcelas — marque cada uma como paga</label>' +
+      '<div id="iParcPainel">'+(id && itemParcelado(i) ? painelParcelasItem(i) : '')+'</div>' +
+      '<div class="aviso ok" id="iParcHint" style="margin:0">Salve o item para gerar a lista de parcelas; depois reabra para marcar cada uma como paga.</div></div>' +
     '<div class="campo l4"><label>Observações</label><textarea id="iObs">'+esc(i.obs)+'</textarea></div>' +
     '</div>', !!id);
   calcItem();
@@ -2675,11 +3080,30 @@ function calcItem(){
   const p = Math.round(n(vm('iParc')));
   const el = document.getElementById('iTotal');
   if(el) el.value = numFmt(tot) + (p > 1 ? '   (' + p + 'x de ' + numFmt(tot/p) + ')' : '');
+  const q = Math.max(1, p || 1);
+  document.querySelectorAll('#mCorpo .pgunico').forEach(e => { e.style.display = q > 1 ? 'none' : ''; });
+  const box = document.getElementById('iParcBox');
+  if(box){
+    box.style.display = q > 1 ? '' : 'none';
+    const it = ctx && ctx.id ? D.itens.find(x => x.id === ctx.id) : null;
+    const ok = !!it && itemQtdParc(it) === q;
+    const hint = document.getElementById('iParcHint'), pn = document.getElementById('iParcPainel');
+    if(hint) hint.style.display = ok ? 'none' : '';
+    if(pn) pn.style.display = ok ? '' : 'none';
+  }
 }
 
 /* ---- salvar / excluir ---- */
 function salvarModal(){
   if(!ctx) return;
+  if(ctx.tipo === 'comprovante'){
+    const r = D.cronograma.find(x => x.n === ctx.n); if(!r) return;
+    const u = vm('cpLink').trim();
+    if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
+    r.comprovante = u; salvar(); fecharModal(); cronoRender();
+    toast(u ? 'Comprovante da parcela ' + r.n + ' anexado' : 'Anexo removido');
+    return;
+  }
   if(ctx.tipo === 'nuvem'){
     if(document.getElementById('sbUrl')){
       const u = limparUrlSb(vm('sbUrl')), k = vm('sbKey').trim();
@@ -2738,8 +3162,16 @@ function salvarModal(){
       pago:cm('iPago'), dataPago:cm('iPago')?(vm('iDataPago')||hojeISO()):'',
       desconto:cm('iPago')?n(vm('iDesconto')):0, data:vm('iData'), obs:vm('iObs')};
     if(!obj.desc){ toast('Descreva o que é o item'); return; }
-    if(ctx.id) Object.assign(D.itens.find(x=>x.id===ctx.id), obj);
-    else D.itens.push(Object.assign({id:uid()}, obj));
+    let alvo;
+    if(ctx.id){
+      alvo = D.itens.find(x=>x.id===ctx.id);
+      const antes = {pago:alvo.pago, dataPago:alvo.dataPago, desconto:alvo.desconto};
+      Object.assign(alvo, obj);
+      /* item parcelado: o pago de cada parcela manda; os campos únicos do formulário ficam escondidos */
+      if(obj.parcelas > 1) Object.assign(alvo, Array.isArray(alvo.pagamentos) ? {} : antes);
+    }
+    else { alvo = Object.assign({id:uid()}, obj); D.itens.push(alvo); }
+    if(obj.parcelas > 1) itemMigrar(alvo);
   }
   salvar(); fecharModal(); tudo(); toast('Salvo');
 }
