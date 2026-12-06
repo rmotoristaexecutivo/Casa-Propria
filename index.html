@@ -465,6 +465,26 @@ input.cr-data:disabled{opacity:.4}
   .kpi .val{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+/* ---------- condomínio ---------- */
+.cond-kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px; margin:0 0 14px}
+.cond-faixa{display:grid; grid-template-columns:repeat(12,1fr); gap:5px; margin:0 0 16px}
+.cond-cel{border:1px solid var(--linha); background:var(--carta2); color:var(--tinta3); border-radius:9px; padding:7px 0;
+  font:700 11px "JetBrains Mono",monospace; text-transform:uppercase; cursor:pointer}
+.cond-cel.pago{background:var(--ok-f); color:var(--ok); border-color:var(--ok-f)}
+.cond-cel.aberto{background:var(--latao-f); color:var(--latao); border-color:var(--latao-borda)}
+.cond-cel.perigo{background:var(--alerta-f); color:var(--alerta); border-color:var(--alerta-f)}
+.sanfona.cond > summary::after{margin-left:10px}
+.sanfona.cond .cond-tot{margin-left:auto; font:700 14px "JetBrains Mono",monospace; color:var(--tinta2)}
+.cond-corpo{padding:4px 17px 17px; border-top:1px solid var(--linha)}
+.cond-corpo h3{font:800 13px "Bricolage Grotesque",sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--tinta3); margin:16px 0 8px}
+.cond-linha{display:grid; grid-template-columns:1fr 130px 36px; gap:8px; margin-bottom:7px; align-items:center}
+.cond-linha .x{padding:7px 0; text-align:center}
+.cond-soma{display:flex; justify-content:space-between; font-weight:800; padding:10px 2px 2px; border-top:1px solid var(--linha); margin-top:6px}
+.cond-soma span:last-child{font-family:"JetBrains Mono",monospace}
+a.btn{text-decoration:none; display:inline-flex; align-items:center; justify-content:center; color:inherit}
+a.btn.primario{color:#fff}
+.cond-acoes{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
+@media (max-width:540px){ .cond-faixa{grid-template-columns:repeat(6,1fr)} .cond-linha{grid-template-columns:1fr 104px 34px} }
 @media print{
   body{background:#fff; background-image:none; padding:0; color:#000}
   .menu-wrap,nav.abas,.chips,.btn,.nuvem{display:none !important}
@@ -518,6 +538,7 @@ input.cr-data:disabled{opacity:.4}
   <nav class="abas" role="tablist">
     <button role="tab" aria-selected="true" onclick="irAba('fin')" id="ab-fin">Financiamento</button>
     <button role="tab" aria-selected="false" onclick="irAba('ref')" id="ab-ref">Reforma</button>
+    <button role="tab" aria-selected="false" onclick="irAba('con')" id="ab-con">Condomínio</button>
     <button role="tab" aria-selected="false" onclick="irAba('res')" id="ab-res">Resumo</button>
   </nav>
 
@@ -632,6 +653,15 @@ input.cr-data:disabled{opacity:.4}
     </div>
   </section>
 
+  <!-- ================= CONDOMÍNIO ================= -->
+  <section id="pg-con" hidden>
+    <div class="chips" id="condAnos"></div>
+    <div id="condResumo"></div>
+    <div id="condMeses"></div>
+    <p class="dica" style="margin:6px 2px 0">Como anexar o boleto: guarde o PDF no seu OneDrive, toque em <strong>Compartilhar → Copiar link</strong> e cole no campo do mês. O botão “Abrir boleto” leva direto ao arquivo. O app guarda só o link — o PDF continua no seu OneDrive.</p>
+    <datalist id="condSug"></datalist>
+  </section>
+
   <!-- ================= RESUMO ================= -->
   <section id="pg-res" hidden>
     <div class="cartao">
@@ -674,14 +704,14 @@ input.cr-data:disabled{opacity:.4}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-c';
+const VERSAO = '2026-12-06-d';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
 const D_VAZIO = {
   imovel:{}, valorImovel:0,
   entradas:[], fin:{}, custos:[], amortiz:[], cronograma:[], cronMeta:{},
-  comodos:[], itens:[]
+  comodos:[], itens:[], condominio:{}
 };
 let D = JSON.parse(JSON.stringify(D_VAZIO));
 let abaAtual='fin', filtroComodo='todos', filtroCat='todas';
@@ -744,6 +774,7 @@ async function carregar(){
    entrada estava marcada como paga, considera todas as parcelas quitadas. */
 function migrarEntradas(){
   if(!D.cronMeta || typeof D.cronMeta !== 'object') D.cronMeta = {};
+  if(!D.condominio || typeof D.condominio !== 'object' || Array.isArray(D.condominio)) D.condominio = {};
   D.entradas.forEach(e => {
     if(Array.isArray(e.pagamentos)) return;
     const quitada = !!e.pago;
@@ -788,7 +819,8 @@ function avisoArmazenamento(){
 }
 function resumoDados(d){
   const q = k => Array.isArray(d[k]) ? d[k].length : 0;
-  return q('entradas') + ' entradas, ' + q('custos') + ' custos, ' + q('itens') + ' itens da reforma, ' + q('cronograma') + ' parcelas, ' + q('amortiz') + ' amortizações';
+  const meses = (d.condominio && typeof d.condominio === 'object') ? Object.keys(d.condominio).length : 0;
+  return q('entradas') + ' entradas, ' + q('custos') + ' custos, ' + q('itens') + ' itens da reforma, ' + q('cronograma') + ' parcelas, ' + q('amortiz') + ' amortizações' + (meses ? ', ' + meses + ' meses de condomínio' : '');
 }
 /* Cópias de segurança automáticas: antes de qualquer troca de dados (restaurar backup, baixar da nuvem)
    o conteúdo atual é guardado neste navegador. Ficam as 4 mais recentes. */
@@ -1766,6 +1798,175 @@ function recalcularAmortiz(){
     ? 'Nesse tipo o prazo não muda — o banco recalcula as prestações' : 'Recalculado pela planilha');
 }
 
+
+/* =========================================================
+   Condomínio — um lançamento por mês (2026 a 2040), com itens livres
+   D.condominio['AAAA-MM'] = {venc, itens:[{id,desc,valor}], link, comprovante, pago, dataPago, valorPago, obs}
+   ========================================================= */
+const MESES_NOME = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const COND_ANO_INI = 2026, COND_ANO_FIM = 2040;
+const COND_SUGESTOES = ['Taxa de condomínio','Fundo de reserva','Fundo Melhorias','Rateio Dívida GAP','Gás','Taxa de energia','Individ. Gás','Consumo água','Consumo água - Excedente','Rateio extra','Multa','Juros','Desconto / abatimento','Outros'];
+const COND_MODELO = [['Taxa de condomínio',326.74],['Fundo de reserva',16.34],['Fundo Melhorias',13.62],['Rateio Dívida GAP - 1/10',74.80],['Gás',125.40],['Taxa de energia',35.55],['Individ. Gás - 8/12',64.00],['Consumo água',81.57],['Consumo água - Excedente',9.84]];
+let condAno = Math.min(COND_ANO_FIM, Math.max(COND_ANO_INI, new Date().getFullYear()));
+let condAbertos = {};
+let _condLimpar = '';
+
+const condChave = (ano, mes) => ano + '-' + String(mes).padStart(2,'0');
+function condMes(k, criar){
+  if(!D.condominio || typeof D.condominio !== 'object') D.condominio = {};
+  if(!D.condominio[k] && criar) D.condominio[k] = {venc:'', itens:[], link:'', comprovante:'', pago:false, dataPago:'', valorPago:'', obs:''};
+  if(D.condominio[k] && !Array.isArray(D.condominio[k].itens)) D.condominio[k].itens = [];
+  return D.condominio[k];
+}
+function condTotal(m){ return m ? (m.itens||[]).reduce((s,i) => s + n(i.valor), 0) : 0; }
+function condTemDados(m){ return !!(m && ((m.itens||[]).length || m.link || m.comprovante || m.pago || n(m.valorPago) || m.obs || m.venc)); }
+function condPagoValor(m){ return n(m.valorPago) || condTotal(m); }
+function condLinkOk(u){ return /^https?:\/\/\S+$/i.test(String(u||'').trim()); }
+function condSituacao(m){
+  if(!condTemDados(m)) return 'vazio';
+  if(m.pago) return 'pago';
+  return (m.venc && m.venc < hojeISO()) ? 'perigo' : 'aberto';
+}
+function condStats(ano){
+  let total = 0, pago = 0, aberto = 0, qtd = 0;
+  for(let mes = 1; mes <= 12; mes++){
+    const m = condMes(condChave(ano, mes)); if(!m || !condTemDados(m)) continue;
+    const t = condTotal(m); if(t || m.pago) qtd++;
+    if(m.pago){ pago += condPagoValor(m); total += condPagoValor(m); }
+    else { aberto += t; total += t; }
+  }
+  return {total:total, pago:pago, aberto:aberto, media: qtd ? total / qtd : 0, qtd:qtd};
+}
+function condResumoHtml(){
+  const st = condStats(condAno), hoje = hojeISO();
+  let h = '<div class="cond-kpis">' +
+    '<div class="kpi"><div class="rot">Total de ' + condAno + '</div><div class="val">' + moeda(st.total) + '</div><div class="pe">' + st.qtd + (st.qtd === 1 ? ' mês lançado' : ' meses lançados') + '</div></div>' +
+    '<div class="kpi"><div class="rot">Pago</div><div class="val" style="color:var(--ok)">' + moeda(st.pago) + '</div><div class="pe">meses marcados como pagos</div></div>' +
+    '<div class="kpi"><div class="rot">Em aberto</div><div class="val" style="color:var(--alerta)">' + moeda(st.aberto) + '</div><div class="pe">lançado e ainda não pago</div></div>' +
+    '<div class="kpi"><div class="rot">Média por mês</div><div class="val">' + moeda(st.media) + '</div><div class="pe">dos meses lançados</div></div></div>';
+  h += '<div class="cond-faixa">';
+  for(let mes = 1; mes <= 12; mes++){
+    const k = condChave(condAno, mes), sit = condSituacao(condMes(k));
+    h += '<button class="cond-cel ' + (sit === 'vazio' ? '' : sit) + '" title="' + MESES_NOME[mes-1] + '" onclick="condIr(\'' + k + '\')">' + MESES_NOME[mes-1].slice(0,3) + '</button>';
+  }
+  return h + '</div>';
+}
+function condMesHtml(ano, mes){
+  const k = condChave(ano, mes), m = condMes(k), tot = condTotal(m), sit = condSituacao(m), hoje = new Date();
+  const atual = ano === hoje.getFullYear() && mes === hoje.getMonth() + 1;
+  const tag = {vazio:'<span class="tag neutra">sem lançamento</span>', pago:'<span class="tag pago">pago</span>',
+    aberto:'<span class="tag aberto">em aberto</span>', perigo:'<span class="tag perigo">vencido</span>'}[sit];
+  const mm = m || {venc:'', itens:[], link:'', comprovante:'', pago:false, dataPago:'', valorPago:'', obs:''};
+  const botaoLink = (u, rot) => condLinkOk(u)
+    ? '<a class="btn pequeno" href="' + esc(u.trim()) + '" target="_blank" rel="noopener noreferrer">' + rot + '</a>'
+    : '<button class="btn pequeno" disabled title="Cole o link do OneDrive ao lado">' + rot + '</button>';
+  let h = '<details class="sanfona cond" id="cm-' + k + '"' + (condAbertos[k] ? ' open' : '') + ' ontoggle="condAbertos[\'' + k + '\']=this.open">' +
+    '<summary>' + MESES_NOME[mes-1] + (atual ? ' <span class="tag plan">mês atual</span>' : '') + ' <span class="cond-tag">' + tag + '</span>' +
+    '<span class="cond-tot">' + (tot ? moeda(tot) : '—') + '</span></summary><div class="cond-corpo">';
+  h += '<div class="grade" style="margin-top:14px">' +
+    '<div class="campo"><label>Vencimento</label><input type="date" value="' + esc(mm.venc) + '" onchange="condSet(\'' + k + '\',\'venc\',this.value)"></div>' +
+    '<div class="campo l2"><label>Boleto — link do OneDrive</label><input type="url" inputmode="url" placeholder="Cole aqui o link de compartilhamento" value="' + esc(mm.link) + '" onchange="condSet(\'' + k + '\',\'link\',this.value.trim())"></div>' +
+    '<div class="campo"><label>&nbsp;</label>' + botaoLink(mm.link, 'Abrir boleto') + '</div>' +
+    '<div class="campo l2"><label>Comprovante — link do OneDrive</label><input type="url" inputmode="url" placeholder="Opcional" value="' + esc(mm.comprovante) + '" onchange="condSet(\'' + k + '\',\'comprovante\',this.value.trim())"></div>' +
+    '<div class="campo"><label>&nbsp;</label>' + botaoLink(mm.comprovante, 'Abrir comprovante') + '</div>' +
+    '<div class="campo"><label>&nbsp;</label><a class="btn pequeno" href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">Ir ao OneDrive</a></div>' +
+    '</div>';
+  h += '<h3>Itens da cobrança</h3><div class="cond-itens">';
+  h += (mm.itens || []).map((it, i) =>
+    '<div class="cond-linha"><input list="condSug" placeholder="Descrição" value="' + esc(it.desc) + '" onchange="condItem(\'' + k + '\',' + i + ',\'desc\',this.value)">' +
+    '<input class="mo" inputmode="decimal" placeholder="0,00" value="' + (it.valor !== '' && it.valor !== undefined && n(it.valor) !== 0 ? numFmt(it.valor) : '') + '" onchange="condItem(\'' + k + '\',' + i + ',\'valor\',n(this.value))">' +
+    '<button class="btn pequeno perigo x" title="Remover item" onclick="condRemoverItem(\'' + k + '\',' + i + ')">×</button></div>').join('');
+  h += '</div><div class="cond-soma"><span>Total do boleto</span><span class="cond-somav">' + moeda(tot) + '</span></div>';
+  h += '<div class="cond-acoes"><button class="btn pequeno primario" onclick="condAddItem(\'' + k + '\')">+ Adicionar item</button>';
+  if(!(mm.itens || []).length){
+    h += '<button class="btn pequeno" onclick="condCopiarAnterior(\'' + k + '\')">Copiar itens do mês anterior</button>' +
+         '<button class="btn pequeno" onclick="condModelo(\'' + k + '\')">Usar itens do boleto de 12/2026</button>';
+  }
+  h += '</div><h3>Pagamento</h3><div class="grade">' +
+    '<div class="campo"><label>&nbsp;</label><label class="checa"><input type="checkbox"' + (mm.pago ? ' checked' : '') + ' onchange="condPago(\'' + k + '\',this.checked)"> Pago</label></div>' +
+    '<div class="campo"><label>Data do pagamento</label><input type="date" value="' + esc(mm.dataPago) + '"' + (mm.pago ? '' : ' disabled') + ' onchange="condSet(\'' + k + '\',\'dataPago\',this.value)"></div>' +
+    '<div class="campo"><label>Valor pago (se diferente)</label><input class="mo" inputmode="decimal" placeholder="' + (tot ? numFmt(tot) : '0,00') + '" value="' + (n(mm.valorPago) ? numFmt(mm.valorPago) : '') + '"' + (mm.pago ? '' : ' disabled') + ' onchange="condSet(\'' + k + '\',\'valorPago\',n(this.value))"></div>' +
+    '<div class="campo l4"><label>Observações</label><input value="' + esc(mm.obs) + '" placeholder="Ex.: pago com atraso, juros de R$ 3,20" onchange="condSet(\'' + k + '\',\'obs\',this.value,true)"></div></div>';
+  h += '<div class="cond-acoes"><button class="btn pequeno perigo" onclick="condLimpar(\'' + k + '\',this)">Limpar este mês</button></div>';
+  return h + '</div></details>';
+}
+function renderCondominio(){
+  const alvo = document.getElementById('condMeses'); if(!alvo) return;
+  const chips = document.getElementById('condAnos'), sug = document.getElementById('condSug');
+  if(sug && !sug.children.length) sug.innerHTML = COND_SUGESTOES.map(x => '<option value="' + esc(x) + '">').join('');
+  let c = '';
+  for(let a = COND_ANO_INI; a <= COND_ANO_FIM; a++) c += '<button class="chip" aria-pressed="' + (a === condAno) + '" onclick="condAnoIr(' + a + ')">' + a + '</button>';
+  chips.innerHTML = c;
+  document.getElementById('condResumo').innerHTML = condResumoHtml();
+  let h = '';
+  for(let mes = 1; mes <= 12; mes++) h += condMesHtml(condAno, mes);
+  alvo.innerHTML = h;
+}
+function condAnoIr(a){ condAno = a; renderCondominio(); }
+function condIr(k){
+  condAbertos[k] = true; renderCondominio();
+  const el = document.getElementById('cm-' + k); if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+/* Atualiza só o resumo do ano e o cabeçalho do mês, sem recriar os campos (não tira o foco de quem está digitando). */
+function condAtualizaMes(k){
+  const m = condMes(k), tot = condTotal(m), det = document.getElementById('cm-' + k);
+  if(det){
+    const t = det.querySelector('.cond-tot'); if(t) t.textContent = tot ? moeda(tot) : '—';
+    const v = det.querySelector('.cond-somav'); if(v) v.textContent = moeda(tot);
+  }
+  const r = document.getElementById('condResumo'); if(r) r.innerHTML = condResumoHtml();
+}
+function condSet(k, campo, valor, semRender){
+  const m = condMes(k, true); m[campo] = valor; salvar();
+  if(semRender) return condAtualizaMes(k);
+  renderCondominio();
+}
+function condItem(k, i, campo, valor){
+  const m = condMes(k, true); if(!m.itens[i]) return;
+  m.itens[i][campo] = valor; salvar(); condAtualizaMes(k);
+}
+function condAddItem(k){
+  const m = condMes(k, true); m.itens.push({id:uid(), desc:'', valor:''}); salvar();
+  condAbertos[k] = true; renderCondominio();
+  setTimeout(() => { const ls = document.querySelectorAll('#cm-' + k + ' .cond-linha'); const u = ls[ls.length-1]; if(u){ const f = u.querySelector('input'); if(f) f.focus(); } }, 30);
+}
+function condRemoverItem(k, i){
+  const m = condMes(k); if(!m) return;
+  m.itens.splice(i, 1); salvar(); condAbertos[k] = true; renderCondominio();
+}
+function condPago(k, marcado){
+  const m = condMes(k, true);
+  m.pago = !!marcado; m.dataPago = marcado ? (m.dataPago || hojeISO()) : ''; if(!marcado) m.valorPago = '';
+  salvar(); condAbertos[k] = true; renderCondominio();
+}
+function condCopiarAnterior(k){
+  const [a, mm] = k.split('-').map(Number);
+  const ant = mm === 1 ? condChave(a - 1, 12) : condChave(a, mm - 1), o = condMes(ant);
+  if(!o || !(o.itens || []).length){ toast('O mês anterior não tem itens para copiar'); return; }
+  const m = condMes(k, true);
+  m.itens = o.itens.map(i => ({id:uid(), desc:i.desc, valor:i.valor}));
+  if(!m.venc && o.venc){
+    const d = new Date(o.venc + 'T12:00:00'), dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1);
+    d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    m.venc = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  salvar(); condAbertos[k] = true; renderCondominio(); toast('Itens copiados — ajuste o que mudou neste mês');
+}
+function condModelo(k){
+  const m = condMes(k, true);
+  m.itens = COND_MODELO.map(x => ({id:uid(), desc:x[0], valor:x[1]}));
+  salvar(); condAbertos[k] = true; renderCondominio(); toast('Itens do boleto de 12/2026 carregados — ajuste o que mudou');
+}
+/* Dois toques em vez de confirm(): vários navegadores de celular bloqueiam essa janela. */
+function condLimpar(k, btn){
+  if(_condLimpar !== k){
+    _condLimpar = k; btn.textContent = 'Toque de novo para limpar';
+    setTimeout(() => { if(_condLimpar === k){ _condLimpar = ''; if(btn.isConnected) btn.textContent = 'Limpar este mês'; } }, 3500);
+    return;
+  }
+  _condLimpar = ''; delete D.condominio[k]; salvar(); renderCondominio(); toast('Mês limpo');
+}
+
 /* =========================================================
    Render — fechamento
    ========================================================= */
@@ -2568,6 +2769,7 @@ let _tNuvem, _pullando = false, _ultimoPull = 0, _pullFeito = false;
 function projetoVazio(d){
   d = d || {};
   if(n(d.valorImovel)) return false;
+  if(d.condominio && typeof d.condominio === 'object' && Object.keys(d.condominio).length) return false;
   if((d.entradas||[]).length || (d.custos||[]).length || (d.itens||[]).length || (d.amortiz||[]).length || (d.cronograma||[]).length) return false;
   const im = d.imovel || {};
   if(['construtora','empreendimento','endereco','unidade','torre','matricula'].some(k => (im[k]||'').trim())) return false;
@@ -2870,11 +3072,12 @@ window.addEventListener('online', ()=>{ if(sbLigado()) nuvemBaixar(false); });
    ========================================================= */
 function irAba(a){
   abaAtual = a;
-  ['fin','ref','res'].forEach(x => {
+  ['fin','ref','con','res'].forEach(x => {
     document.getElementById('pg-'+x).hidden = (x !== a);
     document.getElementById('ab-'+x).setAttribute('aria-selected', String(x === a));
   });
   if(a === 'res') renderResumo();
+  if(a === 'con') renderCondominio();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function alternaMenu(ev){
@@ -2977,7 +3180,7 @@ function blindarAutofill(raiz){
 
 function tudo(){
   renderKPIs(); renderImovel(); renderEntradas(); renderFin(); renderCustos();
-  renderCronograma(); renderAmortiz(); renderFechamento(); renderPlanta(); renderChips(); renderItens(); renderResumo();
+  renderCronograma(); renderAmortiz(); renderFechamento(); renderPlanta(); renderChips(); renderItens(); renderResumo(); renderCondominio();
   blindarAutofill(); aplicarRecolher();
 }
 (async function(){
