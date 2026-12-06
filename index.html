@@ -828,7 +828,7 @@ a.btn.primario{color:#fff}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-h';
+const VERSAO = '2026-12-06-i';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço','Geral / toda a casa'];
 
@@ -1738,6 +1738,12 @@ function setParcela(id, i, campo, valor){
   const lista = garantirParcelas(e);
   if(!lista[i]) return;
   lista[i][campo] = valor;
+  /* Mudou o vencimento de uma parcela: as seguintes acompanham, mês a mês, no mesmo dia. */
+  if(campo === 'venc' && valor){
+    for(let j = i + 1; j < lista.length; j++) lista[j].venc = mesesDepois(valor, j - i);
+    if(i === 0) e.data = valor;
+    if(i < lista.length - 1) toast('Vencimentos seguintes ajustados a partir de ' + dataBR(valor));
+  }
   /* Ao marcar como paga sem informar a data, assume o vencimento —
      evita parcela paga sem data no relatório. */
   if(campo === 'pago'){
@@ -3007,6 +3013,10 @@ function setParcelaItem(id, k, campo, valor){
   const i = D.itens.find(x => x.id === id); if(!i) return;
   const lista = itemGarantirParcelas(i); if(!lista[k]) return;
   lista[k][campo] = valor;
+  if(campo === 'venc' && valor){
+    for(let j = k + 1; j < lista.length; j++) lista[j].venc = mesesDepois(valor, j - k);
+    if(k < lista.length - 1) toast('Vencimentos seguintes ajustados a partir de ' + dataBR(valor));
+  }
   if(campo === 'pago'){
     if(valor){ if(!lista[k].dataPago) lista[k].dataPago = hojeISO(); }
     else { lista[k].dataPago = ''; lista[k].desconto = 0; }
