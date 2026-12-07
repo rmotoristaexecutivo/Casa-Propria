@@ -30,7 +30,7 @@
   --topo-bg:#191C1A; --topo-fg:#FFFFFF; --topo-sub:#A8B0AB;
   --topo-btn-b:#3A403C; --topo-btn-f:#E6EAE7;
   --c1:#1D4ED8; --c2:#0E9F6E; --c3:#7C3AED; --c4:#DB4A3D; --c5:#B45309; --c6:#0E7490; --sobre:#FFFFFF;
-  --grade-linha:#E4E7E0;
+  --grade-linha:#E4E7E0; --fundo:#EDF1F7;
   --sombra:0 1px 2px rgba(25,28,26,.05), 0 10px 26px rgba(25,28,26,.05);
   --raio:16px;
 }
@@ -49,38 +49,58 @@ html[data-tema="escuro"]{
   --topo-bg:#101728; --topo-fg:#EAF0FA; --topo-sub:#6C7B94;
   --topo-btn-b:#28324A; --topo-btn-f:#A3B0C7;
   --c1:#4CC9F0; --c2:#3DD68C; --c3:#A78BFA; --c4:#FF7A6B; --c5:#F4B860; --c6:#22D3EE; --sobre:#08121F;
-  --grade-linha:#141C2E;
+  --grade-linha:#141C2E; --fundo:#0A0F1D;
   --sombra:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.28);
 }
 
 *{box-sizing:border-box}
 html,body{margin:0; padding:0}
 body{
-  background:var(--papel); color:var(--tinta);
+  background:var(--fundo); color:var(--tinta);
   font-family:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%; padding-bottom:64px;
-  background-image:linear-gradient(var(--grade-linha) 1px, transparent 1px),
-                   linear-gradient(90deg, var(--grade-linha) 1px, transparent 1px);
-  background-size:30px 30px;
-}
-html[data-tema="escuro"] body{
-  background-image:
-    radial-gradient(900px 420px at 12% -12%, rgba(76,201,240,.15), transparent 70%),
-    radial-gradient(760px 380px at 94% 2%, rgba(167,139,250,.13), transparent 70%),
-    linear-gradient(var(--grade-linha) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grade-linha) 1px, transparent 1px);
-  background-size:auto, auto, 30px 30px, 30px 30px;
-  background-attachment:fixed, fixed, scroll, scroll;
+  font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%; padding-bottom:0;
 }
 h1,h2,h3,.disp{font-family:"Bricolage Grotesque","Inter",sans-serif; margin:0; letter-spacing:-.02em}
 .mono,.dinheiro{font-family:"JetBrains Mono", ui-monospace, Menlo, monospace; font-variant-numeric:tabular-nums}
 input,select,textarea{font-variant-numeric:tabular-nums}
-.wrap{max-width:1120px; margin:0 auto; padding:0 14px}
+.wrap{max-width:1760px; margin:0 auto; padding:0 22px}
+.layout{display:grid; grid-template-columns:268px minmax(0,1fr); gap:26px; max-width:1760px; margin:0 auto; padding:18px 22px 44px; align-items:start}
+.conteudo{min-width:0}
+.lateral{position:sticky; top:76px; max-height:calc(100vh - 92px); overflow-y:auto; background:var(--carta); border:1px solid var(--linha); border-radius:20px; padding:14px 12px 16px; box-shadow:var(--sombra)}
+.lat-sec{font:700 10.5px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.14em; color:var(--tinta3); margin:14px 8px 7px}
+.lat-sec:first-child{margin-top:4px}
+.lat-item{width:100%; display:flex; align-items:center; gap:11px; padding:10px 11px; border-radius:13px; border:0; background:transparent; color:var(--tinta); text-align:left; cursor:pointer; font:inherit; border-left:4px solid transparent; margin-bottom:3px}
+.lat-item:hover{background:var(--carta2)}
+.lat-item .ic{width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-size:19px; background:color-mix(in srgb,var(--ic) 16%,var(--carta)); flex:none}
+.lat-item .tx{min-width:0} .lat-item b{display:block; font:700 14px "Bricolage Grotesque",sans-serif}
+.lat-item small{display:block; color:var(--tinta3); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lat-item.on{background:color-mix(in srgb,var(--ic) 14%,var(--carta)); border-left-color:var(--ic)}
+.lat-item.on b{color:var(--ic)}
+.lat-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.mt{display:flex; flex-direction:column; gap:2px; padding:9px 10px; border-radius:12px; color:#fff; text-decoration:none; text-align:left; border:0; cursor:pointer; font:inherit; min-height:62px;
+  background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 58%,#000))}
+.mt .i{font-size:18px; line-height:1} .mt b{font:700 12.5px "Bricolage Grotesque",sans-serif} .mt small{font-size:10.5px; opacity:.88; line-height:1.2}
+.mt:hover{filter:brightness(1.08)}
+.bnav,.gav-fundo,.gav-x{display:none}
+@media (max-width:1000px){
+  .layout{display:block; padding:12px 12px 92px}
+  .wrap{padding:0 14px}
+  .lateral{position:fixed; left:0; top:0; bottom:0; width:min(340px,88vw); max-height:none; z-index:95; border-radius:0 22px 22px 0; transform:translateX(-104%); transition:transform .22s; padding:16px 12px 24px}
+  .lateral.on{transform:none; box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  .gav-x{display:block; position:absolute; top:8px; right:10px; border:0; background:var(--carta2); color:var(--tinta); width:34px; height:34px; border-radius:50%; font-size:20px; cursor:pointer}
+  .lateral{padding-top:48px}
+  .bnav{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--carta); border-top:1px solid var(--linha); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .bnav button{flex:1; border:0; background:transparent; color:var(--tinta3); display:flex; flex-direction:column; align-items:center; gap:1px; padding:5px 0; font:600 10.5px "Inter",sans-serif; cursor:pointer; border-radius:12px; min-width:0}
+  .bnav button span{font-size:20px; line-height:1.15}
+  .bnav button.on{color:var(--ic); background:color-mix(in srgb,var(--ic) 13%,var(--carta))}
+  #toast{bottom:84px}
+}
 
 /* ---------- topo ---------- */
 header.topo{background:var(--topo-bg); position:sticky; top:0; z-index:40; border-bottom:1px solid transparent}
 html[data-tema="escuro"] header.topo{border-bottom-color:var(--linha)}
-.topo-in{display:flex; align-items:center; gap:12px; padding:12px 0 10px; flex-wrap:wrap}
+.topo-in{display:flex; align-items:center; gap:12px; padding:12px 22px 10px; flex-wrap:wrap}
+@media (max-width:1000px){ .topo-in{padding:12px 12px 10px} }
 .marca{display:flex; align-items:center; gap:10px; min-width:0; flex:1; flex-wrap:wrap}
 .marca h1{font-size:20px; font-weight:800; color:var(--topo-fg); white-space:nowrap}
 .marca .sub{font-size:13px; color:var(--topo-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -512,14 +532,15 @@ input.cr-data:disabled{opacity:.4}
 .hero-pct span{font-size:12px; color:#9FB0D9}
 .hero-bar{height:10px; border-radius:8px; background:rgba(255,255,255,.12); margin:16px 0 4px; overflow:hidden}
 .hero-bar i{display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#34D399,#38BDF8); transition:width .5s}
-.hk-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:11px; margin-top:16px}
+.hk-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(176px,1fr)); gap:11px; margin-top:16px}
 .hk{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); border-radius:16px; padding:14px 15px; border-left:5px solid var(--hc, #64748B)}
 .hk .rot{font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; font-weight:700; color:#9FB0D9}
-.hk .val{font:800 19px/1.2 "JetBrains Mono",monospace; color:#fff; margin-top:5px; white-space:nowrap}
+.hk .val{font:800 clamp(15px,1.25vw,19px)/1.2 "JetBrains Mono",monospace; color:#fff; margin-top:5px; white-space:nowrap}
 .hk .pe{font-size:12px; color:#9FB0D9; margin-top:3px}
 .hk.grad{background:linear-gradient(135deg,#F97316,#DB2777); border:0}
 .hk.grad2{background:linear-gradient(135deg,#2563EB,#7C3AED); border:0}
 .hk.grad .rot,.hk.grad .pe,.hk.grad2 .rot,.hk.grad2 .pe{color:rgba(255,255,255,.85)}
+ @media (max-width:560px){ .hk-grid{grid-template-columns:1fr 1fr} .hk .val{font-size:15px} .hk.grad2{grid-column:1/-1} .hero-pct{text-align:left} .hero h2{font-size:24px} .hero{padding:18px 14px} }
 .sec-tit{font:800 16px "Bricolage Grotesque",sans-serif; margin:24px 2px 11px; display:flex; align-items:center; gap:9px}
 .sec-tit::before{content:""; width:5px; height:18px; border-radius:3px; background:var(--c5)}
 .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px}
@@ -628,6 +649,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
 .rel-rodape{margin-top:18px; padding-top:8px; border-top:1px solid #CBD5E1; color:#555; font-size:10.5px}
 @media (max-width:640px){ .rel-folha{padding:14px 12px; margin:0} .rel-kpis{grid-template-columns:1fr 1fr} .rel-dl{grid-template-columns:1fr} .rel-folha{overflow-x:auto} }
 @page{size:A4; margin:12mm}
+@media print{ .lateral,.bnav{display:none !important} }
 @media print{
   body.imprimindo{overflow:visible !important; height:auto !important; background:#fff !important; background-image:none !important}
   body.imprimindo > *:not(#relatorio){display:none !important}
@@ -678,15 +700,9 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
   </div>
 </header>
 
-<div class="wrap">
-
-  <nav class="abas" role="tablist">
-    <button role="tab" aria-selected="true" onclick="irAba('ini')" id="ab-ini">Início</button>
-    <button role="tab" aria-selected="false" onclick="irAba('fin')" id="ab-fin">Financiamento</button>
-    <button role="tab" aria-selected="false" onclick="irAba('ref')" id="ab-ref">Produtos e Reforma</button>
-    <button role="tab" aria-selected="false" onclick="irAba('con')" id="ab-con">Condomínio</button>
-    <button role="tab" aria-selected="false" onclick="irAba('res')" id="ab-res">Resumo</button>
-  </nav>
+<div class="layout">
+<aside class="lateral" id="lateral" aria-label="Navegação"></aside>
+<main class="conteudo">
 
   <!-- ================= INÍCIO ================= -->
   <section id="pg-ini">
@@ -704,14 +720,8 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <div class="hk grad2"><div class="rot">Custo total do projeto</div><div class="val" id="k4">—</div><div class="pe" id="k4p">imóvel + custos + reforma</div></div>
       </div>
     </div>
-    <div class="sec-tit">Ir para</div>
-    <div class="tiles" id="iniTiles"></div>
     <div class="sec-tit">Em números</div>
     <div class="paineis" id="iniPaineis"></div>
-    <div class="sec-tit">Anexos no OneDrive</div>
-    <div class="tiles" id="iniAnexos"></div>
-    <div class="sec-tit">Dados e backup</div>
-    <div class="tiles ferr" id="iniFerr"></div>
   </section>
 
   <!-- ================= FINANCIAMENTO ================= -->
@@ -857,7 +867,16 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
 
   <p class="rodape">Os dados ficam guardados neste navegador. Use <strong>Baixar backup</strong> de vez em quando — é o que permite abrir tudo em outro aparelho.<br>
     <span class="mono" style="font-size:11.5px" id="rodapeVersao"></span></p>
+</main>
 </div>
+<nav class="bnav" id="bnav" aria-label="Seções">
+  <button data-aba="ini" style="--ic:var(--c5)" onclick="irAba('ini')"><span>🏠</span>Início</button>
+  <button data-aba="fin" style="--ic:var(--c1)" onclick="irAba('fin')"><span>🏦</span>Financ.</button>
+  <button data-aba="ref" style="--ic:var(--c3)" onclick="irAba('ref')"><span>🛋️</span>Produtos</button>
+  <button data-aba="con" style="--ic:var(--c6)" onclick="irAba('con')"><span>🏢</span>Condom.</button>
+  <button data-aba="res" style="--ic:var(--c2)" onclick="irAba('res')"><span>📊</span>Resumo</button>
+  <button style="--ic:var(--c4)" onclick="abrirGaveta()"><span>☰</span>Mais</button>
+</nav>
 
 <div class="fundo" id="fundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" role="dialog" aria-modal="true">
@@ -880,7 +899,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-06-l';
+const VERSAO = '2026-12-07-a';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -1423,6 +1442,7 @@ function renderKPIs(){
 
   const tp = totalProjeto();
   KPI.pct = tp > 0 ? Math.min(100, Math.max(0, (1 - falta / tp) * 100)) : 0;
+  renderLateral();
   document.title = (D.imovel.empreendimento ? D.imovel.empreendimento + ' — ' : '') + 'Casa própria';
   renderInicio();
 }
@@ -3651,14 +3671,45 @@ window.addEventListener('online', ()=>{ if(sbLigado()) nuvemBaixar(false); });
    ========================================================= */
 function irAba(a){
   abaAtual = a;
-  ['ini','fin','ref','con','res'].forEach(x => {
-    document.getElementById('pg-'+x).hidden = (x !== a);
-    document.getElementById('ab-'+x).setAttribute('aria-selected', String(x === a));
-  });
+  ['ini','fin','ref','con','res'].forEach(x => { document.getElementById('pg-'+x).hidden = (x !== a); });
+  document.querySelectorAll('[data-aba]').forEach(el => { const on = el.dataset.aba === a; el.classList.toggle('on', on); el.setAttribute('aria-current', on ? 'page' : 'false'); });
+  fecharGaveta();
   if(a === 'ini') renderInicio();
   if(a === 'res') renderResumo();
   if(a === 'con') renderCondominio();
   window.scrollTo({top:0, behavior:'smooth'});
+}
+function abrirGaveta(){ const l = document.getElementById('lateral'); if(l) l.classList.add('on'); }
+function fecharGaveta(){ const l = document.getElementById('lateral'); if(l) l.classList.remove('on'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharGaveta(); });
+document.addEventListener('click', e => { const l = document.getElementById('lateral'); if(l && l.classList.contains('on') && !l.contains(e.target) && !e.target.closest('.bnav')) fecharGaveta(); });
+function renderLateral(){
+  const l = document.getElementById('lateral'); if(!l) return;
+  const anoC = new Date().getFullYear(), stc = condStats(anoC);
+  const item = (a, ic, tit, sub, cor) => '<button class="lat-item' + (abaAtual === a ? ' on' : '') + '" data-aba="' + a + '" style="--ic:' + cor + '" onclick="irAba(\'' + a + '\')">' +
+    '<span class="ic">' + ic + '</span><span class="tx"><b>' + tit + '</b><small>' + sub + '</small></span></button>';
+  const mt = (cor, ic, tit, sub, ir, href) => (href
+    ? '<a class="mt" style="--tc:' + cor + '" href="' + esc(href) + '" target="_blank" rel="noopener">'
+    : '<button class="mt" style="--tc:' + cor + '" onclick="' + ir + '">') +
+    '<span class="i">' + ic + '</span><b>' + tit + '</b><small>' + sub + '</small>' + (href ? '</a>' : '</button>');
+  const nomeCurto = {fin:'Financiamento', ref:'Produtos', cond:'Condomínio', docs:'Documentos'};
+  l.innerHTML = '<button class="gav-x" onclick="fecharGaveta()" aria-label="Fechar">&times;</button>' +
+    '<div class="lat-sec">Painel</div>' +
+    item('ini', '🏠', 'Início', 'Visão geral do projeto', 'var(--c5)') +
+    item('res', '📊', 'Resumo', 'Onde está o dinheiro e o que falta', 'var(--c2)') +
+    '<div class="lat-sec">Financeiro</div>' +
+    item('fin', '🏦', 'Financiamento', temCrono() ? cronoPagas().length + ' de ' + cronoTotalAtivo() + ' parcelas pagas' : 'Imóvel, entrada e parcelas', 'var(--c1)') +
+    item('con', '🏢', 'Condomínio', 'Em ' + anoC + ': ' + moeda(stc.total), 'var(--c6)') +
+    '<div class="lat-sec">Reforma</div>' +
+    item('ref', '🛋️', 'Produtos e Reforma', moeda(somaReforma()) + ' · ' + itensAtivos().length + ' itens', 'var(--c3)') +
+    '<div class="lat-sec">Anexos no OneDrive</div><div class="lat-grid">' +
+    Object.keys(PASTAS).map(k => { const u = pastaUrl(k); return mt(PASTAS[k].cor, PASTAS[k].icone, nomeCurto[k], u ? 'Abrir pasta' : 'Definir pasta', "editarPasta('" + k + "')", u); }).join('') + '</div>' +
+    '<div class="lat-sec">Dados e backup</div><div class="lat-grid">' +
+    mt('#B91C1C', '📄', 'Relatório PDF', 'Pago e a pagar', "fecharGaveta(); abrirRelatorio()") +
+    mt('#475569', '☁️', 'Sincronização', 'Nuvem', "fecharGaveta(); abrirNuvem()") +
+    mt('#475569', '💾', 'Baixar backup', 'Arquivo .json', "fecharGaveta(); exportar()") +
+    mt('#475569', '🛟', 'Cópias', 'Versões anteriores', "fecharGaveta(); abrirCopias()") + '</div>';
+  document.querySelectorAll('#bnav [data-aba]').forEach(el => el.classList.toggle('on', el.dataset.aba === abaAtual));
 }
 function alternaMenu(ev){
   if(ev) ev.stopPropagation();
@@ -3789,6 +3840,7 @@ function faixaAnexo(k){
     '<button class="btn" onclick="editarPasta(\'' + k + '\')">' + (u ? 'Trocar pasta' : 'Definir pasta') + '</button></div>';
 }
 function renderAnexos(){
+  renderLateral();
   document.querySelectorAll('.slot-anexo').forEach(el => { el.innerHTML = faixaAnexo(el.dataset.pasta); });
 }
 function mesesJanela(){
@@ -3859,29 +3911,6 @@ function renderInicio(){
   const t = document.getElementById('heroTit'); if(t) t.textContent = D.imovel.empreendimento || 'Minha casa própria';
   const pc = document.getElementById('heroPct'); if(pc) pc.textContent = numFmt(KPI.pct, 0) + '%';
   const br = document.getElementById('heroBar'); if(br) br.style.width = KPI.pct.toFixed(1) + '%';
-  const hoje = new Date(), anoC = hoje.getFullYear(), stc = condStats(anoC);
-  const tile = (cor, ic, tit, sub, ir, ext) =>
-    '<div class="tile-w">' + (ext && ext.href
-      ? '<a class="tile" style="--tc:' + cor + '" href="' + esc(ext.href) + '" target="_blank" rel="noopener">'
-      : '<button class="tile" style="--tc:' + cor + '" onclick="' + ir + '">') +
-    '<span class="ic">' + ic + '</span><b>' + tit + '</b><small>' + sub + '</small><span class="go">' + ((ext && ext.go) || 'ABRIR ›') + '</span>' +
-    (ext && ext.href ? '</a>' : '</button>') + (ext && ext.edit ? '<button class="tile-ed" onclick="' + ext.edit + '" title="Trocar a pasta">✎</button>' : '') + '</div>';
-  document.getElementById('iniTiles').innerHTML =
-    tile('#1D4ED8', '🏦', 'Financiamento', temCrono() ? cronoPagas().length + ' de ' + cronoTotalAtivo() + ' parcelas pagas' : 'Imóvel, entrada, custos e parcelas', "irAba('fin')") +
-    tile('#7C3AED', '🛋️', 'Produtos e Reforma', moeda(somaReforma()) + ' · ' + itensAtivos().length + ' itens', "irAba('ref')") +
-    tile('#0E7490', '🏢', 'Condomínio', 'Em ' + anoC + ': ' + moeda(stc.total) + (stc.aberto ? ' · ' + moeda(stc.aberto) + ' em aberto' : ''), "irAba('con')") +
-    tile('#0E9F6E', '📊', 'Resumo', 'Onde está o dinheiro e o que falta pagar', "irAba('res')");
-  document.getElementById('iniAnexos').innerHTML = Object.keys(PASTAS).map(k => {
-    const P = PASTAS[k], u = pastaUrl(k);
-    return tile(P.cor, P.icone, P.nome, u ? P.desc : 'Toque para definir a pasta no OneDrive', "editarPasta('" + k + "')",
-      {href:u, go:u ? 'ABRIR PASTA ›' : 'DEFINIR PASTA ›', edit:u ? "editarPasta('" + k + "')" : ''});
-  }).join('');
-  document.getElementById('iniFerr').innerHTML =
-    tile('#B91C1C', '📄', 'Relatório em PDF', 'Tudo que foi pago e o que falta — para guardar ou imprimir', 'abrirRelatorio()') +
-    tile('#475569', '☁️', 'Sincronização', 'Nuvem e outros aparelhos', 'abrirNuvem()') +
-    tile('#475569', '💾', 'Baixar backup', 'Cópia completa em arquivo .json', 'exportar()') +
-    tile('#475569', '🛟', 'Cópias de segurança', 'Voltar a uma versão anterior', 'abrirCopias()');
-
   /* painéis */
   const imovel = n(D.valorImovel), custos = somaCustos(), ref = somaReforma(), tot = imovel + custos + ref;
   const partes = [{nome:'Imóvel', valor:imovel, cor:'var(--c1)'}, {nome:'Custos de aquisição', valor:custos, cor:'var(--c5)'}, {nome:'Produtos e reforma', valor:ref, cor:'var(--c3)'}];
