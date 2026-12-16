@@ -81,6 +81,9 @@ input,select,textarea{font-variant-numeric:tabular-nums}
   background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 58%,#000))}
 .mt .i{font-size:18px; line-height:1} .mt b{font:700 12.5px "Bricolage Grotesque",sans-serif} .mt small{font-size:10.5px; opacity:.88; line-height:1.2}
 .mt:hover{filter:brightness(1.08)}
+.mt-w{position:relative; display:flex} .mt-w .mt{flex:1}
+.mt-ed{position:absolute; top:6px; right:6px; border:0; border-radius:8px; background:rgba(255,255,255,.26); color:#fff; padding:3px 8px; font-size:13px; cursor:pointer}
+.mt-ed:hover{background:rgba(255,255,255,.4)}
 .bnav,.gav-fundo,.gav-x{display:none}
 @media (max-width:1000px){
   .layout{display:block; padding:12px 12px 92px}
@@ -899,7 +902,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-07-a';
+const VERSAO = '2026-12-15-a';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3703,7 +3706,9 @@ function renderLateral(){
     '<div class="lat-sec">Reforma</div>' +
     item('ref', '🛋️', 'Produtos e Reforma', moeda(somaReforma()) + ' · ' + itensAtivos().length + ' itens', 'var(--c3)') +
     '<div class="lat-sec">Anexos no OneDrive</div><div class="lat-grid">' +
-    Object.keys(PASTAS).map(k => { const u = pastaUrl(k); return mt(PASTAS[k].cor, PASTAS[k].icone, nomeCurto[k], u ? 'Abrir pasta' : 'Definir pasta', "editarPasta('" + k + "')", u); }).join('') + '</div>' +
+    Object.keys(PASTAS).map(k => { const u = pastaUrl(k);
+      return '<div class="mt-w">' + mt(PASTAS[k].cor, PASTAS[k].icone, nomeCurto[k], u ? 'Abrir pasta' : 'Definir pasta', "fecharGaveta(); editarPasta('" + k + "')", u) +
+        (u ? '<button class="mt-ed" onclick="fecharGaveta(); editarPasta(\'' + k + '\')" title="Trocar ou remover o link da pasta" aria-label="Trocar o link da pasta ' + esc(nomeCurto[k]) + '">✎</button>' : '') + '</div>'; }).join('') + '</div>' +
     '<div class="lat-sec">Dados e backup</div><div class="lat-grid">' +
     mt('#B91C1C', '📄', 'Relatório PDF', 'Pago e a pagar', "fecharGaveta(); abrirRelatorio()") +
     mt('#475569', '☁️', 'Sincronização', 'Nuvem', "fecharGaveta(); abrirNuvem()") +
@@ -3828,7 +3833,7 @@ function editarPasta(k){
     'É um link só: tudo o que você guardar nessa pasta fica a um toque de distância.</p>' +
     '<div class="campo"><label>Link da pasta</label><input type="url" inputmode="url" id="pLink" placeholder="Cole aqui o link de compartilhamento" value="' + esc(u) + '"></div>' +
     (u ? '<p style="margin:12px 0 0"><a class="btn pequeno" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir a pasta atual</a></p>' : '') +
-    '<p class="dica" style="margin:10px 2px 0">O app guarda só o link — os arquivos continuam no seu OneDrive. Para remover, apague o link e salve.</p>', false);
+    '<p class="dica" style="margin:10px 2px 0">O app guarda só o link — os arquivos continuam no seu OneDrive. Para <strong>trocar</strong>, apague o link atual, cole o novo e salve. Para <strong>remover</strong>, deixe o campo vazio e salve.</p>', false);
 }
 function faixaAnexo(k){
   const P = PASTAS[k], u = pastaUrl(k);
