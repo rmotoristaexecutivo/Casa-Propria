@@ -117,11 +117,11 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 @media (max-width:1000px){
   .layout{display:block; padding:12px 12px 92px}
   .wrap{padding:0 14px}
-  .lateral{position:fixed; left:0; top:0; bottom:0; width:min(340px,88vw); max-height:none; z-index:95; border-radius:0 22px 22px 0; transform:translateX(-104%); transition:transform .22s; padding:16px 12px 24px}
+  .lateral{position:fixed; left:0; top:0; bottom:0; width:min(340px,88vw); max-height:none; z-index:95; bottom:calc(66px + env(safe-area-inset-bottom)); border-radius:0 22px 22px 0; transform:translateX(-104%); transition:transform .22s; padding:16px 12px 24px}
   .lateral.on{transform:none; box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
   .gav-x{display:block; position:absolute; top:8px; right:10px; border:0; background:var(--carta2); color:var(--tinta); width:34px; height:34px; border-radius:50%; font-size:20px; cursor:pointer}
   .lateral{padding-top:48px}
-  .bnav{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--carta); border-top:1px solid var(--linha); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .bnav{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:100; background:var(--carta); border-top:1px solid var(--linha); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .bnav button{flex:1; border:0; background:transparent; color:var(--tinta3); display:flex; flex-direction:column; align-items:center; gap:1px; padding:5px 0; font:600 10.5px "Inter",sans-serif; cursor:pointer; border-radius:12px; min-width:0}
   .bnav button span{font-size:20px; line-height:1.15}
   .bnav button.on{color:var(--ic); background:color-mix(in srgb,var(--ic) 13%,var(--carta))}
@@ -927,7 +927,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-20-a';
+const VERSAO = '2026-12-20-b';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3769,6 +3769,8 @@ function alternaGrupo(id){
   const abre = !menuAberto[id]; menuAberto = {}; if(abre) menuAberto[id] = true; renderLateral();
 }
 function abrirGaveta(g){
+  const l0 = document.getElementById('lateral');
+  if(l0 && l0.classList.contains('on') && (!g || menuAberto[g])){ fecharGaveta(); return; }
   if(g){ menuAberto = {}; menuAberto[g] = true; }
   renderLateral();
   const l = document.getElementById('lateral'); if(l) l.classList.add('on');
