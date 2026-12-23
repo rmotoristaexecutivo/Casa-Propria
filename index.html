@@ -85,6 +85,47 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .mt-ed{position:absolute; top:6px; right:6px; border:0; border-radius:8px; background:rgba(255,255,255,.26); color:#fff; padding:3px 8px; font-size:13px; cursor:pointer}
 .mt-ed:hover{background:rgba(255,255,255,.4)}
 .bnav,.gav-fundo,.gav-x{display:none}
+/* ---- paredes, fotos, medidas por tipo de item ---- */
+.par-topo{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px}
+.par-topo .campo{width:210px; margin:0}
+.par-lin{display:grid; grid-template-columns:1.5fr .8fr .8fr .8fr 1.4fr auto; gap:8px; align-items:end; background:var(--carta2); border:1px solid var(--linha); border-radius:12px; padding:9px 10px; margin-bottom:8px}
+.par-lin label{font-size:11px; color:var(--tinta3); margin:0 0 2px; display:block}
+.par-lin input{width:100%; min-width:0}
+.par-lin .x{border:0; background:transparent; color:var(--tinta3); font-size:20px; cursor:pointer; padding:4px 8px; border-radius:8px}
+.par-lin .x:hover{background:color-mix(in srgb,var(--alerta) 15%,transparent); color:var(--alerta)}
+.par-resumo{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:12px 0 6px}
+.par-resumo div{background:color-mix(in srgb,var(--c4) 12%,var(--carta)); border:1px solid color-mix(in srgb,var(--c4) 30%,var(--linha)); border-radius:12px; padding:9px 11px}
+.par-resumo small{display:block; font-size:11px; color:var(--tinta3)} .par-resumo b{font:800 16px "Bricolage Grotesque",sans-serif}
+@media (max-width:640px){ .par-lin{grid-template-columns:1fr 1fr} .par-lin .c-nome,.par-lin .c-obs{grid-column:1/-1} .par-lin .x{justify-self:end} }
+.fotos-grade{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:10px 0}
+.foto{position:relative; border:1px solid var(--linha); background:var(--carta2); border-radius:12px; padding:0; overflow:hidden; cursor:pointer; aspect-ratio:4/3; display:block; width:100%}
+.foto img{width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s}
+.foto img.ok{opacity:1}
+.foto .leg{position:absolute; left:0; right:0; bottom:0; padding:14px 7px 5px; font-size:11px; color:#fff; text-align:left; background:linear-gradient(transparent,rgba(0,0,0,.65)); overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.foto.carregando::after{content:'⏳'; position:absolute; inset:0; display:grid; place-items:center; font-size:22px}
+.foto-barra{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.foto-ajuda{margin-top:14px; font-size:13px}
+.foto-ajuda summary{cursor:pointer; font-weight:700}
+.foto-ajuda textarea{width:100%; height:190px; font:12px/1.4 ui-monospace,Menlo,monospace; margin-top:8px}
+.lb{position:fixed; inset:0; z-index:8000; background:rgba(5,8,14,.94); display:flex; flex-direction:column}
+.lb[hidden]{display:none}
+.lb-top{display:flex; gap:8px; align-items:center; padding:10px 12px; padding-top:max(10px,env(safe-area-inset-top))}
+.lb-top input{flex:1; min-width:0; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:9px 11px; font-size:14px}
+.lb-top button,.lb-top a{border:0; background:rgba(255,255,255,.14); color:#fff; border-radius:10px; padding:9px 12px; cursor:pointer; font-size:14px; text-decoration:none; white-space:nowrap}
+.lb-top .perigo{background:#b3261e}
+.lb-img{flex:1; min-height:0; display:grid; place-items:center; position:relative; padding:6px}
+.lb-img img{max-width:100%; max-height:100%; object-fit:contain; border-radius:6px}
+.lb-nav{position:absolute; top:50%; transform:translateY(-50%); border:0; background:rgba(255,255,255,.16); color:#fff; width:44px; height:64px; border-radius:12px; font-size:26px; cursor:pointer}
+.lb-nav.e{left:8px} .lb-nav.d{right:8px}
+.lb-pos{text-align:center; color:#cbd5e1; font-size:12px; padding:0 0 max(10px,env(safe-area-inset-bottom))}
+.dim-box{background:color-mix(in srgb,var(--c5) 9%,var(--carta)); border:1px solid color-mix(in srgb,var(--c5) 28%,var(--linha)); border-radius:14px; padding:12px}
+.dim-box h4{margin:0 0 8px; font:700 14px "Bricolage Grotesque",sans-serif}
+.dim-gr{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px}
+.dim-gr label{font-size:12px; color:var(--tinta2); display:block; margin-bottom:3px}
+.dim-gr input,.dim-gr select{width:100%}
+.dim-res{font-size:12px; color:var(--tinta2); margin-top:3px; display:block}
+.lc-medidas{display:block; font-size:12px; color:var(--c5); font-weight:600}
+
 .cartao.oculta{display:none}
 .cartao > .cab .seta-cartao{display:none}
 .cartao > .cab{cursor:default}
@@ -296,7 +337,7 @@ html[data-tema="escuro"] .mini{background:#0E1524}
 .mini span.estourou{background:var(--alerta)}
 
 /* ---------- modal ---------- */
-.fundo{position:fixed; inset:0; background:rgba(9,13,22,.62); display:none; z-index:60; padding:14px; overflow-y:auto; backdrop-filter:blur(2px)}
+.fundo{position:fixed; inset:0; background:rgba(9,13,22,.62); display:none; z-index:120; padding:14px; overflow-y:auto; backdrop-filter:blur(2px)}
 .fundo.on{display:block}
 .modal{background:var(--carta); border:1px solid var(--linha); border-radius:18px; max-width:760px; margin:22px auto; box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .modal .cab{padding:15px 18px; border-bottom:1px solid var(--linha); display:flex; justify-content:space-between; align-items:center}
@@ -316,7 +357,7 @@ html[data-tema="escuro"] .aviso.ok{border-color:var(--ok)}
 #toast{
   position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(80px);
   background:var(--tinta); color:var(--papel); padding:11px 20px; border-radius:22px;
-  font-size:14px; font-weight:600; opacity:0; transition:.25s; z-index:90; pointer-events:none;
+  font-size:14px; font-weight:600; opacity:0; transition:.25s; z-index:130; pointer-events:none;
 }
 #toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
 
@@ -897,6 +938,16 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <span class="mono" style="font-size:11.5px" id="rodapeVersao"></span></p>
 </main>
 </div>
+<div class="lb" id="lightbox" hidden>
+  <div class="lb-top">
+    <input id="lbLeg" placeholder="Legenda (ex.: parede da janela, vista da sala)" onchange="fotoLegenda(this.value)">
+    <a id="lbBaixar" download="foto.jpg" title="Baixar a foto">⬇</a>
+    <button id="lbExcluir" onclick="fotoExcluirLb()">Excluir</button>
+    <button onclick="fotoFechar()" aria-label="Fechar">✕</button>
+  </div>
+  <div class="lb-img"><button class="lb-nav e" onclick="fotoNav(-1)" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button class="lb-nav d" onclick="fotoNav(1)" aria-label="Próxima">›</button></div>
+  <div class="lb-pos" id="lbPos"></div>
+</div>
 <nav class="bnav" id="bnav" aria-label="Seções">
   <button data-g="ini" style="--ic:var(--c5)" onclick="irPagina('ini')"><span>🏠</span>Início</button>
   <button data-g="compra" style="--ic:var(--c1)" onclick="abrirGaveta('compra')"><span>🏦</span>Compra</button>
@@ -927,7 +978,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-20-c';
+const VERSAO = '2026-12-23-a';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2505,7 +2556,7 @@ function renderPlanta(){
     const estourou = orc && gasto > orc;
     return '<button class="comodo" style="--cor:'+corComodo(c.id)+'" onclick="abrirComodo(\''+c.id+'\')">' +
       '<div class="topo-c"><i class="ponto"></i><h3>'+esc(c.nome)+'</h3></div>' +
-      '<div class="med">'+med+'</div>' +
+      '<div class="med">'+med+(paredesArea(c) ? ' · paredes '+numFmt(Math.max(0,paredesArea(c).bruta-paredesArea(c).vaos),1)+' m²' : '')+(fotosQtd(c) ? ' · 📷 '+fotosQtd(c) : '')+'</div>' +
       '<div class="gasto">'+moeda(gasto)+'</div>' +
       '<div class="meta">'+ (orc ? (estourou ? 'estourou '+moeda(gasto-orc)+' do planejado' : 'de '+moeda(orc)+' planejados') : itensDoComodo(c.id).length+' itens') +'</div>' +
       (orc ? '<div class="mini"><span class="'+(estourou?'estourou':'')+'" style="width:'+pctv+'%"></span></div>' : '') +
@@ -2552,7 +2603,8 @@ function renderItens(){
         : '<td class="cel-check" onclick="event.stopPropagation()"><label class="checa"><input type="checkbox"'+(i.pago?' checked':'')+
           ' onchange="baixarPagamento(\'item\',\''+i.id+'\',this.checked,event)" title="Marcar como pago hoje"></label></td>') +
       '<td><strong>'+desc+'</strong><div style="font-size:12px;color:var(--tinta3)">'+esc(i.categoria||'')+
-        (filtroComodo==='todos' ? ' · '+esc(comodoNome(i.comodoId)) : '')+'</div></td>' +
+        (filtroComodo==='todos' ? ' · '+esc(comodoNome(i.comodoId)) : '')+(fotosQtd(i) ? ' · 📷 '+fotosQtd(i) : '')+'</div>' +
+        (dimResumo(i) ? '<div style="font-size:12px;color:var(--c5);font-weight:600">📏 '+esc(dimResumo(i))+'</div>' : '') + '</td>' +
       '<td>'+esc(i.empresa||'—')+'</td>' +
       '<td class="num">'+medida+'</td>' +
       '<td class="num">'+numFmt(i.qtd,2)+'</td>' +
@@ -3000,10 +3052,305 @@ function abrirCusto(id){
     '<div class="campo l4"><span class="dica">Valor zerado com observação preenchida aparece na lista como “sem custo”, em vez de “a pagar”.</span></div>' +
     '</div>', !!id);
 }
+
+/* =========================================================
+   Fotos na nuvem (Supabase Storage) — acessíveis de qualquer aparelho
+   ========================================================= */
+const FOTO_BUCKET = 'casa-fotos';
+const FOTO_SQL = `-- Rode UMA vez no Supabase: SQL Editor > New query > Run
+insert into storage.buckets (id, name, public)
+values ('casa-fotos', 'casa-fotos', false)
+on conflict (id) do nothing;
+
+create policy "casa-fotos leitura" on storage.objects for select to authenticated
+  using (bucket_id = 'casa-fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "casa-fotos envio" on storage.objects for insert to authenticated
+  with check (bucket_id = 'casa-fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "casa-fotos troca" on storage.objects for update to authenticated
+  using (bucket_id = 'casa-fotos' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'casa-fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "casa-fotos exclusao" on storage.objects for delete to authenticated
+  using (bucket_id = 'casa-fotos' and (storage.foldername(name))[1] = auth.uid()::text);`;
+const _fotoCache = {};
+let _fotoAjuda = false, _fotoOcupado = {}, _lb = null, _lbConfirma = 0;
+
+function fotoDono(kind, id){ return kind === 'comodo' ? D.comodos.find(x => x.id === id) : D.itens.find(x => x.id === id); }
+function fotosQtd(o){ return (o && Array.isArray(o.fotos)) ? o.fotos.length : 0; }
+function fotoUrlPath(path){ return '/storage/v1/object/' + FOTO_BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/'); }
+async function fotoBaixar(path){
+  if(_fotoCache[path]) return _fotoCache[path];
+  const r = await sbFetch(fotoUrlPath(path).replace('/object/', '/object/authenticated/'), {method:'GET'});
+  if(!r.ok) throw new Error('foto ' + r.status);
+  const u = URL.createObjectURL(await r.blob());
+  _fotoCache[path] = u; return u;
+}
+async function fotoEnviar(path, blob){
+  const r = await sbFetch(fotoUrlPath(path), {method:'POST', headers:{'Content-Type':'image/jpeg', 'x-upsert':'true'}, body:blob});
+  if(!r.ok){
+    let msg = ''; try{ const j = await r.json(); msg = j.message || j.error || ''; }catch(e){}
+    const e = new Error(msg || ('erro ' + r.status));
+    e.config = (r.status === 404 || r.status === 400 || r.status === 403 || /bucket|row-level|policy|not found/i.test(msg));
+    throw e;
+  }
+}
+async function fotoApagarArq(path){
+  try{ await sbFetch(fotoUrlPath(path), {method:'DELETE'}); }catch(e){}
+  if(_fotoCache[path]){ try{ URL.revokeObjectURL(_fotoCache[path]); }catch(e){} delete _fotoCache[path]; }
+}
+function fotosLimpar(dono){
+  if(!dono || !Array.isArray(dono.fotos) || !sbLigado()) return;
+  dono.fotos.forEach(f => { fotoApagarArq(f.path); fotoApagarArq(f.thumb); });
+}
+/* Reduz a foto no próprio aparelho antes de enviar (celular tira fotos de 5–10 MB). */
+async function fotoReduzir(file, max, q){
+  let bmp = null;
+  try{ bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }catch(e){}
+  if(!bmp){
+    bmp = await new Promise((ok, err) => { const im = new Image(); const u = URL.createObjectURL(file);
+      im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => err(new Error('formato de imagem não suportado')); im.src = u; });
+  }
+  const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight;
+  const k = Math.min(1, max / Math.max(w0, h0));
+  const cv = document.createElement('canvas'); cv.width = Math.round(w0 * k); cv.height = Math.round(h0 * k);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  if(bmp.close) try{ bmp.close(); }catch(e){}
+  return new Promise((ok, err) => cv.toBlob(b => b ? ok(b) : err(new Error('não consegui reduzir a foto')), 'image/jpeg', q));
+}
+async function fotoAdicionar(kind, id, files){
+  files = Array.from(files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+  if(!files.length) return;
+  if(!sbLigado()){ toast('Entre na sincronização (nuvem) para guardar fotos'); return; }
+  const dono = fotoDono(kind, id); if(!dono) return;
+  dono.fotos = dono.fotos || [];
+  const chave = kind + id; _fotoOcupado[chave] = {total:files.length, feitas:0}; renderFotos(kind, id);
+  let ok = 0, ultimoErro = null;
+  for(const f of files){
+    try{
+      const grande = await fotoReduzir(f, 1600, .82), mini = await fotoReduzir(f, 420, .72);
+      const fid = uid(), base = SB.uid + '/' + fid;
+      await fotoEnviar(base + '.jpg', grande); await fotoEnviar(base + '-t.jpg', mini);
+      _fotoCache[base + '.jpg'] = URL.createObjectURL(grande); _fotoCache[base + '-t.jpg'] = URL.createObjectURL(mini);
+      dono.fotos.push({id:fid, path:base + '.jpg', thumb:base + '-t.jpg', legenda:'', data:hojeISO()});
+      salvar(); ok++;
+    }catch(e){ ultimoErro = e; if(e.config) break; }
+    _fotoOcupado[chave].feitas++; renderFotos(kind, id);
+  }
+  delete _fotoOcupado[chave];
+  if(ultimoErro){
+    if(ultimoErro.config){ _fotoAjuda = true; toast('Falta configurar o armazenamento de fotos no Supabase (veja o aviso abaixo)', 5000); }
+    else toast('Não consegui enviar: ' + ultimoErro.message, 4500);
+  } else toast(ok + (ok > 1 ? ' fotos guardadas na nuvem' : ' foto guardada na nuvem'));
+  renderFotos(kind, id); try{ renderPlanta(); renderItens(); }catch(e){}
+}
+function fotoCopiarSql(){
+  const ta = document.getElementById('fotoSql');
+  const fim = () => toast('SQL copiado — cole no SQL Editor do Supabase e clique em Run');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(FOTO_SQL).then(fim, () => { ta.select(); document.execCommand('copy'); fim(); }); }
+  else { ta.select(); document.execCommand('copy'); fim(); }
+}
+function renderFotos(kind, id){
+  const alvo = document.getElementById('fotos-' + kind); if(!alvo) return;
+  const dono = fotoDono(kind, id); if(!dono) return;
+  const lista = dono.fotos || [];
+  const cont = document.getElementById(kind === 'comodo' ? 'mtFot' : 'mtFotI'); if(cont) cont.textContent = lista.length;
+  const ocu = _fotoOcupado[kind + id];
+  let h = '';
+  if(!sbLigado()){
+    h += '<div class="aviso">As fotos ficam guardadas <b>na nuvem (Supabase)</b>, para você abrir de qualquer computador ou celular. Para usar, entre na sincronização primeiro.' +
+      ' <button class="btn pequeno" style="margin-left:8px" onclick="abrirNuvem()">Abrir sincronização</button></div>';
+  } else {
+    h += '<div class="foto-barra"><label class="btn primario pequeno" style="cursor:pointer">＋ Adicionar fotos<input type="file" accept="image/*" multiple hidden onchange="fotoAdicionar(\'' + kind + '\',\'' + id + '\',this.files); this.value=\'\'"></label>' +
+      '<span class="dica">' + (ocu ? 'Enviando ' + Math.min(ocu.feitas + 1, ocu.total) + ' de ' + ocu.total + '…' : (lista.length ? lista.length + ' foto(s) · toque para ampliar, legendar ou excluir' : 'Nenhuma foto ainda. No celular dá para tirar na hora.')) + '</span></div>';
+    h += '<div class="fotos-grade">' + lista.map((f, k) =>
+      '<button class="foto carregando" onclick="fotoVer(\'' + kind + '\',\'' + id + '\',' + k + ')" title="' + esc(f.legenda || '') + '"><img data-p="' + esc(f.thumb) + '" alt="' + esc(f.legenda || 'foto') + '">' +
+      (f.legenda ? '<span class="leg">' + esc(f.legenda) + '</span>' : '') + '</button>').join('') + '</div>';
+    h += '<details class="foto-ajuda"' + (_fotoAjuda ? ' open' : '') + '><summary>Primeira vez? Ative o armazenamento de fotos (uma vez só)</summary>' +
+      '<p class="dica">No painel do Supabase: <b>SQL Editor → New query</b>, cole o texto abaixo e clique em <b>Run</b>. Isso cria a pasta privada de fotos, que só a sua conta enxerga.</p>' +
+      '<textarea id="fotoSql" readonly>' + esc(FOTO_SQL) + '</textarea><div style="margin-top:6px"><button class="btn pequeno" onclick="fotoCopiarSql()">Copiar SQL</button></div></details>';
+  }
+  alvo.innerHTML = h;
+  alvo.querySelectorAll('img[data-p]').forEach(im => {
+    fotoBaixar(im.dataset.p).then(u => { im.src = u; im.onload = () => { im.classList.add('ok'); im.parentNode.classList.remove('carregando'); }; })
+      .catch(() => { im.parentNode.classList.remove('carregando'); im.parentNode.insertAdjacentHTML('beforeend', '<span class="leg">sem acesso</span>'); });
+  });
+}
+function fotoVer(kind, id, idx){
+  _lb = {kind:kind, id:id, idx:idx}; _lbConfirma = 0;
+  document.getElementById('lightbox').hidden = false; document.body.style.overflow = 'hidden'; fotoDesenhaLb();
+}
+function fotoDesenhaLb(){
+  if(!_lb) return;
+  const dono = fotoDono(_lb.kind, _lb.id), lista = (dono && dono.fotos) || [];
+  if(!lista.length){ fotoFechar(); return; }
+  _lb.idx = (_lb.idx + lista.length) % lista.length;
+  const f = lista[_lb.idx], img = document.getElementById('lbImg');
+  document.getElementById('lbLeg').value = f.legenda || '';
+  document.getElementById('lbPos').textContent = (_lb.idx + 1) + ' de ' + lista.length + (f.data ? ' · ' + dataBR(f.data) : '');
+  const bt = document.getElementById('lbExcluir'); bt.textContent = 'Excluir'; bt.classList.remove('perigo');
+  img.style.opacity = '.45';
+  const alvo = f.path;
+  fotoBaixar(f.thumb).then(u => { if(_lb && lista[_lb.idx] === f && !img.dataset.done) img.src = u; }).catch(() => {});
+  img.dataset.done = '';
+  fotoBaixar(f.path).then(u => { if(_lb && lista[_lb.idx] === f){ img.src = u; img.dataset.done = '1'; img.style.opacity = '1'; document.getElementById('lbBaixar').href = u;
+      document.getElementById('lbBaixar').download = ((f.legenda || 'foto').replace(/[^\w\-]+/g, '_')) + '.jpg'; } })
+    .catch(() => { img.style.opacity = '1'; });
+  document.querySelectorAll('.lb-nav').forEach(b => b.style.display = lista.length > 1 ? '' : 'none');
+}
+function fotoNav(d){ if(!_lb) return; _lb.idx += d; fotoDesenhaLb(); }
+function fotoFechar(){
+  document.getElementById('lightbox').hidden = true; _lb = null;
+  const m = document.getElementById('fundo'); document.body.style.overflow = (m && m.classList.contains('on')) ? 'hidden' : '';
+}
+function fotoLegenda(v){
+  if(!_lb) return; const dono = fotoDono(_lb.kind, _lb.id); if(!dono) return;
+  dono.fotos[_lb.idx].legenda = v.trim(); salvar(); renderFotos(_lb.kind, _lb.id);
+}
+function fotoExcluirLb(){
+  if(!_lb) return;
+  const bt = document.getElementById('lbExcluir');
+  if(Date.now() - _lbConfirma > 3500){ _lbConfirma = Date.now(); bt.textContent = 'Toque de novo para excluir'; bt.classList.add('perigo'); return; }
+  const dono = fotoDono(_lb.kind, _lb.id); if(!dono) return;
+  const f = dono.fotos.splice(_lb.idx, 1)[0];
+  fotoApagarArq(f.path); fotoApagarArq(f.thumb);
+  salvar(); renderFotos(_lb.kind, _lb.id); try{ renderPlanta(); renderItens(); }catch(e){}
+  _lbConfirma = 0; toast('Foto excluída'); fotoDesenhaLb();
+}
+document.addEventListener('keydown', e => {
+  if(!_lb) return;
+  if(e.key === 'Escape'){ e.stopPropagation(); fotoFechar(); }
+  else if(e.key === 'ArrowLeft') fotoNav(-1); else if(e.key === 'ArrowRight') fotoNav(1);
+}, true);
+
+/* =========================================================
+   Paredes do cômodo
+   ========================================================= */
+function paredeLinha(p){
+  const v = x => (n(x) ? numFmt(x, 2) : '');
+  return '<div class="par-lin" data-id="' + esc(p.id) + '">' +
+    '<div class="c-nome"><label>Parede</label><input class="pn" value="' + esc(p.nome || '') + '" placeholder="Ex.: parede da janela"></div>' +
+    '<div><label>Comprimento (m)</label><input class="mo pc" inputmode="decimal" value="' + v(p.comp) + '" oninput="paredesResumo()"></div>' +
+    '<div><label>Altura (m)</label><input class="mo pa" inputmode="decimal" value="' + v(p.alt) + '" oninput="paredesResumo()"></div>' +
+    '<div><label>Vãos (m²)</label><input class="mo pv" inputmode="decimal" value="' + v(p.vaos) + '" placeholder="porta/janela" oninput="paredesResumo()"></div>' +
+    '<div class="c-obs"><label>Observação</label><input class="po" value="' + esc(p.obs || '') + '" placeholder="Ex.: tomada a 30 cm, nicho"></div>' +
+    '<button class="x" title="Remover esta parede" aria-label="Remover parede" onclick="paredeDel(\'' + esc(p.id) + '\')">×</button></div>';
+}
+function paredesLer(){
+  return Array.from(document.querySelectorAll('#parLista .par-lin')).map(r => ({
+    id:r.dataset.id, nome:r.querySelector('.pn').value.trim(), comp:n(r.querySelector('.pc').value),
+    alt:n(r.querySelector('.pa').value), vaos:n(r.querySelector('.pv').value), obs:r.querySelector('.po').value.trim()}));
+}
+function paredesDesenhar(arr){
+  const el = document.getElementById('parLista'); if(!el) return;
+  el.innerHTML = arr.length ? arr.map(paredeLinha).join('') : '<p class="vazio" style="padding:10px">Nenhuma parede lançada. Use “Criar as 4 paredes” (a partir da largura × comprimento do cômodo) ou “Adicionar parede”.</p>';
+  blindarAutofill(el); paredesResumo();
+}
+function paredesResumo(){
+  const el = document.getElementById('parResumo'); if(!el) return;
+  const a = paredesLer().filter(p => p.comp || p.alt);
+  const per = a.reduce((s, p) => s + p.comp, 0), bruta = a.reduce((s, p) => s + p.comp * p.alt, 0), vaos = a.reduce((s, p) => s + p.vaos, 0);
+  const area = n(vm('oLarg')) * n(vm('oComp'));
+  const mtp = document.getElementById('mtPar'); if(mtp) mtp.textContent = a.length;
+  el.innerHTML = '<div><small>Paredes</small><b>' + a.length + '</b></div><div><small>Perímetro</small><b>' + numFmt(per, 2) + ' m</b></div>' +
+    '<div><small>Área bruta das paredes</small><b>' + numFmt(bruta, 2) + ' m²</b></div><div><small>Vãos (portas/janelas)</small><b>' + numFmt(vaos, 2) + ' m²</b></div>' +
+    '<div><small>Área líquida (pintar / revestir)</small><b>' + numFmt(Math.max(0, bruta - vaos), 2) + ' m²</b></div>' + (area ? '<div><small>Piso / teto</small><b>' + numFmt(area, 2) + ' m²</b></div>' : '');
+}
+function paredeAdd(){
+  const a = paredesLer(); a.push({id:uid(), nome:'Parede ' + (a.length + 1), comp:'', alt:n(vm('oPe')) || ''});
+  paredesDesenhar(a);
+  const ins = document.querySelectorAll('#parLista .par-lin .pc'); if(ins.length) ins[ins.length - 1].focus();
+}
+function paredeDel(id){ paredesDesenhar(paredesLer().filter(p => p.id !== id)); }
+function paredes4(){
+  const l = n(vm('oLarg')), c = n(vm('oComp')), pe = n(vm('oPe'));
+  if(!l || !c){ toast('Preencha largura e comprimento na aba “Medidas e orçamento” primeiro'); return; }
+  const a = paredesLer();
+  if(a.some(p => p.comp)){ toast('Já há paredes com medida. Remova-as antes de gerar as 4 automáticas.'); return; }
+  paredesDesenhar([
+    {id:uid(), nome:'Parede A (largura)', comp:l, alt:pe}, {id:uid(), nome:'Parede B (comprimento)', comp:c, alt:pe},
+    {id:uid(), nome:'Parede C (largura)', comp:l, alt:pe}, {id:uid(), nome:'Parede D (comprimento)', comp:c, alt:pe}]);
+  if(!pe) toast('Paredes criadas. Informe o pé-direito (altura) para calcular a área.');
+}
+function paredesArea(c){
+  const a = (c.paredes || []); if(!a.length) return null;
+  return {bruta:a.reduce((s, p) => s + n(p.comp) * n(p.alt), 0), vaos:a.reduce((s, p) => s + n(p.vaos), 0), per:a.reduce((s, p) => s + n(p.comp), 0)};
+}
+
+/* =========================================================
+   Medidas por tipo de item (móveis, eletros, decoração…)
+   ========================================================= */
+const DIMF = {
+  alt:{l:'Altura', u:'cm', a:'A'}, larg:{l:'Largura', u:'cm', a:'L'}, prof:{l:'Profundidade', u:'cm', a:'P'},
+  comp:{l:'Comprimento', u:'cm', a:'C'}, diam:{l:'Diâmetro', u:'cm', a:'Ø'}, esp:{l:'Espessura', u:'cm', a:'Esp'},
+  portas:{l:'Nº de portas', suf:'porta(s)'}, gavetas:{l:'Nº de gavetas', suf:'gaveta(s)'}, prateleiras:{l:'Nº de prateleiras', suf:'prateleira(s)'},
+  lugares:{l:'Lugares', suf:'lugar(es)'}, bocas:{l:'Nº de bocas', suf:'boca(s)'}, tela:{l:'Tamanho da tela', u:'pol'}, tvate:{l:'Comporta TV até', u:'pol'},
+  btus:{l:'Capacidade', u:'BTUs'}, capac:{l:'Capacidade', u:'L ou kg'}, potencia:{l:'Potência', u:'W'},
+  volt:{l:'Voltagem', k:'s', op:['110 V','220 V','Bivolt']}, colchao:{l:'Tamanho do colchão', k:'s', op:['Solteiro','Solteiro king','Casal','Queen','King']},
+  cor:{l:'Cor / acabamento', k:'t'}, mat:{l:'Material / tecido', k:'t'}
+};
+const TIPOS_ITEM = {
+  'Móveis': {cat:'Móveis prontos', t:{
+    'Guarda-roupa':['alt','larg','prof','portas','gavetas','cor'], 'Cama':['comp','larg','alt','colchao','cor'], 'Colchão':['comp','larg','esp','colchao'],
+    'Cabeceira / painel de cama':['larg','alt','esp','cor'], 'Criado-mudo':['larg','alt','prof','gavetas','cor'], 'Cômoda / sapateira':['larg','alt','prof','gavetas','portas','cor'],
+    'Sofá':['larg','prof','alt','lugares','mat','cor'], 'Poltrona':['larg','prof','alt','mat','cor'], 'Mesa de jantar':['comp','larg','alt','lugares','cor'],
+    'Mesa de centro / lateral':['comp','larg','alt','cor'], 'Cadeira / banqueta':['larg','prof','alt','mat','cor'], 'Escrivaninha / bancada':['comp','prof','alt','gavetas','cor'],
+    'Rack / painel de TV':['comp','prof','alt','tvate','cor'], 'Estante / prateleira / nicho':['larg','alt','prof','prateleiras','cor'], 'Armário / balcão':['larg','alt','prof','portas','gavetas','cor'],
+    'Outro móvel':['comp','larg','prof','alt','cor']}},
+  'Eletrodomésticos e eletrônicos': {cat:'Eletrodomésticos', t:{
+    'Geladeira / freezer':['larg','alt','prof','capac','volt','cor'], 'Fogão / cooktop':['larg','alt','prof','bocas','volt','cor'], 'Forno / micro-ondas / coifa':['larg','alt','prof','capac','potencia','volt'],
+    'Máquina de lavar / secar':['larg','alt','prof','capac','volt'], 'Lava-louças':['larg','alt','prof','volt'], 'Televisão':['tela','larg','alt','prof','volt'],
+    'Ar-condicionado':['btus','larg','alt','prof','volt'], 'Outro eletro':['larg','alt','prof','potencia','volt']}},
+  'Decoração e acabamentos': {cat:'Decoração', t:{
+    'Cortina / persiana':['larg','alt','mat','cor'], 'Tapete':['comp','larg','esp','cor'], 'Espelho / quadro':['larg','alt','esp','cor'],
+    'Luminária / lustre':['diam','alt','potencia','volt','cor'], 'Porta':['larg','alt','esp','mat','cor'], 'Janela / box / vidro':['larg','alt','esp','mat'],
+    'Bancada / pia / cuba':['comp','larg','alt','esp','mat'], 'Outro item':['comp','larg','alt','prof','cor']}}
+};
+function tipoCampos(tipo){ for(const g in TIPOS_ITEM){ if(TIPOS_ITEM[g].t[tipo]) return TIPOS_ITEM[g].t[tipo]; } return null; }
+function tipoCat(tipo){ for(const g in TIPOS_ITEM){ if(TIPOS_ITEM[g].t[tipo]) return TIPOS_ITEM[g].cat; } return ''; }
+function opcoesTipoItem(sel){
+  return '<option value="">— nenhum (sem medidas) —</option>' + Object.keys(TIPOS_ITEM).map(g =>
+    '<optgroup label="' + esc(g) + '">' + Object.keys(TIPOS_ITEM[g].t).map(t => '<option' + (t === sel ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</optgroup>').join('');
+}
+function dimLer(){
+  const o = {};
+  document.querySelectorAll('#dimBox [data-k]').forEach(e => { const v = e.value.trim(); if(v !== '') o[e.dataset.k] = (e.dataset.t === 'n') ? n(v) : v; });
+  return o;
+}
+function dimRender(inicial){
+  const box = document.getElementById('dimBox'); if(!box) return;
+  const tipo = vm('iTipo'), campos = tipoCampos(tipo);
+  if(ctx){
+    const mem = inicial ? {} : Object.assign({}, ctx.dimMem || {});
+    if(!inicial) document.querySelectorAll('#dimBox [data-k]').forEach(e => { delete mem[e.dataset.k]; });
+    ctx.dimMem = Object.assign(mem, inicial || dimLer());
+  }
+  const atual = (ctx && ctx.dimMem) || inicial || {};
+  const ob = document.getElementById('dimObsBox'); if(ob) ob.style.display = campos ? '' : 'none';
+  if(!campos){ box.innerHTML = '<span class="dica">Escolha o <b>tipo do item</b> (guarda-roupa, cama, sofá, geladeira…) para abrir os campos de medidas certos para ele.</span>'; return; }
+  const cat = document.getElementById('iCat');
+  if(cat && !cat.value){ const c = tipoCat(tipo); if(c){ cat.value = c; alternaProfissao(); } }
+  box.innerHTML = '<div class="dim-box"><h4>📏 Medidas — ' + esc(tipo) + '</h4><div class="dim-gr">' + campos.map(k => {
+    const d = DIMF[k], v = atual[k] === undefined ? '' : atual[k];
+    if(d.k === 's') return '<div><label>' + d.l + '</label><select data-k="' + k + '" data-t="s"><option value="">—</option>' + d.op.map(o => '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select></div>';
+    if(d.k === 't') return '<div><label>' + d.l + '</label><input data-k="' + k + '" data-t="t" value="' + esc(v) + '"></div>';
+    return '<div><label>' + d.l + (d.u ? ' (' + d.u + ')' : '') + '</label><input class="mo" inputmode="decimal" data-k="' + k + '" data-t="n" value="' + (v === '' ? '' : String(v).replace('.', ',')) + '"></div>';
+  }).join('') + '</div></div>';
+  blindarAutofill(box);
+}
+function dimResumo(i){
+  const d = i && i.dim; if(!d) return '';
+  const partes = [], eixos = ['comp','larg','prof','alt','diam','esp'].filter(k => n(d[k]));
+  if(eixos.length) partes.push(eixos.map(k => DIMF[k].a + ' ' + String(d[k]).replace('.', ',')).join(' × ') + ' cm');
+  Object.keys(d).forEach(k => {
+    if(['comp','larg','prof','alt','diam','esp','cor','mat'].includes(k) || !DIMF[k] || d[k] === '' ) return;
+    const f = DIMF[k]; partes.push(f.suf ? d[k] + ' ' + f.suf : (f.k === 's' ? d[k] : String(d[k]).replace('.', ',') + ' ' + (f.u || '') + ' ' + (f.l === 'Capacidade' ? '' : '')).trim());
+  });
+  return (i.tipo ? i.tipo + ': ' : '') + partes.join(' · ');
+}
+
 /* ---- cômodo ---- */
 let comodoAbaAtual = 'med';
 function abrirComodo(id){
-  const c = id ? D.comodos.find(x=>x.id===id) : {nome:'', larg:'', comp:'', orcado:'', obs:''};
+  const c = id ? D.comodos.find(x=>x.id===id) : {nome:'', larg:'', comp:'', orcado:'', obs:'', pe:'', paredes:[]};
   if(!c) return;
   ctx = {tipo:'comodo', id:id||null};
   const nItens = id ? itensDoComodo(id).length : 0;
@@ -3011,12 +3358,14 @@ function abrirComodo(id){
   abrirModal(id ? 'Cômodo — ' + c.nome : 'Novo cômodo',
     '<div class="mtabs">' +
       '<button class="mtab" style="--mt:var(--c3)" data-t="med" onclick="comodoAba(\'med\')">Medidas e orçamento</button>' +
+      '<button class="mtab" style="--mt:var(--c4)" data-t="par" onclick="comodoAba(\'par\')">Paredes <span class="mt-cont" id="mtPar">'+((c.paredes||[]).length)+'</span></button>' +
+      '<button class="mtab" style="--mt:var(--c2)" data-t="fotos" onclick="comodoAba(\'fotos\')">Fotos <span class="mt-cont" id="mtFot">'+fotosQtd(c)+'</span></button>' +
       '<button class="mtab" style="--mt:var(--c5)" data-t="itens" onclick="comodoAba(\'itens\')">Itens adquiridos <span class="mt-cont" id="mtCont">'+nItens+'</span></button>' +
     '</div>' +
     '<div id="mpMed"><div class="grade">' +
     '<div class="campo l2"><label>Nome do cômodo</label><input id="oNome" value="'+esc(c.nome)+'"></div>' +
-    '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo()"></div>' +
-    '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo()"></div>' +
+    '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
+    '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo l2"><label>Área calculada</label><input id="oArea" readonly></div>' +
     '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" inputmode="decimal" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00" oninput="saldoComodo()"></div>' +
     '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" readonly></div>' +
@@ -3026,21 +3375,28 @@ function abrirComodo(id){
     '</div>' +
     (id ? '<div class="aviso" style="margin-top:14px">Excluir o cômodo mantém os itens lançados, mas eles ficam sem ambiente. Reatribua antes, se for o caso.</div>' : '') +
     '</div>' +
+    '<div id="mpPar" hidden>' +
+      '<div class="par-topo"><div class="campo"><label>Pé-direito — altura do teto (m)</label><input class="mo" id="oPe" inputmode="decimal" value="'+(n(c.pe)?numFmt(c.pe):'')+'" placeholder="Ex.: 2,60"></div>' +
+      '<button class="btn pequeno" onclick="paredes4()">Criar as 4 paredes</button><button class="btn pequeno" onclick="paredeAdd()">＋ Adicionar parede</button></div>' +
+      '<div id="parLista"></div><div class="par-resumo" id="parResumo"></div>' +
+      '<p class="dica">Em “Vãos” coloque a área de portas e janelas daquela parede (largura × altura) para descontar da área a pintar ou revestir. Use “Salvar medidas” para gravar.</p>' +
+    '</div>' +
+    '<div id="mpFotos" hidden>' + (id ? '<div id="fotos-comodo"></div>' : '<div class="aviso ok">Salve o cômodo (botão abaixo) para poder anexar fotos dele.</div>') + '</div>' +
     '<div id="mpItens" hidden>' +
       (id ? blocoCompras(id) : '<div class="aviso ok">Salve o cômodo (botão abaixo) para começar a lançar os itens adquiridos dele.</div>') +
     '</div>',
     !!id);
   areaComodo();
-  if(id) renderListaComodo(id); else saldoComodo();
+  paredesDesenhar(c.paredes || []);
+  if(id){ renderListaComodo(id); renderFotos('comodo', id); } else saldoComodo();
   comodoAba(comodoAbaAtual, true);
 }
 function comodoAba(t, silencio){
-  if(t === 'itens' && !(ctx && ctx.id)){ if(!silencio) toast('Salve o cômodo primeiro para lançar itens'); t = 'med'; }
+  if((t === 'itens' || t === 'fotos') && !(ctx && ctx.id)){ if(!silencio) toast('Salve o cômodo primeiro'); t = 'med'; }
   comodoAbaAtual = t;
-  const med = document.getElementById('mpMed'), it = document.getElementById('mpItens');
-  if(med) med.hidden = (t !== 'med'); if(it) it.hidden = (t !== 'itens');
+  [['med','mpMed'],['par','mpPar'],['fotos','mpFotos'],['itens','mpItens']].forEach(x => { const e = document.getElementById(x[1]); if(e) e.hidden = (t !== x[0]); });
   document.querySelectorAll('#mCorpo .mtab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = t === 'itens' ? 'Concluir' : 'Salvar medidas';
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = (t === 'itens' || t === 'fotos') ? 'Concluir' : 'Salvar medidas';
   if(t === 'itens'){ const f = document.getElementById('ciProd'); if(f && !silencio) setTimeout(() => f.focus(), 40); }
 }
 function areaComodo(){
@@ -3168,7 +3524,7 @@ function renderListaComodoIn(alvo, comodoId){
     const dI = itemDesconto(i);
     const cls = quit ? ' quitada' : (pg > 0 ? ' parcial' : '');
     let h = '<div class="li-compra' + cls + '"><div class="lc-topo">' +
-      '<div class="lc-nome"><strong>' + esc(i.desc) + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + '</span></div>' +
+      '<div class="lc-nome"><strong>' + esc(i.desc) + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + (fotosQtd(i) ? ' · 📷 ' + fotosQtd(i) : '') + '</span>' + (dimResumo(i) ? '<span class="lc-medidas">📏 ' + esc(dimResumo(i)) + '</span>' : '') + '</div>' +
       '<div class="lc-pgto">' + pgto + '</div>' +
       '<div class="lc-val dinheiro">' + moeda(t) + (dI ? '<small>desconto ' + moeda(dI) + '</small>' : '') + '</div>' +
       (parcelado
@@ -3231,6 +3587,9 @@ function abrirItem(id){
     '<div class="campo l2"><label>Categoria</label><select id="iCat" onchange="alternaProfissao()">'+opcoes(CATEGORIAS, i.categoria)+'</select></div>' +
     '<div class="campo l2" id="boxProf" style="'+(i.categoria==='Mão de obra'?'':'display:none')+'"><label>Profissional</label><select id="iProf">'+opcoes(PROFISSOES, i.profissao)+'</select></div>' +
     '<div class="campo l4"><label>O que é</label><input id="iDesc" value="'+esc(i.desc)+'" placeholder="Ex.: porcelanato 80×80 acetinado"></div>' +
+    '<div class="campo l4"><label>Tipo do item — abre os campos de medidas (altura, largura, profundidade…)</label><select id="iTipo" onchange="dimRender()">'+opcoesTipoItem(i.tipo||'')+'</select></div>' +
+    '<div class="campo l4" id="dimBox"></div>' +
+    '<div class="campo l4" id="dimObsBox" style="display:none"><label>Outras medidas ou detalhes do item</label><input id="iDimObs" value="'+esc(i.dimObs||'')+'" placeholder="Ex.: vão do elevador 90 cm, pé de 15 cm"></div>' +
     '<div class="campo l2"><label>Empresa / fornecedor</label><input id="iEmp" value="'+esc(i.empresa)+'"></div>' +
     '<div class="campo l2"><label>Contato do fornecedor</label><input id="iCont" value="'+esc(i.contato||'')+'" placeholder="Telefone, vendedor, link"></div>' +
     '<div class="campo"><label>Metragem</label><input class="mo" id="iMed" value="'+(n(i.medida)?numFmt(i.medida):'')+'" oninput="calcItem()"></div>' +
@@ -3250,8 +3609,12 @@ function abrirItem(id){
       '<div id="iParcPainel">'+(id && itemParcelado(i) ? painelParcelasItem(i) : '')+'</div>' +
       '<div class="aviso ok" id="iParcHint" style="margin:0">Salve o item para gerar a lista de parcelas; depois reabra para marcar cada uma como paga.</div></div>' +
     '<div class="campo l4"><label>Observações</label><textarea id="iObs">'+esc(i.obs)+'</textarea></div>' +
+    '<div class="campo l4"><label>Fotos do item <span class="mt-cont" id="mtFotI">'+fotosQtd(i)+'</span></label>' +
+      (id ? '<div id="fotos-item"></div>' : '<div class="aviso ok">Salve o item para poder anexar fotos dele (nota fiscal, foto do produto, etc.).</div>') + '</div>' +
     '</div>', !!id);
   calcItem();
+  dimRender(i.dim || {});
+  if(id) renderFotos('item', id);
 }
 /* Ao marcar "já pago" dentro do modal, preenche a data de hoje e libera o
    desconto; ao desmarcar, limpa os dois. */
@@ -3344,7 +3707,8 @@ function salvarModal(){
     else D.custos.push(Object.assign({id:uid()}, obj));
   }
   else if(ctx.tipo === 'comodo'){
-    const obj = {nome:vm('oNome'), larg:n(vm('oLarg')), comp:n(vm('oComp')), orcado:n(vm('oOrc')), obs:vm('oObs')};
+    const obj = {nome:vm('oNome'), larg:n(vm('oLarg')), comp:n(vm('oComp')), orcado:n(vm('oOrc')), obs:vm('oObs'),
+      pe:n(vm('oPe')), paredes:paredesLer().filter(p => p.nome || p.comp || p.alt || p.vaos || p.obs)};
     if(!obj.nome){ toast('Informe o nome do cômodo'); return; }
     if(ctx.id) Object.assign(D.comodos.find(x=>x.id===ctx.id), obj);
     else D.comodos.push(Object.assign({id:uid()}, obj));
@@ -3355,7 +3719,8 @@ function salvarModal(){
       qtd:n(vm('iQtd'))||1, valorUnit:n(vm('iVal')), forma:vm('iForma'),
       parcelas:Math.max(1,Math.round(n(vm('iParc')))||1), status:vm('iStatus')||'Orçado',
       pago:cm('iPago'), dataPago:cm('iPago')?(vm('iDataPago')||hojeISO()):'',
-      desconto:cm('iPago')?n(vm('iDesconto')):0, data:vm('iData'), obs:vm('iObs')};
+      desconto:cm('iPago')?n(vm('iDesconto')):0, data:vm('iData'), obs:vm('iObs'),
+      tipo:vm('iTipo'), dim:(vm('iTipo') ? dimLer() : {}), dimObs:vm('iDimObs')};
     if(!obj.desc){ toast('Descreva o que é o item'); return; }
     let alvo;
     if(ctx.id){
@@ -3380,6 +3745,7 @@ function excluirAtual(){
   const rotulo = {entrada:'esta entrada', custo:'este custo', comodo:'este cômodo', item:'este item', amortiz:'esta amortização'}[ctx.tipo];
   if(!confirm('Excluir ' + rotulo + '? Não dá para desfazer.')) return;
   const chave = {entrada:'entradas', custo:'custos', comodo:'comodos', item:'itens', amortiz:'amortiz'}[ctx.tipo];
+  fotosLimpar(D[chave].find(x => x.id === ctx.id));
   D[chave] = D[chave].filter(x => x.id !== ctx.id);
   if(ctx.tipo === 'comodo' && filtroComodo === ctx.id) filtroComodo = 'todos';
   salvar(); fecharModal(); tudo(); toast('Excluído');
