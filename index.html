@@ -929,7 +929,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
-      <div class="corpo"><div class="planta" id="planta"></div></div>
+      <div class="corpo"><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
     </div>
 
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
@@ -1019,7 +1019,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-c';
+const VERSAO = '2026-12-27-d';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2604,6 +2604,9 @@ function renderPlanta(){
       (orc ? '<div class="mini"><span class="'+(estourou?'estourou':'')+'" style="width:'+pctv+'%"></span></div>' : '') +
       '</button>';
   }).join('');
+  const faltam = D.comodos.filter(c => !(n(c.larg) && n(c.comp))).length;
+  const av = document.getElementById('plantaAviso');
+  if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
   $('#planta').innerHTML = h || '<p class="vazio">Nenhum cômodo. Clique em “Novo cômodo”.</p>';
 }
 
@@ -3567,6 +3570,12 @@ function abrirPlanta(){
     '<div class="campo l2"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="plParedes" checked> Criar também as 4 paredes de cada cômodo (se ainda não tiver)</label></div></div>', false);
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Aplicar medidas';
 }
+function plAlvoItem(c){ const nm = plNorm(c && c.nome); return PLANTA_VIVAZ.find(it => it.rx.test(nm)); }
+function plPreencherComodo(){
+  const c = D.comodos.find(x => x.id === (ctx && ctx.id)), it = plAlvoItem(c); if(!it) return;
+  document.getElementById('oLarg').value = numFmt(it.larg, 2); if(it.comp) document.getElementById('oComp').value = numFmt(it.comp, 2);
+  areaComodo(); paredesResumo(); toast('Medidas da planta preenchidas — clique em Salvar medidas para gravar');
+}
 function aplicarPlanta(){
   const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
   document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
@@ -3607,6 +3616,7 @@ function abrirComodo(id){
     '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo l2"><label>Área calculada</label><input id="oArea" readonly></div>' +
+    (id && plAlvoItem(c) && !(n(c.larg) && n(c.comp)) ? '<div class="campo l4"><button class="btn" type="button" onclick="plPreencherComodo()">📐 Preencher com a planta: ' + numFmt(plAlvoItem(c).larg, 2) + ' × ' + (plAlvoItem(c).comp ? numFmt(plAlvoItem(c).comp, 2) : '?') + ' m</button></div>' : '') +
     '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" inputmode="decimal" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00" oninput="saldoComodo()"></div>' +
     '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" readonly></div>' +
     '<div class="campo l2"><label>Já pago neste cômodo</label><input class="mo" id="oPago" readonly></div>' +
