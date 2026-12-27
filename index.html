@@ -127,6 +127,10 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .lc-grupo[hidden]{display:none}
 .lc-ferr{display:flex; gap:8px; margin-left:auto}
 .lc-ferr button{border:1px solid var(--linha); background:var(--carta); border-radius:9px; padding:5px 10px; font:600 12px "Inter",sans-serif; color:var(--tinta2); cursor:pointer}
+.lc-edit{gap:11px}
+.lc-edit .campo input,.lc-edit .campo select,.lc-edit .campo textarea{background:var(--carta2)}
+.lc-edit .campo input[readonly]{background:transparent; border-style:dashed}
+.lc-acoes{flex-direction:row !important; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px}
 .lc-res{display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:2px 0; cursor:pointer; text-align:left; font:600 14px "Inter",sans-serif; color:var(--tinta)}
 .lc-res .lc-resn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .lc-res .lc-resv{font-weight:700; white-space:nowrap}
@@ -1051,7 +1055,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-g';
+const VERSAO = '2026-12-27-i';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3086,16 +3090,18 @@ function abrirModal(titulo, corpo, podeExcluir){
   $('#mTitulo').textContent = titulo;
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Salvar';
   $('#mCorpo').innerHTML = corpo;
-  $('#mExcluir').style.visibility = podeExcluir ? 'visible' : 'hidden';
+  $('#mExcluir').style.visibility = podeExcluir ? 'visible' : 'hidden'; $('#mExcluir').textContent = 'Excluir'; _exclT = 0;
   $('#fundo').classList.add('on');
   document.body.style.overflow = 'hidden';
   blindarAutofill($('#mCorpo'));
   setTimeout(()=>{ const p = $('#mCorpo input, #mCorpo select, #mCorpo textarea'); if(p) p.focus(); }, 40);
 }
 function fecharModal(){
+  const v = ctx && ctx.voltar;
   $('#fundo').classList.remove('on');
   document.body.style.overflow = '';
   ctx = null;
+  if(v && D.comodos.some(c => c.id === v)) setTimeout(() => abrirComodo(v), 0);
 }
 function vm(id){ const el = document.getElementById(id); return el ? el.value : ''; }
 function cm(id){ const el = document.getElementById(id); return el ? el.checked : false; }
@@ -3379,24 +3385,52 @@ const TIPOS_ITEM = {
     'Sofá':['larg','prof','alt','lugares','mat','cor'], 'Poltrona':['larg','prof','alt','mat','cor'], 'Mesa de jantar':['comp','larg','alt','lugares','cor'],
     'Mesa de centro / lateral':['comp','larg','alt','cor'], 'Cadeira / banqueta':['larg','prof','alt','mat','cor'], 'Escrivaninha / bancada':['comp','prof','alt','gavetas','cor'],
     'Rack / painel de TV':['comp','prof','alt','tvate','cor'], 'Estante / prateleira / nicho':['larg','alt','prof','prateleiras','cor'], 'Armário / balcão':['larg','alt','prof','portas','gavetas','cor'],
+    'Aparador / buffet / cristaleira':['comp','prof','alt','portas','gavetas','cor'], 'Banco / puff / baú':['larg','prof','alt','mat','cor'], 'Penteadeira':['larg','prof','alt','gavetas','cor'],
+    'Beliche / berço / cama infantil':['comp','larg','alt','colchao','cor'], 'Sofá-cama / futon':['larg','prof','alt','lugares','mat','cor'], 'Cadeira de escritório / gamer':['larg','prof','alt','mat','cor'],
+    'Gabinete / armário de banheiro':['larg','alt','prof','portas','cor'], 'Mesa de apoio / carrinho / bancada':['comp','larg','alt','cor'],
     'Outro móvel':['comp','larg','prof','alt','cor']}},
   'Eletrodomésticos e eletrônicos': {cat:'Eletrodomésticos', t:{
     'Geladeira / freezer':['larg','alt','prof','capac','volt','cor'], 'Fogão / cooktop':['larg','alt','prof','bocas','volt','cor'], 'Forno / micro-ondas / coifa':['larg','alt','prof','capac','potencia','volt'],
     'Máquina de lavar / secar':['larg','alt','prof','capac','volt'], 'Lava-louças':['larg','alt','prof','volt'], 'Televisão':['tela','larg','alt','prof','volt'],
-    'Ar-condicionado':['btus','larg','alt','prof','volt'], 'Outro eletro':['larg','alt','prof','potencia','volt']}},
+    'Ar-condicionado':['btus','larg','alt','prof','volt'], 'Freezer / frigobar / adega':['larg','alt','prof','capac','volt','cor'], 'Micro-ondas':['larg','alt','prof','capac','potencia','volt'],
+    'Forno elétrico / air fryer':['larg','alt','prof','capac','potencia','volt'], 'Coifa / depurador / exaustor':['larg','alt','prof','potencia','volt'], 'Secadora / lava e seca':['larg','alt','prof','capac','volt'],
+    'Ventilador / circulador / climatizador':['alt','diam','potencia','volt'], 'Aspirador / robô aspirador':['larg','alt','prof','potencia','volt'], 'Liquidificador / batedeira / processador':['alt','capac','potencia','volt','cor'],
+    'Cafeteira / chaleira / sanduicheira':['alt','capac','potencia','volt','cor'], 'Purificador / bebedouro / filtro':['larg','alt','prof','volt','cor'], 'Aquecedor / chuveiro elétrico / boiler':['capac','potencia','volt'],
+    'Ferro / vaporizador / passadeira':['potencia','volt'], 'Outro eletro':['larg','alt','prof','potencia','volt']}},
   'Eletrônicos e tecnologia': {cat:'Eletrônicos e tecnologia', t:{
     'Câmera IP / segurança':['larg','alt','prof','volt','cor'], 'Soundbar / caixa de som':['comp','alt','prof','potencia','volt'],
     'Roteador / Wi-Fi mesh':['larg','alt','prof','volt'], 'Computador / notebook / monitor':['tela','larg','alt','prof'],
     'Fechadura digital / videoporteiro':['larg','alt','esp','cor'], 'Smart home (hub, sensor, tomada)':['larg','alt','prof','volt'],
+    'Smart TV / TV box':['tela','larg','alt','prof','volt'], 'Projetor / tela de projeção':['larg','alt','prof','volt'], 'Videogame / console':['larg','alt','prof','volt'],
+    'Alexa / Echo / assistente':['alt','diam','volt'], 'Lâmpada / fita / tomada inteligente':['comp','potencia','volt'], 'Interfone / campainha com câmera':['larg','alt','esp','volt'],
+    'Nobreak / estabilizador / filtro de linha':['larg','alt','prof','potencia','volt'], 'Celular / tablet / acessório':['tela','cor'], 'Cabo / HDMI / suporte / acessório':['comp','cor'],
     'Impressora / outro eletrônico':['larg','alt','prof','volt']}},
   'Utensílios e outros': {cat:'Utensílios e cozinha', t:{
     'Utensílio / louça / panela':['larg','alt','prof','cor'], 'Cama, mesa e banho (roupa de cama, toalha)':['comp','larg','cor'],
+    'Jogo de panelas / assadeiras':['diam','alt','cor'], 'Pratos / copos / talheres':['cor'], 'Lixeira / cesto de roupa':['larg','alt','prof','cor'], 'Tábua / facas / utensílios':['comp','larg','cor'],
     'Organizador / cesto / varal':['larg','alt','prof','cor'], 'Planta / vaso':['diam','alt','cor'], 'Outro':['comp','larg','alt','prof']}},
+  'Cama, mesa e banho': {cat:'Cama, mesa e banho', t:{
+    'Jogo de lençol / edredom / colcha':['colchao','mat','cor'], 'Travesseiro / protetor de colchão':['comp','larg','mat'], 'Toalhas (banho, rosto, mesa)':['comp','larg','cor'], 'Cortina de box / tapete de banheiro':['comp','larg','cor']}},
+  'Banheiro e metais': {cat:'Banheiro e metais', t:{
+    'Vaso sanitário / caixa acoplada':['larg','alt','prof','cor'], 'Cuba / lavatório / pia':['comp','larg','alt','mat'], 'Torneira / misturador':['alt','mat','cor'],
+    'Chuveiro / ducha / registro':['alt','mat','cor'], 'Box de banheiro':['larg','alt','esp','mat'], 'Acessórios (papeleira, toalheiro, saboneteira)':['comp','mat','cor']}},
+  'Iluminação': {cat:'Iluminação', t:{
+    'Plafon / spot / embutido':['diam','potencia','volt','cor'], 'Arandela / pendente':['larg','alt','potencia','volt','cor'], 'Fita LED / perfil':['comp','potencia','volt','cor'], 'Lâmpada / refletor':['potencia','volt','cor']}},
+  'Jardim e área externa': {cat:'Jardim e área externa', t:{
+    'Churrasqueira / grill':['larg','alt','prof','mat'], 'Mesa e cadeiras externas':['comp','larg','alt','lugares','mat'], 'Rede / espreguiçadeira':['comp','larg','mat','cor'],
+    'Jardineira / vaso grande':['comp','larg','alt','cor'], 'Toldo / pergolado / portão':['comp','larg','alt','mat','cor'], 'Grama / piso externo':['comp','larg','mat']}},
+  'Automação e segurança': {cat:'Automação e segurança', t:{
+    'Alarme / sensor / sirene':['volt'], 'Câmera / DVR / NVR':['volt'], 'Fechadura biométrica / senha':['esp','cor'], 'Cerca elétrica / portão eletrônico':['comp','alt']}},
+  'Materiais de obra': {cat:'Piso e revestimento', t:{
+    'Piso / porcelanato':['comp','larg','esp','cor'], 'Revestimento de parede / azulejo':['comp','larg','esp','cor'], 'Rodapé / soleira / peitoril':['comp','alt','mat','cor'],
+    'Argamassa / rejunte / cola':['cor'], 'Tinta / massa / selador':['cor'], 'Tomada / interruptor / quadro de luz':['cor'], 'Tubos / conexões / registros':['diam','comp'], 'Ferramenta / kit de ferramentas':['cor']}},
+  'Frete e montagem': {cat:'Frete e montagem', t:{ 'Frete / entrega':[], 'Montagem / instalação (taxa)':[] }},
   'Decoração e acabamentos': {cat:'Decoração', t:{
     'Cortina / persiana':['larg','alt','mat','cor'], 'Tapete':['comp','larg','esp','cor'], 'Espelho / quadro':['larg','alt','esp','cor'],
     'Luminária / lustre':['diam','alt','potencia','volt','cor'], 'Porta':['larg','alt','esp','mat','cor'], 'Janela / box / vidro':['larg','alt','esp','mat'],
     'Bancada / pia / cuba':['comp','larg','alt','esp','mat'], 'Outro item':['comp','larg','alt','prof','cor']}}
 };
+const TIPO_UNID = {'Piso / porcelanato':'m²','Revestimento de parede / azulejo':'m²','Rodapé / soleira / peitoril':'m linear','Fita LED / perfil':'m','Grama / piso externo':'m²','Tinta / massa / selador':'L','Argamassa / rejunte / cola':'saco','Frete / entrega':'serviço','Montagem / instalação (taxa)':'serviço'};
 function tipoCampos(tipo){ for(const g in TIPOS_ITEM){ if(TIPOS_ITEM[g].t[tipo]) return TIPOS_ITEM[g].t[tipo]; } return null; }
 function tipoCat(tipo){ for(const g in TIPOS_ITEM){ if(TIPOS_ITEM[g].t[tipo]) return TIPOS_ITEM[g].cat; } return ''; }
 function opcoesTipoItem(sel){
@@ -3437,7 +3471,7 @@ function dimResumo(i){
     if(['comp','larg','prof','alt','diam','esp','cor','mat'].includes(k) || !DIMF[k] || d[k] === '' ) return;
     const f = DIMF[k]; partes.push(f.suf ? d[k] + ' ' + f.suf : (f.k === 's' ? d[k] : String(d[k]).replace('.', ',') + ' ' + (f.u || '') + ' ' + (f.l === 'Capacidade' ? '' : '')).trim());
   });
-  return (i.tipo ? i.tipo + ': ' : '') + partes.join(' · ');
+  return partes.length ? (i.tipo ? i.tipo + ': ' : '') + partes.join(' · ') : '';
 }
 
 
@@ -3735,6 +3769,7 @@ function blocoCompras(comodoId){
           '<div class="grade">' +
             '<div class="campo l4"><div class="seg" id="ciKindSeg"><button type="button" class="on" data-v="prod" onclick="ciKindSet(\'prod\')">📦 Produto</button><button type="button" data-v="mo" onclick="ciKindSet(\'mo\')">👷 Mão de obra / serviço</button></div><input type="hidden" id="ciKind" value="prod"></div>' +
             '<div class="campo l4" id="ciAtalhosBox" style="display:none"><label>Atalhos de serviço</label><div class="ci-atalhos">' + atalhos + '</div></div>' +
+            '<div class="campo l4" id="ciTipoBox"><label>Tipo do item (opcional) — preenche nome e categoria</label><select id="ciTipo" onchange="ciTipoSet(this.value)">' + opcoesTipoItem('') + '</select></div>' +
             '<div class="campo l2"><label id="ciProdLbl">Produto</label>' +
               '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\'' + comodoId + '\')"></div>' +
             '<div class="campo l2"><label id="ciLojaLbl">Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
@@ -3745,7 +3780,12 @@ function blocoCompras(comodoId){
         '<div class="ci-bloco b2">' +
           '<h4><i>2</i> Valor e data</h4>' +
           '<div class="grade">' +
-            '<div class="campo l2"><label>Valor total (R$)</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
+            '<div class="campo"><label>Quantidade</label><input class="mo" id="ciQtd" inputmode="decimal" value="1" oninput="previaParcela()"></div>' +
+            '<div class="campo"><label>Valor (R$)</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
+            '<div class="campo"><label>Esse valor é</label><select id="ciVm" onchange="previaParcela()"><option value="un">por unidade</option><option value="tot">o total</option></select></div>' +
+            '<div class="campo"><label>Total</label><input id="ciTotal" readonly value="—"></div>' +
+            '<div class="campo"><label>Metragem / medida (opcional)</label><input class="mo" id="ciMed" inputmode="decimal" placeholder="Ex.: 12,5"></div>' +
+            '<div class="campo"><label>Unidade</label><select id="ciUnid">' + opcoes(UNIDADES, 'un') + '</select></div>' +
             '<div class="campo l2"><label>Data da compra / contratação</label><input type="date" id="ciData" value="' + hojeISO() + '" oninput="previaParcela()"></div>' +
           '</div>' +
         '</div>' +
@@ -3777,9 +3817,24 @@ function ciKindSet(v, doCat){
   set('ciProdLbl', mo ? 'Serviço' : 'Produto'); set('ciLojaLbl', mo ? 'Nome do profissional / empresa' : 'Loja / fornecedor');
   const pb = document.getElementById('ciProfBox'); if(pb) pb.style.display = mo ? '' : 'none';
   const ab = document.getElementById('ciAtalhosBox'); if(ab) ab.style.display = mo ? '' : 'none';
+  const tb = document.getElementById('ciTipoBox'); if(tb) tb.style.display = mo ? 'none' : '';
+  const un = document.getElementById('ciUnid');
+  if(un && !doCat){ if(mo) un.value = 'serviço'; else if(un.value === 'serviço') un.value = 'un'; }
   const pr = document.getElementById('ciProd'); if(pr) pr.placeholder = mo ? 'Ex.: instalação do piso, pintura da sala, gesso' : 'Ex.: fechadura eletrônica, cortina, piso';
   const cat = document.getElementById('ciCat');
   if(cat && !doCat){ if(mo) cat.value = 'Mão de obra'; else if(cat.value === 'Mão de obra') cat.value = 'Móveis prontos'; }
+}
+function ciTipoSet(v){
+  const d = document.getElementById('ciProd'), cat = document.getElementById('ciCat'), un = document.getElementById('ciUnid');
+  if(!v) return;
+  const c = tipoCat(v); if(cat && c) cat.value = c;
+  if(d && (!d.value.trim() || d.value === d.dataset.auto)){ d.value = v; d.dataset.auto = v; }
+  if(un && TIPO_UNID[v]) un.value = TIPO_UNID[v];
+  if(d) d.focus();
+}
+function ciTotalVal(){
+  const q = n(vm('ciQtd')) || 1, v = n(vm('ciValor'));
+  return vm('ciVm') === 'tot' ? v : q * v;
 }
 function ciForma(f){ const e = document.getElementById('ciForma'); if(e){ e.value = f; previaParcela(); } }
 function ciModoSet(m){
@@ -3795,7 +3850,8 @@ function ciMoSelecionado(){ return vm('ciKind') === 'mo'; }
 function ajustaParcelas(){ previaParcela(); }
 function previaParcela(){
   const el = document.getElementById('ciPrevia'); if(!el) return;
-  const m = vm('ciModo') || 'avista', v = n(vm('ciValor'));
+  const m = vm('ciModo') || 'avista', v = ciTotalVal();
+  const tt = document.getElementById('ciTotal'); if(tt) tt.value = v ? moeda(v) : '—';
   if(m === 'pago'){ el.textContent = 'Será lançado como pago na data informada.'; return; }
   if(m === 'avista'){ const d = vm('ciVenc'); el.textContent = d ? '🔔 Vai avisar na tela no dia ' + dataBR(d) + ' para você marcar como pago.' : 'Informe o vencimento para ser avisado no dia.'; return; }
   const q = Math.max(2, Math.round(n(vm('ciParc'))) || 2), forma = vm('ciForma'), ini = vm('ciVenc2') || mesesDepois(vm('ciData') || hojeISO(), /cart/i.test(forma) ? 1 : 0);
@@ -3889,15 +3945,8 @@ function renderListaComodoIn(alvo, comodoId){
     const status = parcelado ? '<span class="tag ' + (quit ? 'pago' : 'aberto') + '">' + pg + '/' + q + ' pagas</span>'
       : '<span class="tag ' + (i.pago ? 'pago' : 'aberto') + '">' + (i.pago ? 'pago' : 'a pagar') + '</span>';
     let h = '<div class="li-compra' + cls + (ab ? ' aberto' : '') + '" data-id="' + i.id + '">' +
-      '<button type="button" class="lc-res" onclick="lcToggle(\'' + i.id + '\', this)" aria-expanded="' + ab + '"><span class="lc-seta">▶</span><span class="lc-resn">' + esc(i.desc) + '</span><span class="lc-resv dinheiro">' + moeda(t) + '</span>' + status + '</button>' +
-      '<div class="lc-det"' + (ab ? '' : ' hidden') + '><div class="lc-topo">' +
-      '<div class="lc-nome"><strong>' + esc(i.desc) + (i.profissao ? ' <span class="tag roxa">' + esc(i.profissao) + '</span>' : '') + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + (!parcelado && !i.pago && itemVencUnico(i) ? ' · 🔔 vence ' + dataBR(itemVencUnico(i)) : '') + (fotosQtd(i) ? ' · 📷 ' + fotosQtd(i) : '') + '</span>' + (dimResumo(i) ? '<span class="lc-medidas">📏 ' + esc(dimResumo(i)) + '</span>' : '') + '</div>' +
-      '<div class="lc-pgto">' + pgto + '</div>' +
-      '<div class="lc-val dinheiro">' + moeda(t) + (dI ? '<small>desconto ' + moeda(dI) + '</small>' : '') + '</div>' +
-      (parcelado
-        ? '<span class="tag ' + (quit ? 'pago' : 'aberto') + '">' + pg + '/' + q + ' pagas</span>'
-        : '<label class="checa lc-check"><input type="checkbox"' + (i.pago ? ' checked' : '') + ' onchange="pagoNoComodo(\'' + i.id + '\',\'' + comodoId + '\',this.checked)"> pago</label>') +
-      '<button class="btn pequeno" onclick="abrirItem(\'' + i.id + '\')">Abrir</button></div>';
+      '<button type="button" class="lc-res" onclick="lcToggle(\'' + i.id + '\', this)" aria-expanded="' + ab + '"><span class="lc-seta">▶</span><span class="lc-resn">' + esc(i.desc) + (n(i.qtd) > 1 ? ' <small style="color:var(--tinta3); font-weight:600">× ' + String(n(i.qtd)).replace('.', ',') + '</small>' : '') + '</span><span class="lc-resv dinheiro">' + moeda(t) + '</span>' + status + '</button>' +
+      '<div class="lc-det"' + (ab ? '' : ' hidden') + '>' + lcEditor(i, comodoId) + '';
     if(parcelado){
       h += '<details class="lc-parc"' + (itemParcAbertas[i.id] ? ' open' : '') + ' ontoggle="itemParcAbertas[\'' + i.id + '\']=this.open">' +
         '<summary>Parcelas · ' + pg + ' de ' + q + ' pagas <span class="prog"><i style="width:' + (pg / q * 100) + '%"></i></span> · ' +
@@ -3906,14 +3955,91 @@ function renderListaComodoIn(alvo, comodoId){
     }
     return h + '</div></div>';
   };
-  alvo.innerHTML = '<div class="lc-soma"><span>📦 Produtos <b>' + moeda(somaProd) + '</b></span><span>👷 Mão de obra <b>' + moeda(somaMo) + '</b></span>' +
+  alvo.innerHTML = '<div class="lc-soma"><span>📦 Produtos <b data-k="prod">' + moeda(somaProd) + '</b></span><span>👷 Mão de obra <b data-k="mo">' + moeda(somaMo) + '</b></span>' +
     '<span class="lc-ferr" style="background:none; border:0; padding:0"><button type="button" onclick="lcTodos(true)">Expandir tudo</button><button type="button" onclick="lcTodos(false)">Recolher tudo</button></span></div>' +
     grupos.map(g => {
       const fechado = !!lcGrupoFechado[g[0]];
       return '<button type="button" class="lc-sec' + (fechado ? '' : ' aberto') + '" onclick="lcGrupo(\'' + g[0] + '\', this)" aria-expanded="' + !fechado + '"><span class="lc-seta">▶</span>' + g[1] +
-        '<span class="lc-n">' + g[2].length + ' ' + (g[2].length === 1 ? 'item' : 'itens') + ' · ' + moeda(g[3]) + '</span></button>' +
+        '<span class="lc-n" data-g="' + g[0] + '">' + g[2].length + ' ' + (g[2].length === 1 ? 'item' : 'itens') + ' · ' + moeda(g[3]) + '</span></button>' +
         '<div class="compras lc-grupo"' + (fechado ? ' hidden' : '') + '>' + g[2].map(cardItem).join('') + '</div>';
     }).join('');
+}
+function lcEditor(i, comodoId){
+  const q = itemQtdParc(i), parcelado = q > 1, mo = i.categoria === 'Mão de obra', I = i.id.replace(/'/g, '');
+  const ed = (campo, extra) => ' onchange="lcEdit(\'' + I + '\',\'' + campo + '\',this)"' + (extra || '');
+  const txt = (campo, v, ph) => '<input value="' + esc(v || '') + '"' + ed(campo) + ' placeholder="' + (ph || '') + '" autocomplete="off">';
+  const num = (campo, v) => '<input class="mo" inputmode="decimal" value="' + (n(v) ? String(n(v)).replace('.', ',') : '') + '"' + ed(campo) + '>';
+  return '<div class="lc-edit grade">' +
+    '<div class="campo l4"><label>Nome / descrição</label>' + txt('desc', i.desc) + '</div>' +
+    '<div class="campo l2"><label>' + (mo ? 'Profissional / empresa' : 'Loja / fornecedor') + '</label>' + txt('empresa', i.empresa) + '</div>' +
+    '<div class="campo l2"><label>Categoria</label><select' + ed('categoria') + '>' + opcoes(CATEGORIAS, i.categoria) + '</select></div>' +
+    (mo ? '<div class="campo l4"><label>Tipo de profissional</label><input list="dlProf" value="' + esc(i.profissao || '') + '"' + ed('profissao') + ' autocomplete="off">' + dlProfissoes() + '</div>' : '') +
+    '<div class="campo"><label>Quantidade</label>' + num('qtd', i.qtd || 1) + '</div>' +
+    '<div class="campo"><label>Valor unitário (R$)</label>' + num('valorUnit', i.valorUnit) + '</div>' +
+    '<div class="campo"><label>Metragem / medida</label>' + num('medida', i.medida) + '</div>' +
+    '<div class="campo"><label>Unidade</label><select' + ed('unidade') + '>' + opcoes(UNIDADES, i.unidade || 'un') + '</select></div>' +
+    '<div class="campo"><label>Total</label><input readonly class="lc-tot" value="' + moeda(totalItem(i)) + (parcelado ? ' · ' + q + 'x de ' + moeda(totalItem(i) / q) : '') + '"></div>' +
+    '<div class="campo l2"><label>Forma de pagamento</label><select' + ed('forma') + '>' + opcoes(FORMAS, i.forma || '') + '</select></div>' +
+    '<div class="campo"><label>Data da compra</label><input type="date" value="' + esc(i.data || '') + '"' + ed('data') + '></div>' +
+    (parcelado ? '<div class="campo"><label>Parcelas</label><input readonly value="' + q + 'x (vencimentos abaixo)"></div>'
+      : '<div class="campo"><label>Vencimento (alerta)</label><input type="date" value="' + esc(i.inicioPag || '') + '"' + ed('inicioPag') + '></div>') +
+    '<div class="campo l4"><label>Observações</label><textarea rows="2"' + ed('obs') + '>' + esc(i.obs || '') + '</textarea></div>' +
+    '<div class="campo l4 lc-acoes">' +
+      (parcelado ? '<span class="dica" style="margin-right:auto">Para mudar o nº de parcelas, use “Edição completa”.</span>'
+        : '<label class="checa lc-check"><input type="checkbox"' + (i.pago ? ' checked' : '') + ' onchange="pagoNoComodo(\'' + I + '\',\'' + comodoId + '\',this.checked)"> Já pago' + (i.pago && i.dataPago ? ' em ' + dataBR(i.dataPago) : '') + '</label>') +
+      '<button type="button" class="btn pequeno" style="margin-left:auto" onclick="abrirItem(\'' + I + '\',\'' + comodoId + '\')">✏️ Edição completa</button>' +
+      '<button type="button" class="btn perigo pequeno" onclick="lcExcluir(\'' + I + '\',\'' + comodoId + '\',this)">🗑 Excluir</button>' +
+    '</div></div>';
+}
+function lcAtualizaTotais(comodoId){
+  const lista = itensDoComodo(comodoId), gasto = gastoComodo(comodoId), pago = lista.reduce((s, i) => s + itemPagoValor(i), 0);
+  const ehMo = i => i.categoria === 'Mão de obra';
+  const mo = lista.filter(ehMo), pr = lista.filter(i => !ehMo(i));
+  const soma = a => a.reduce((s, i) => s + totalItem(i), 0);
+  const set = (sel, t) => { const e = document.querySelector(sel); if(e) e.textContent = t; };
+  set('.lc-soma b[data-k=prod]', moeda(soma(pr))); set('.lc-soma b[data-k=mo]', moeda(soma(mo)));
+  set('.lc-n[data-g=prod]', pr.length + ' ' + (pr.length === 1 ? 'item' : 'itens') + ' · ' + moeda(soma(pr)));
+  set('.lc-n[data-g=mo]', mo.length + ' ' + (mo.length === 1 ? 'item' : 'itens') + ' · ' + moeda(soma(mo)));
+  set('#comodoTotal', lista.length ? lista.length + ' lançamento(s) · ' + moeda(gasto) + ' · ' + moeda(pago) + ' pagos' : 'nenhum lançamento ainda');
+  const setv = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+  setv('oGasto', moeda(gasto)); setv('oPago', moeda(pago)); saldoComodo();
+  const mt = document.getElementById('mtCont'); if(mt) mt.textContent = lista.length;
+}
+function lcOutrasTelas(){ try{ renderItens(); renderPlanta(); renderKPIs(); renderResumo(); alertaAtualizar(); }catch(e){} }
+function lcEdit(id, campo, el){
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  let v = el.value;
+  if(['qtd','valorUnit','medida'].includes(campo)){ v = n(v); if(campo === 'qtd' && !v) v = 1; }
+  else if(campo === 'desc'){ v = v.trim(); if(!v){ toast('O nome não pode ficar vazio'); el.value = i.desc; return; } }
+  else if(typeof v === 'string' && !['obs'].includes(campo)) v = v.trim();
+  const moAntes = i.categoria === 'Mão de obra';
+  i[campo] = v;
+  if(campo === 'categoria' && moAntes && v !== 'Mão de obra') i.profissao = '';
+  if(itemParcelado(i)){ itemMigrar(i); itemSync(i); }
+  salvar();
+  const comodoId = i.comodoId;
+  if(campo === 'categoria' && (moAntes !== (v === 'Mão de obra'))){ renderListaComodo(comodoId); lcOutrasTelas(); toast('Salvo — item movido de grupo'); return; }
+  const card = el.closest('.li-compra');
+  if(card){
+    const rn = card.querySelector('.lc-resn'); if(rn) rn.innerHTML = esc(i.desc) + (n(i.qtd) > 1 ? ' <small style="color:var(--tinta3); font-weight:600">× ' + String(n(i.qtd)).replace('.', ',') + '</small>' : '');
+    const rv = card.querySelector('.lc-resv'); if(rv) rv.textContent = moeda(totalItem(i));
+    const q = itemQtdParc(i), tt = card.querySelector('.lc-tot'); if(tt) tt.value = moeda(totalItem(i)) + (q > 1 ? ' · ' + q + 'x de ' + moeda(totalItem(i) / q) : '');
+    const lbl = card.querySelector('.lc-edit .campo:nth-child(2) label'); if(lbl) lbl.textContent = (i.categoria === 'Mão de obra') ? 'Profissional / empresa' : 'Loja / fornecedor';
+  }
+  lcAtualizaTotais(comodoId); lcOutrasTelas();
+  toast('Salvo');
+}
+let _lcExT = {};
+function lcExcluir(id, comodoId, btn){
+  if(!_lcExT[id] || Date.now() - _lcExT[id] > 4000){
+    _lcExT[id] = Date.now(); btn.textContent = 'Toque de novo p/ excluir';
+    setTimeout(() => { if(btn && btn.isConnected && Date.now() - _lcExT[id] >= 3900){ btn.textContent = '🗑 Excluir'; delete _lcExT[id]; } }, 4000);
+    return;
+  }
+  const i = D.itens.find(x => x.id === id); delete _lcExT[id]; if(!i) return;
+  try{ fotosLimpar(i); }catch(e){}
+  D.itens = D.itens.filter(x => x.id !== id); delete lcAberto[id];
+  salvar(); renderListaComodo(comodoId); lcOutrasTelas(); toast('Item excluído');
 }
 let lcAberto = {}, lcGrupoFechado = {};
 function lcToggle(id, btn){
@@ -3947,17 +4073,21 @@ function addItemComodo(comodoId){
   const modo = vm('ciModo') || 'avista';
   const q = modo === 'parc' ? Math.max(2, Math.round(n(vm('ciParc'))) || 2) : 1, parcelado = q > 1;
   const pago = modo === 'pago', data = vm('ciData') || hojeISO();
+  const qtd = n(vm('ciQtd')) || 1, total = ciTotalVal();
   const inicio = modo === 'avista' ? vm('ciVenc') : (modo === 'parc' ? vm('ciVenc2') : '');
   const novo = {
     id:uid(), comodoId:comodoId, categoria:mo ? 'Mão de obra' : (vm('ciCat') || 'Outros'), profissao:mo ? vm('ciProf') : '', desc:desc,
-    empresa:vm('ciLoja').trim(), contato:'', medida:0, unidade:mo ? 'serviço' : 'un', qtd:1,
-    valorUnit:n(vm('ciValor')), forma:vm('ciForma'), parcelas:q,
+    empresa:vm('ciLoja').trim(), contato:'', medida:n(vm('ciMed')), unidade:vm('ciUnid') || (mo ? 'serviço' : 'un'), qtd:qtd,
+    valorUnit:Math.round(total / qtd * 100) / 100, forma:vm('ciForma'), parcelas:q, tipo:mo ? '' : vm('ciTipo'),
     status:(pago || parcelado) ? 'Comprado' : 'Orçado', pago:pago,
     dataPago:pago ? (vm('ciDataPago') || hojeISO()) : '', desconto:0, data:data, inicioPag:inicio, obs:''
   };
   D.itens.push(novo);
   if(parcelado){ itemMigrar(novo); itemParcAbertas[novo.id] = true; }
-  ['ciProd','ciLoja','ciValor','ciVenc','ciVenc2'].forEach(k => { const el = document.getElementById(k); if(el) el.value=''; });
+  ['ciProd','ciLoja','ciValor','ciVenc','ciVenc2','ciMed'].forEach(k => { const el = document.getElementById(k); if(el){ el.value = ''; if(el.dataset) delete el.dataset.auto; } });
+  const qq = document.getElementById('ciQtd'); if(qq) qq.value = '1';
+  const tt2 = document.getElementById('ciTipo'); if(tt2) tt2.value = '';
+  const vv = document.getElementById('ciVm'); if(vv) vv.value = 'un';
   ciKindSet('prod');
   previaParcela();
   salvar(); renderListaComodo(comodoId);
@@ -3966,13 +4096,13 @@ function addItemComodo(comodoId){
   toast(parcelado ? 'Lançado em ' + q + 'x — vai avisar em cada vencimento' : (pago ? 'Lançado como pago' : (mo ? 'Serviço lançado em ' : 'Item lançado em ') + comodoNome(comodoId)));
 }
 /* ---- item ---- */
-function abrirItem(id){
+function abrirItem(id, voltar){
   const i = id ? D.itens.find(x=>x.id===id)
     : {comodoId:(filtroComodo!=='todos'?filtroComodo:(D.comodos[0]&&D.comodos[0].id)), categoria:'', profissao:'', desc:'',
        empresa:'', contato:'', medida:'', unidade:'un', qtd:1, valorUnit:'', forma:'', parcelas:1,
        status:'Orçado', pago:false, data:'', obs:''};
   if(!i) return;
-  ctx = {tipo:'item', id:id||null};
+  ctx = {tipo:'item', id:id||null, voltar:voltar||null};
   const selComodo = D.comodos.map(c=>'<option value="'+c.id+'"'+(c.id===i.comodoId?' selected':'')+'>'+esc(c.nome)+'</option>').join('');
   abrirModal(id ? 'Editar item' : 'Novo produto ou serviço',
     '<div class="grade">' +
@@ -4132,15 +4262,21 @@ function salvarModal(){
   }
   salvar(); fecharModal(); tudo(); toast('Salvo');
 }
+let _exclT = 0, _exclK = '';
 function excluirAtual(){
   if(!ctx || !ctx.id) return;
+  const bx = document.getElementById('mExcluir'), chaveK = ctx.tipo + ':' + ctx.id;
+  if(_exclK !== chaveK || Date.now() - _exclT > 4000){
+    _exclK = chaveK; _exclT = Date.now();
+    if(bx){ bx.textContent = 'Toque de novo p/ excluir'; setTimeout(() => { if(bx && _exclK === chaveK && Date.now() - _exclT >= 3900) bx.textContent = 'Excluir'; }, 4000); }
+    return;
+  }
+  _exclT = 0;
   if(ctx.tipo === 'cronograma'){
-    if(!confirm('Remover a planilha de parcelas? As marcações de pago e as datas serão perdidas.')) return;
     D.cronograma = []; D.cronMeta = {};
     salvar(); fecharModal(); tudo(); toast('Planilha removida'); return;
   }
   const rotulo = {entrada:'esta entrada', custo:'este custo', comodo:'este cômodo', item:'este item', amortiz:'esta amortização'}[ctx.tipo];
-  if(!confirm('Excluir ' + rotulo + '? Não dá para desfazer.')) return;
   const chave = {entrada:'entradas', custo:'custos', comodo:'comodos', item:'itens', amortiz:'amortiz'}[ctx.tipo];
   fotosLimpar(D[chave].find(x => x.id === ctx.id));
   D[chave] = D[chave].filter(x => x.id !== ctx.id);
