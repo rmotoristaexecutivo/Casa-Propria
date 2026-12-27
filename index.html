@@ -94,12 +94,44 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 @media (max-width:640px){ .pl-lin{grid-template-columns:auto 1fr 1fr} .pl-lin .pl-nome{grid-column:2/-1} .pl-lin .pl-nota{grid-column:1/-1} }
 
 .seg{display:flex; gap:6px; flex-wrap:wrap}
+.ci-card{border:1px solid var(--linha); border-radius:14px; background:var(--carta); margin-top:12px; overflow:hidden}
+.ci-cab{display:flex; align-items:center; gap:10px; width:100%; padding:13px 15px; border:0; text-align:left; cursor:pointer; font:700 14.5px "Inter",sans-serif; color:var(--tinta)}
+.ci-cab .ci-ico{width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:15px; flex:none}
+.ci-cab .ci-res{font:500 12.5px "Inter",sans-serif; color:var(--tinta2); margin-left:auto; text-align:right}
+.ci-cab .ci-seta{transition:transform .15s; color:var(--tinta3); font-size:12px}
+.ci-cab.aberto .ci-seta{transform:rotate(180deg)}
+.ci-cab.azul{background:color-mix(in srgb, var(--c1) 9%, var(--carta))} .ci-cab.azul .ci-ico{background:color-mix(in srgb, var(--c1) 20%, var(--carta)); color:var(--c1)}
+.ci-cab.laranja{background:color-mix(in srgb, var(--c5) 11%, var(--carta))} .ci-cab.laranja .ci-ico{background:color-mix(in srgb, var(--c5) 22%, var(--carta)); color:var(--c5)}
+.ci-corpo{padding:14px 14px 16px; display:flex; flex-direction:column; gap:14px}
+.ci-corpo[hidden]{display:none}
+.ci-bloco{--cc:var(--c1); border:1px solid color-mix(in srgb, var(--cc) 28%, var(--linha)); border-left:5px solid var(--cc); border-radius:13px; padding:13px 15px 15px; background:color-mix(in srgb, var(--cc) 5%, var(--carta))}
+.ci-bloco.b2{--cc:var(--c2)} .ci-bloco.b3{--cc:var(--c3)}
+.ci-bloco>h4{margin:0 0 12px; display:flex; align-items:center; gap:9px; font:700 12.5px "Inter",sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--cc)}
+.ci-bloco>h4 i{font-style:normal; width:22px; height:22px; border-radius:50%; background:var(--cc); color:var(--sobre); display:grid; place-items:center; font-size:12px; letter-spacing:0}
+.ci-bloco .campo input,.ci-bloco .campo select{background:var(--carta)}
+.ci-atalhos{display:flex; flex-wrap:wrap; gap:6px}
+.ci-atalhos button{border:1px solid var(--linha); background:var(--carta); border-radius:999px; padding:6px 11px; font:600 12px "Inter",sans-serif; color:var(--tinta2); cursor:pointer}
+.ci-atalhos button:hover{border-color:var(--c3); color:var(--c3)}
+.ci-rodape{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 15px; border-radius:13px; background:var(--carta2); border:1px dashed var(--linha)}
+.ci-rodape .dica{flex:1; min-width:200px; margin:0}
+.ci-rodape .btn{padding:12px 26px; font-size:14.5px}
 .seg button{border:1.5px solid var(--linha2); background:var(--carta); color:var(--tinta2); border-radius:12px; padding:9px 13px; font:600 13px "Inter",sans-serif; cursor:pointer}
 .seg button.on{background:var(--c5); border-color:var(--c5); color:var(--sobre)}
 .chips-forma{display:flex; gap:6px; flex-wrap:wrap}
 .lc-soma{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 10px}
 .lc-soma span{background:var(--carta2); border:1px solid var(--linha); border-radius:10px; padding:5px 10px; font-size:12.5px; color:var(--tinta2)} .lc-soma b{color:var(--tinta)}
-.lc-sec{font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--tinta3); margin:14px 0 6px}
+.lc-sec{display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:var(--carta2); border:1px solid var(--linha); border-radius:10px; padding:9px 12px; cursor:pointer; color:var(--tinta2); margin:12px 0 8px; font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.08em}
+.lc-sec .lc-n{margin-left:auto; font-weight:600; text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--tinta2)}
+.lc-seta{display:inline-block; font-size:11px; color:var(--tinta3); transition:transform .15s; flex:none}
+.lc-sec.aberto .lc-seta, .li-compra.aberto .lc-seta{transform:rotate(90deg)}
+.lc-grupo[hidden]{display:none}
+.lc-ferr{display:flex; gap:8px; margin-left:auto}
+.lc-ferr button{border:1px solid var(--linha); background:var(--carta); border-radius:9px; padding:5px 10px; font:600 12px "Inter",sans-serif; color:var(--tinta2); cursor:pointer}
+.lc-res{display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:2px 0; cursor:pointer; text-align:left; font:600 14px "Inter",sans-serif; color:var(--tinta)}
+.lc-res .lc-resn{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lc-res .lc-resv{font-weight:700; white-space:nowrap}
+.lc-det{margin-top:10px; padding-top:10px; border-top:1px dashed var(--linha)} .lc-det[hidden]{display:none}
+.lc-sec_old{font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--tinta3); margin:14px 0 6px}
 .sino{position:relative; width:42px; height:42px; border-radius:50%; border:1.5px solid var(--linha2); background:var(--carta); cursor:pointer; font-size:19px; display:grid; place-items:center; flex:none; margin-right:10px; padding:0}
 .sino b{position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:#d92d20; color:#fff; font:700 11px/19px "Inter",sans-serif; text-align:center}
 .sino.toca{animation:sinoToca 1.2s ease-in-out 3}
@@ -926,7 +958,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <div class="cartao" data-pg="comodos" style="--cc:var(--c3)">
       <div class="cab">
         <h2>Cômodos</h2>
-        <button class="btn pequeno" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
+        <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
       <div class="corpo"><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
@@ -1019,7 +1051,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-d';
+const VERSAO = '2026-12-27-g';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -1232,7 +1264,14 @@ const MODALIDADES = ['SBPE','Minha Casa Minha Vida','FGTS','Direto com a constru
 const SISTEMAS = ['SAC','Price','Ainda não confirmado'];
 const INDEXADORES = ['TR','Poupança','IPCA','Taxa fixa','Outro'];
 const CATEGORIAS = ['Alvenaria e acabamento','Piso e revestimento','Elétrica','Hidráulica','Pintura','Marcenaria sob medida','Móveis prontos','Eletrodomésticos','Iluminação','Esquadrias e vidros','Climatização','Decoração','Eletrônicos e tecnologia','Automação e segurança','Cama, mesa e banho','Utensílios e cozinha','Banheiro e metais','Jardim e área externa','Frete e montagem','Mão de obra','Ferramentas e insumos','Outros'];
-const PROFISSOES = ['Pedreiro','Eletricista','Encanador','Pintor','Gesseiro','Marceneiro','Serralheiro','Vidraceiro','Azulejista','Marmorista','Montador de móveis','Instalador de ar-condicionado','Arquiteto / projetista','Limpeza pós-obra','Outro'];
+const PROFISSOES = ['Pedreiro','Mestre de obras / empreiteiro','Eletricista','Encanador','Pintor','Gesseiro','Marceneiro','Carpinteiro','Serralheiro','Chaveiro','Vidraceiro','Azulejista','Marmorista','Impermeabilizador','Instalador de piso / revestimento','Montador de móveis','Instalador de ar-condicionado','Técnico de automação / Alexa','Instalador de câmeras / alarme / interfone','Técnico de internet / rede / TV','Instalador de TV / suporte / som','Instalador de cortina / persiana','Instalador de box / espelho','Instalador de porta / fechadura','Instalador de gás','Técnico de eletrodomésticos','Tapeceiro / estofador','Jardineiro / paisagista','Dedetizador','Desentupidor','Faz-tudo / marido de aluguel','Limpeza pós-obra / diarista','Frete / mudança / carreto','Arquiteto / projetista','Engenheiro / técnico','Outro'];
+const ATALHOS_SERVICO = [
+  ['🔑','Chaveiro','Troca de fechadura / cópia de chaves'],['🧱','Pedreiro','Alvenaria / reparos'],['⚡','Eletricista','Instalação elétrica'],['🚿','Encanador','Instalação hidráulica'],
+  ['🎨','Pintor','Pintura'],['🪵','Marceneiro','Marcenaria sob medida'],['🪑','Montador de móveis','Montagem de móveis'],['❄️','Instalador de ar-condicionado','Instalação do ar-condicionado'],
+  ['🪟','Vidraceiro','Vidro / espelho / box'],['🏠','Gesseiro','Gesso / forro'],['🔲','Instalador de piso / revestimento','Instalação de piso / revestimento'],['📹','Instalador de câmeras / alarme / interfone','Câmeras / alarme / interfone'],
+  ['📺','Instalador de TV / suporte / som','Instalação de TV / som'],['🪞','Instalador de cortina / persiana','Instalação de cortina / persiana'],['🚚','Frete / mudança / carreto','Frete / mudança'],['🧹','Limpeza pós-obra / diarista','Limpeza pós-obra']
+];
+function dlProfissoes(){ return '<datalist id="dlProf">' + PROFISSOES.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>'; }
 const UNIDADES = ['un','m²','m linear','m','peça','cx','saco','L','kg','diária','hora','serviço'];
 const STATUS_ITEM = ['Orçado','Aprovado','Comprado','Entregue','Instalado','Cancelado'];
 const CAT_CUSTO = ['Impostos e cartório','Banco','Condomínio e ligações','Mudança e instalação','Documentação','Outros'];
@@ -2604,7 +2643,8 @@ function renderPlanta(){
       (orc ? '<div class="mini"><span class="'+(estourou?'estourou':'')+'" style="width:'+pctv+'%"></span></div>' : '') +
       '</button>';
   }).join('');
-  const faltam = D.comodos.filter(c => !(n(c.larg) && n(c.comp))).length;
+  const faltam = D.comodos.filter(c => { const it = plAlvoItem(c); return it && it.larg && it.comp && !(n(c.larg) || n(c.comp)); }).length;
+  const bp = document.getElementById('btnPlanta'); if(bp) bp.style.display = faltam ? '' : 'none';
   const av = document.getElementById('plantaAviso');
   if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
   $('#planta').innerHTML = h || '<p class="vazio">Nenhum cômodo. Clique em “Novo cômodo”.</p>';
@@ -3604,6 +3644,7 @@ function abrirComodo(id){
   ctx = {tipo:'comodo', id:id||null};
   const nItens = id ? itensDoComodo(id).length : 0;
   comodoAbaAtual = (id && nItens) ? 'itens' : 'med';
+  ciListaAberta = false; ciFormAberto = true;
   abrirModal(id ? 'Cômodo — ' + c.nome : 'Novo cômodo',
     '<div class="mtabs">' +
       '<button class="mtab" style="--mt:var(--c3)" data-t="med" onclick="comodoAba(\'med\')">Medidas e orçamento</button>' +
@@ -3616,7 +3657,7 @@ function abrirComodo(id){
     '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo l2"><label>Área calculada</label><input id="oArea" readonly></div>' +
-    (id && plAlvoItem(c) && !(n(c.larg) && n(c.comp)) ? '<div class="campo l4"><button class="btn" type="button" onclick="plPreencherComodo()">📐 Preencher com a planta: ' + numFmt(plAlvoItem(c).larg, 2) + ' × ' + (plAlvoItem(c).comp ? numFmt(plAlvoItem(c).comp, 2) : '?') + ' m</button></div>' : '') +
+    (id && plAlvoItem(c) && !(n(c.larg) || n(c.comp)) ? '<div class="campo l4"><button class="btn" type="button" onclick="plPreencherComodo()">📐 Preencher com a planta: ' + numFmt(plAlvoItem(c).larg, 2) + ' × ' + (plAlvoItem(c).comp ? numFmt(plAlvoItem(c).comp, 2) : '?') + ' m</button></div>' : '') +
     '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" inputmode="decimal" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00" oninput="saldoComodo()"></div>' +
     '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" readonly></div>' +
     '<div class="campo l2"><label>Já pago neste cômodo</label><input class="mo" id="oPago" readonly></div>' +
@@ -3663,34 +3704,69 @@ function saldoComodo(){
 /* Lista de compras do ambiente, dentro do próprio modal do cômodo: cada linha
    com loja, produto, valor, parcelamento e baixa de pagamento. O que muda aqui
    é gravado na hora, sem depender do botão Salvar do cômodo. */
+let ciListaAberta = false, ciFormAberto = true;
+function ciToggle(w){ if(w === 'lista') ciListaAberta = !ciListaAberta; else ciFormAberto = !ciFormAberto; ciAbertura(); }
+function ciAbertura(){
+  [['ciListaCab','ciListaCorpo',ciListaAberta],['ciFormCab','ciFormCorpo',ciFormAberto]].forEach(x => {
+    const c = document.getElementById(x[0]), o = document.getElementById(x[1]);
+    if(c){ c.classList.toggle('aberto', x[2]); c.setAttribute('aria-expanded', x[2] ? 'true' : 'false'); }
+    if(o) o.hidden = !x[2];
+  });
+}
+function ciAtalho(prof, desc){
+  ciKindSet('mo');
+  const pf = document.getElementById('ciProf'); if(pf) pf.value = prof;
+  const d = document.getElementById('ciProd'); if(d && !d.value.trim()) d.value = desc;
+  if(d) d.focus();
+}
 function blocoCompras(comodoId){
-  return '<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap">' +
-      '<strong class="disp" style="font-size:15px">Itens e serviços deste cômodo</strong>' +
-      '<span class="dica" id="comodoTotal"></span></div>' +
-    '<div id="listaComodo"></div>' +
-    '<div class="grade" style="margin-top:14px; background:var(--carta2); padding:13px; border-radius:12px; border:1px solid var(--linha)">' +
-      '<div class="campo l4"><strong class="disp" style="font-size:14px">Novo lançamento</strong></div>' +
-      '<div class="campo l4"><div class="seg" id="ciKindSeg"><button type="button" class="on" data-v="prod" onclick="ciKindSet(\'prod\')">📦 Produto</button><button type="button" data-v="mo" onclick="ciKindSet(\'mo\')">👷 Mão de obra</button></div><input type="hidden" id="ciKind" value="prod"></div>' +
-      '<div class="campo l2"><label id="ciProdLbl">Produto</label>' +
-        '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\''+comodoId+'\')"></div>' +
-      '<div class="campo"><label id="ciLojaLbl">Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
-      '<div class="campo"><label>Categoria</label><select id="ciCat" onchange="ciKindSet(this.value===\'Mão de obra\' ? \'mo\' : \'prod\', true)">'+opcoes(CATEGORIAS,'Móveis prontos')+'</select></div>' +
-      '<div class="campo l2" id="ciProfBox" style="display:none"><label>Profissional</label><select id="ciProf">'+opcoes(PROFISSOES,'Pedreiro')+'</select></div>' +
-      '<div class="campo"><label>Valor total</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
-      '<div class="campo"><label>Data da compra / contratação</label><input type="date" id="ciData" value="'+hojeISO()+'" oninput="previaParcela()"></div>' +
-      '<div class="campo l4"><label>Como é o pagamento?</label><div class="seg" id="ciModoSeg">' +
-        '<button type="button" data-v="pago" onclick="ciModoSet(\'pago\')">✅ Já pago</button>' +
-        '<button type="button" class="on" data-v="avista" onclick="ciModoSet(\'avista\')">⏳ À vista, a pagar</button>' +
-        '<button type="button" data-v="parc" onclick="ciModoSet(\'parc\')">💳 Parcelado / cartão / boleto</button></div>' +
-        '<input type="hidden" id="ciModo" value="avista"></div>' +
-      '<div class="campo"><label>Forma de pagamento</label><select id="ciForma" onchange="previaParcela()">'+opcoes(FORMAS,'')+'</select></div>' +
-      '<div class="campo ci-pago" style="display:none"><label>Data do pagamento</label><input type="date" id="ciDataPago" value="'+hojeISO()+'"></div>' +
-      '<div class="campo ci-avista"><label>Vencimento (dia do alerta)</label><input type="date" id="ciVenc" oninput="previaParcela()"></div>' +
-      '<div class="campo ci-parc" style="display:none"><label>Nº de parcelas</label><input class="mo" id="ciParc" inputmode="numeric" value="2" oninput="previaParcela()"></div>' +
-      '<div class="campo ci-parc" style="display:none"><label>1º vencimento (início do pagamento)</label><input type="date" id="ciVenc2" oninput="previaParcela()"></div>' +
-      '<div class="campo l4 ci-parc" style="display:none"><div class="chips-forma"><button type="button" class="btn pequeno" onclick="ciForma(\'Cartão de crédito\')">💳 Cartão de crédito</button><button type="button" class="btn pequeno" onclick="ciForma(\'Boleto\')">🧾 Boleto</button><button type="button" class="btn pequeno" onclick="ciForma(\'Carnê\')">📒 Carnê</button><button type="button" class="btn pequeno" onclick="ciForma(\'Pix\')">⚡ Pix parcelado</button></div></div>' +
-      '<div class="campo l3"><span class="dica" id="ciPrevia"></span></div>' +
-      '<div class="campo"><label>&nbsp;</label><button class="btn primario" onclick="addItemComodo(\''+comodoId+'\')">Adicionar</button></div>' +
+  const atalhos = ATALHOS_SERVICO.map((x, k) => '<button type="button" onclick="ciAtalho(ATALHOS_SERVICO[' + k + '][1], ATALHOS_SERVICO[' + k + '][2])">' + x[0] + ' ' + esc(x[1].split(' / ')[0].replace('Instalador de ', 'Inst. ').replace('Técnico de ', 'Téc. ')) + '</button>').join('');
+  return '<div class="ci-card">' +
+      '<button type="button" class="ci-cab azul' + (ciListaAberta ? ' aberto' : '') + '" id="ciListaCab" onclick="ciToggle(\'lista\')" aria-expanded="' + ciListaAberta + '">' +
+        '<span class="ci-ico">📋</span><span>Itens e serviços já lançados</span><span class="ci-res" id="comodoTotal"></span><span class="ci-seta">▼</span></button>' +
+      '<div class="ci-corpo" id="ciListaCorpo"' + (ciListaAberta ? '' : ' hidden') + '><div id="listaComodo"></div></div>' +
+    '</div>' +
+    '<div class="ci-card">' +
+      '<button type="button" class="ci-cab laranja' + (ciFormAberto ? ' aberto' : '') + '" id="ciFormCab" onclick="ciToggle(\'form\')" aria-expanded="' + ciFormAberto + '">' +
+        '<span class="ci-ico">＋</span><span>Novo lançamento</span><span class="ci-res">produto ou mão de obra</span><span class="ci-seta">▼</span></button>' +
+      '<div class="ci-corpo" id="ciFormCorpo"' + (ciFormAberto ? '' : ' hidden') + '>' +
+        '<div class="ci-bloco">' +
+          '<h4><i>1</i> O que é</h4>' +
+          '<div class="grade">' +
+            '<div class="campo l4"><div class="seg" id="ciKindSeg"><button type="button" class="on" data-v="prod" onclick="ciKindSet(\'prod\')">📦 Produto</button><button type="button" data-v="mo" onclick="ciKindSet(\'mo\')">👷 Mão de obra / serviço</button></div><input type="hidden" id="ciKind" value="prod"></div>' +
+            '<div class="campo l4" id="ciAtalhosBox" style="display:none"><label>Atalhos de serviço</label><div class="ci-atalhos">' + atalhos + '</div></div>' +
+            '<div class="campo l2"><label id="ciProdLbl">Produto</label>' +
+              '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\'' + comodoId + '\')"></div>' +
+            '<div class="campo l2"><label id="ciLojaLbl">Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
+            '<div class="campo l2"><label>Categoria</label><select id="ciCat" onchange="ciKindSet(this.value===\'Mão de obra\' ? \'mo\' : \'prod\', true)">' + opcoes(CATEGORIAS, 'Móveis prontos') + '</select></div>' +
+            '<div class="campo l2" id="ciProfBox" style="display:none"><label>Tipo de profissional (escolha ou digite)</label><input id="ciProf" list="dlProf" placeholder="Ex.: Chaveiro, Pedreiro…" autocomplete="off">' + dlProfissoes() + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ci-bloco b2">' +
+          '<h4><i>2</i> Valor e data</h4>' +
+          '<div class="grade">' +
+            '<div class="campo l2"><label>Valor total (R$)</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
+            '<div class="campo l2"><label>Data da compra / contratação</label><input type="date" id="ciData" value="' + hojeISO() + '" oninput="previaParcela()"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ci-bloco b3">' +
+          '<h4><i>3</i> Pagamento</h4>' +
+          '<div class="grade">' +
+            '<div class="campo l4"><div class="seg" id="ciModoSeg">' +
+              '<button type="button" data-v="pago" onclick="ciModoSet(\'pago\')">✅ Já pago</button>' +
+              '<button type="button" class="on" data-v="avista" onclick="ciModoSet(\'avista\')">⏳ À vista, a pagar</button>' +
+              '<button type="button" data-v="parc" onclick="ciModoSet(\'parc\')">💳 Parcelado / cartão / boleto</button></div>' +
+              '<input type="hidden" id="ciModo" value="avista"></div>' +
+            '<div class="campo l2"><label>Forma de pagamento</label><select id="ciForma" onchange="previaParcela()">' + opcoes(FORMAS, '') + '</select></div>' +
+            '<div class="campo l2 ci-pago" style="display:none"><label>Data do pagamento</label><input type="date" id="ciDataPago" value="' + hojeISO() + '"></div>' +
+            '<div class="campo l2 ci-avista"><label>Vencimento (dia do alerta)</label><input type="date" id="ciVenc" oninput="previaParcela()"></div>' +
+            '<div class="campo ci-parc" style="display:none"><label>Nº de parcelas</label><input class="mo" id="ciParc" inputmode="numeric" value="2" oninput="previaParcela()"></div>' +
+            '<div class="campo l2 ci-parc" style="display:none"><label>1º vencimento (início do pagamento)</label><input type="date" id="ciVenc2" oninput="previaParcela()"></div>' +
+            '<div class="campo l4 ci-parc" style="display:none"><div class="chips-forma"><button type="button" class="btn pequeno" onclick="ciForma(\'Cartão de crédito\')">💳 Cartão de crédito</button> <button type="button" class="btn pequeno" onclick="ciForma(\'Boleto\')">🧾 Boleto</button> <button type="button" class="btn pequeno" onclick="ciForma(\'Carnê\')">📒 Carnê</button> <button type="button" class="btn pequeno" onclick="ciForma(\'Pix\')">⚡ Pix parcelado</button></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ci-rodape"><span class="dica" id="ciPrevia"></span><button class="btn primario" onclick="addItemComodo(\'' + comodoId + '\')">Adicionar</button></div>' +
+      '</div>' +
     '</div>';
 }
 function ciKindSet(v, doCat){
@@ -3698,8 +3774,9 @@ function ciKindSet(v, doCat){
   document.querySelectorAll('#ciKindSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const mo = v === 'mo';
   const set = (id, t) => { const e = document.getElementById(id); if(e) e.textContent = t; };
-  set('ciProdLbl', mo ? 'Serviço' : 'Produto'); set('ciLojaLbl', mo ? 'Profissional / empresa' : 'Loja / fornecedor');
+  set('ciProdLbl', mo ? 'Serviço' : 'Produto'); set('ciLojaLbl', mo ? 'Nome do profissional / empresa' : 'Loja / fornecedor');
   const pb = document.getElementById('ciProfBox'); if(pb) pb.style.display = mo ? '' : 'none';
+  const ab = document.getElementById('ciAtalhosBox'); if(ab) ab.style.display = mo ? '' : 'none';
   const pr = document.getElementById('ciProd'); if(pr) pr.placeholder = mo ? 'Ex.: instalação do piso, pintura da sala, gesso' : 'Ex.: fechadura eletrônica, cortina, piso';
   const cat = document.getElementById('ciCat');
   if(cat && !doCat){ if(mo) cat.value = 'Mão de obra'; else if(cat.value === 'Mão de obra') cat.value = 'Móveis prontos'; }
@@ -3795,24 +3872,25 @@ function renderListaComodoIn(alvo, comodoId){
   setv('oGasto', moeda(gasto)); setv('oPago', moeda(pago)); saldoComodo();
   const mt = document.getElementById('mtCont'); if(mt) mt.textContent = lista.length;
   const tot = document.getElementById('comodoTotal');
-  if(tot) tot.textContent = lista.length ? moeda(gasto) + ' em ' + lista.length + ' item(ns) · ' + moeda(pago) + ' já pagos' : '';
+  if(tot) tot.textContent = lista.length ? lista.length + ' lançamento(s) · ' + moeda(gasto) + ' · ' + moeda(pago) + ' pagos' : 'nenhum lançamento ainda';
   if(!lista.length){
     alvo.innerHTML = '<p class="vazio" style="padding:14px">Nenhum item adquirido neste cômodo ainda.</p>';
     return;
   }
   const ehMo = i => i.categoria === 'Mão de obra';
   const somaMo = lista.filter(ehMo).reduce((s, i) => s + totalItem(i), 0), somaProd = gasto - somaMo;
-  const lista2 = lista.filter(i => !ehMo(i)).concat(lista.filter(ehMo));
-  const temAmbos = lista.some(ehMo) && lista.some(i => !ehMo(i));
-  let _cab = '';
-  alvo.innerHTML = '<div class="lc-soma"><span>📦 Produtos <b>' + moeda(somaProd) + '</b></span><span>👷 Mão de obra <b>' + moeda(somaMo) + '</b></span></div><div class="compras">' + lista2.map(i => {
-    let cabSec = '';
-    if(temAmbos){ const sec = ehMo(i) ? 'mo' : 'prod'; if(sec !== _cab){ _cab = sec; cabSec = '<div class="lc-sec">' + (sec === 'mo' ? '👷 Mão de obra e serviços' : '📦 Produtos') + '</div>'; } }
+  const grupos = [['prod', '📦 Produtos', lista.filter(i => !ehMo(i)), somaProd], ['mo', '👷 Mão de obra e serviços', lista.filter(ehMo), somaMo]].filter(g => g[2].length);
+  const cardItem = i => {
     const t = totalItem(i), q = itemQtdParc(i), parcelado = q > 1, quit = itemQuitado(i), pg = itemPagas(i);
     const pgto = parcelado ? (i.forma ? esc(i.forma) + ' · ' : '') + q + 'x de ' + moeda(t / q) : esc(i.forma || 'à vista');
     const dI = itemDesconto(i);
     const cls = quit ? ' quitada' : (pg > 0 ? ' parcial' : '');
-    let h = cabSec + '<div class="li-compra' + cls + '"><div class="lc-topo">' +
+    const ab = !!lcAberto[i.id];
+    const status = parcelado ? '<span class="tag ' + (quit ? 'pago' : 'aberto') + '">' + pg + '/' + q + ' pagas</span>'
+      : '<span class="tag ' + (i.pago ? 'pago' : 'aberto') + '">' + (i.pago ? 'pago' : 'a pagar') + '</span>';
+    let h = '<div class="li-compra' + cls + (ab ? ' aberto' : '') + '" data-id="' + i.id + '">' +
+      '<button type="button" class="lc-res" onclick="lcToggle(\'' + i.id + '\', this)" aria-expanded="' + ab + '"><span class="lc-seta">▶</span><span class="lc-resn">' + esc(i.desc) + '</span><span class="lc-resv dinheiro">' + moeda(t) + '</span>' + status + '</button>' +
+      '<div class="lc-det"' + (ab ? '' : ' hidden') + '><div class="lc-topo">' +
       '<div class="lc-nome"><strong>' + esc(i.desc) + (i.profissao ? ' <span class="tag roxa">' + esc(i.profissao) + '</span>' : '') + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + (!parcelado && !i.pago && itemVencUnico(i) ? ' · 🔔 vence ' + dataBR(itemVencUnico(i)) : '') + (fotosQtd(i) ? ' · 📷 ' + fotosQtd(i) : '') + '</span>' + (dimResumo(i) ? '<span class="lc-medidas">📏 ' + esc(dimResumo(i)) + '</span>' : '') + '</div>' +
       '<div class="lc-pgto">' + pgto + '</div>' +
       '<div class="lc-val dinheiro">' + moeda(t) + (dI ? '<small>desconto ' + moeda(dI) + '</small>' : '') + '</div>' +
@@ -3821,14 +3899,39 @@ function renderListaComodoIn(alvo, comodoId){
         : '<label class="checa lc-check"><input type="checkbox"' + (i.pago ? ' checked' : '') + ' onchange="pagoNoComodo(\'' + i.id + '\',\'' + comodoId + '\',this.checked)"> pago</label>') +
       '<button class="btn pequeno" onclick="abrirItem(\'' + i.id + '\')">Abrir</button></div>';
     if(parcelado){
-      const falta = t - itemPagoValor(i) - dI * 0;
       h += '<details class="lc-parc"' + (itemParcAbertas[i.id] ? ' open' : '') + ' ontoggle="itemParcAbertas[\'' + i.id + '\']=this.open">' +
         '<summary>Parcelas · ' + pg + ' de ' + q + ' pagas <span class="prog"><i style="width:' + (pg / q * 100) + '%"></i></span> · ' +
         (quit ? 'quitado' : 'falta ' + moeda(Math.max(0, itemGarantirParcelas(i).reduce((s, p, k) => s + (p.pago ? 0 : itemValorParcela(i, k)), 0)))) + '</summary>' +
         painelParcelasItem(i) + '</details>';
     }
-    return h + '</div>';
-  }).join('') + '</div>';
+    return h + '</div></div>';
+  };
+  alvo.innerHTML = '<div class="lc-soma"><span>📦 Produtos <b>' + moeda(somaProd) + '</b></span><span>👷 Mão de obra <b>' + moeda(somaMo) + '</b></span>' +
+    '<span class="lc-ferr" style="background:none; border:0; padding:0"><button type="button" onclick="lcTodos(true)">Expandir tudo</button><button type="button" onclick="lcTodos(false)">Recolher tudo</button></span></div>' +
+    grupos.map(g => {
+      const fechado = !!lcGrupoFechado[g[0]];
+      return '<button type="button" class="lc-sec' + (fechado ? '' : ' aberto') + '" onclick="lcGrupo(\'' + g[0] + '\', this)" aria-expanded="' + !fechado + '"><span class="lc-seta">▶</span>' + g[1] +
+        '<span class="lc-n">' + g[2].length + ' ' + (g[2].length === 1 ? 'item' : 'itens') + ' · ' + moeda(g[3]) + '</span></button>' +
+        '<div class="compras lc-grupo"' + (fechado ? ' hidden' : '') + '>' + g[2].map(cardItem).join('') + '</div>';
+    }).join('');
+}
+let lcAberto = {}, lcGrupoFechado = {};
+function lcToggle(id, btn){
+  lcAberto[id] = !lcAberto[id];
+  const card = btn.closest('.li-compra'); if(!card) return;
+  card.classList.toggle('aberto', !!lcAberto[id]); btn.setAttribute('aria-expanded', !!lcAberto[id]);
+  const d = card.querySelector('.lc-det'); if(d) d.hidden = !lcAberto[id];
+}
+function lcGrupo(g, btn){
+  lcGrupoFechado[g] = !lcGrupoFechado[g];
+  btn.classList.toggle('aberto', !lcGrupoFechado[g]); btn.setAttribute('aria-expanded', !lcGrupoFechado[g]);
+  const c = btn.nextElementSibling; if(c) c.hidden = !!lcGrupoFechado[g];
+}
+function lcTodos(abre){
+  const id = ctx && ctx.id; if(!id) return;
+  itensDoComodo(id).forEach(i => { lcAberto[i.id] = abre; });
+  lcGrupoFechado = {};
+  renderListaComodo(id);
 }
 function pagoNoComodo(itemId, comodoId, pago){
   const it = D.itens.find(x=>x.id===itemId); if(!it) return;
@@ -3875,7 +3978,7 @@ function abrirItem(id){
     '<div class="grade">' +
     '<div class="campo l2"><label>Cômodo</label><select id="iComodo">'+selComodo+'</select></div>' +
     '<div class="campo l2"><label>Categoria</label><select id="iCat" onchange="alternaProfissao()">'+opcoes(CATEGORIAS, i.categoria)+'</select></div>' +
-    '<div class="campo l2" id="boxProf" style="'+(i.categoria==='Mão de obra'?'':'display:none')+'"><label>Profissional</label><select id="iProf">'+opcoes(PROFISSOES, i.profissao)+'</select></div>' +
+    '<div class="campo l2" id="boxProf" style="'+(i.categoria==='Mão de obra'?'':'display:none')+'"><label>Tipo de profissional (escolha ou digite)</label><input id="iProf" list="dlProf" value="'+esc(i.profissao||'')+'" placeholder="Ex.: Chaveiro, Pedreiro…" autocomplete="off">'+dlProfissoes()+'</div>' +
     '<div class="campo l4"><label>O que é</label><input id="iDesc" value="'+esc(i.desc)+'" placeholder="Ex.: porcelanato 80×80 acetinado"></div>' +
     '<div class="campo l4"><label>Tipo do item — abre os campos de medidas (altura, largura, profundidade…)</label><select id="iTipo" onchange="dimRender()">'+opcoesTipoItem(i.tipo||'')+'</select></div>' +
     '<div class="campo l4" id="dimBox"></div>' +
