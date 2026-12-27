@@ -85,6 +85,14 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .mt-ed{position:absolute; top:6px; right:6px; border:0; border-radius:8px; background:rgba(255,255,255,.26); color:#fff; padding:3px 8px; font-size:13px; cursor:pointer}
 .mt-ed:hover{background:rgba(255,255,255,.4)}
 .bnav,.gav-fundo,.gav-x{display:none}
+.pl-lin{display:grid; grid-template-columns:auto 1.3fr 1.3fr .7fr .7fr; gap:8px; align-items:end; background:var(--carta2); border:1px solid var(--linha); border-radius:12px; padding:9px 10px; margin-bottom:8px}
+.pl-lin label{font-size:11px; color:var(--tinta3); display:block; margin-bottom:2px}
+.pl-lin input[type=checkbox]{width:20px; height:20px; margin-bottom:10px}
+.pl-lin .pl-nota{grid-column:2/-1; font-size:12px; color:var(--tinta3); margin-top:-2px}
+.pl-lin .pl-nome b{display:block; font-size:14px; padding-bottom:9px}
+.pl-lin.pl-aviso{border-left:4px solid var(--latao)}
+@media (max-width:640px){ .pl-lin{grid-template-columns:auto 1fr 1fr} .pl-lin .pl-nome{grid-column:2/-1} .pl-lin .pl-nota{grid-column:1/-1} }
+
 .seg{display:flex; gap:6px; flex-wrap:wrap}
 .seg button{border:1.5px solid var(--linha2); background:var(--carta); color:var(--tinta2); border-radius:12px; padding:9px 13px; font:600 13px "Inter",sans-serif; cursor:pointer}
 .seg button.on{background:var(--c5); border-color:var(--c5); color:var(--sobre)}
@@ -918,6 +926,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <div class="cartao" data-pg="comodos" style="--cc:var(--c3)">
       <div class="cab">
         <h2>Cômodos</h2>
+        <button class="btn pequeno" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
       <div class="corpo"><div class="planta" id="planta"></div></div>
@@ -1010,7 +1019,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-a';
+const VERSAO = '2026-12-27-b';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3027,7 +3036,7 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
-const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)'};
+const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)'};
 function abrirModal(titulo, corpo, podeExcluir){
   const mdl = document.querySelector('#fundo .modal');
   if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
@@ -3519,6 +3528,65 @@ function alertaIniciar(){
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('alertas').classList.contains('on')) alertaFechar(); });
 
+
+/* =========================================================
+   Medidas da planta de vendas — Vivaz Prime Rio Bonito, Torre 4, Final 08 (Comfort térreo, 62,71 m²)
+   Cotas face a face das paredes, lidas da planta (sujeitas a variação da obra).
+   ========================================================= */
+const PLANTA_VIVAZ = [
+  {nome:'Dormitório 1', rx:/quarto 1|dorm\w* 1|su[ií]te|quarto casal/, larg:2.47, comp:3.00, nota:'Cotas 2,47 × 3,00 m.'},
+  {nome:'Dormitório 2', rx:/quarto 2|dorm\w* 2|quarto solteiro/, larg:2.50, comp:1.94, nota:'Cotas 2,50 × 1,94 m.'},
+  {nome:'Banho', rx:/banh|wc|lavabo/, larg:1.13, comp:2.18, nota:'Cotas 1,13 × 2,18 m.'},
+  {nome:'Sala de estar', rx:/^sala( de estar)?$|estar/, larg:2.30, comp:2.80, nota:'Cotas 2,30 × 2,80 m (sala integrada à cozinha e ao jantar).'},
+  {nome:'Cozinha + sala de jantar', rx:/cozinha|jantar/, larg:3.90, comp:3.23, nota:'Cotas 3,90 × 3,23 m (cozinha integrada à sala de jantar).'},
+  {nome:'Área de serviço (A.S.)', rx:/lavand|[aá]rea de servi|^a\.?s\.?$/, larg:1.50, comp:0, nota:'A planta só traz a largura (1,50 m). Meça o comprimento no local.', aviso:true},
+  {nome:'Terraço descoberto (garden)', rx:/terra[cç]o|garden|quintal|varanda/, larg:9.42, comp:1.50, nota:'Faixa frontal 9,42 × 1,50 m. Há ainda o trecho lateral de grama (cerca de 3,6 × 3,3 m, medida aproximada) — confira e ajuste.', aviso:true, externo:true}
+];
+function plNorm(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+function plAlvo(item){ return D.comodos.find(c => item.rx.test(plNorm(c.nome))); }
+function abrirPlanta(){
+  ctx = {tipo:'planta', id:null};
+  const usados = new Set();
+  const linhas = PLANTA_VIVAZ.map((it, k) => {
+    let alvo = plAlvo(it); if(alvo && usados.has(alvo.id)) alvo = null; if(alvo) usados.add(alvo.id);
+    const tem = alvo && (n(alvo.larg) || n(alvo.comp));
+    const opts = '<option value="">➕ Criar cômodo novo</option>' + D.comodos.map(c => '<option value="' + c.id + '"' + (alvo && alvo.id === c.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>').join('');
+    return '<div class="pl-lin' + (it.aviso ? ' pl-aviso' : '') + '" data-k="' + k + '">' +
+      '<input type="checkbox" class="pl-ck"' + (tem ? '' : ' checked') + ' aria-label="Aplicar">' +
+      '<div class="pl-nome"><label>Na planta</label><b>' + esc(it.nome) + '</b></div>' +
+      '<div><label>Aplicar no cômodo</label><select class="pl-alvo">' + opts + '</select></div>' +
+      '<div><label>Largura (m)</label><input class="mo pl-l" inputmode="decimal" value="' + numFmt(it.larg, 2) + '"></div>' +
+      '<div><label>Compr. (m)</label><input class="mo pl-c" inputmode="decimal" value="' + (it.comp ? numFmt(it.comp, 2) : '') + '" placeholder="medir"></div>' +
+      '<div class="pl-nota">' + esc(it.nota) + (tem ? ' <b style="color:var(--latao)">Esse cômodo já tem medidas (' + numFmt(alvo.larg, 2) + ' × ' + numFmt(alvo.comp, 2) + ' m); marque para substituir.</b>' : '') + '</div></div>';
+  }).join('');
+  abrirModal('Medidas da planta — Torre 4, Final 08',
+    '<p class="dica" style="margin-top:0">Cotas lidas da <b>planta de vendas</b> do Vivaz Prime Rio Bonito (térreo, 62,71 m²). São medidas de face a face das paredes e podem variar na obra — confira com a trena e corrija aqui se preciso. Nada é aplicado até você clicar em Aplicar medidas.</p>' +
+    linhas +
+    '<div class="grade" style="margin-top:10px">' +
+    '<div class="campo l2"><label>Pé-direito — altura do teto (m), se já souber</label><input class="mo" id="plPe" inputmode="decimal" placeholder="Ex.: 2,60 (a planta não informa)"></div>' +
+    '<div class="campo l2"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="plParedes" checked> Criar também as 4 paredes de cada cômodo (se ainda não tiver)</label></div></div>', false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Aplicar medidas';
+}
+function aplicarPlanta(){
+  const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
+  document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
+    if(!r.querySelector('.pl-ck').checked) return;
+    const it = PLANTA_VIVAZ[+r.dataset.k], alvoId = r.querySelector('.pl-alvo').value;
+    const l = n(r.querySelector('.pl-l').value), c = n(r.querySelector('.pl-c').value);
+    let com = D.comodos.find(x => x.id === alvoId);
+    if(!com){ com = {id:uid(), nome:it.nome.replace(/ \(.*\)/, '').replace('Cozinha + sala de jantar', 'Cozinha').replace('Banho', 'Banheiro'), larg:'', comp:'', orcado:0}; D.comodos.push(com); }
+    com.larg = l; com.comp = c;
+    if(pe && !it.externo) com.pe = pe;
+    const tag = 'Planta: ' + it.nota;
+    if(!(com.obs || '').includes('Planta:')) com.obs = ((com.obs || '') + (com.obs ? '\n' : '') + tag).trim();
+    if(geraP && !it.externo && l && c && !(com.paredes || []).some(p => n(p.comp))){
+      com.paredes = [['Parede A (largura)', l], ['Parede B (comprimento)', c], ['Parede C (largura)', l], ['Parede D (comprimento)', c]].map(x => ({id:uid(), nome:x[0], comp:x[1], alt:pe || '', vaos:'', obs:''}));
+    }
+    cont++;
+  });
+  salvar(); fecharModal(); tudo(); toast(cont ? cont + ' cômodo(s) atualizado(s) com as medidas da planta' : 'Nenhum cômodo marcado');
+}
+
 /* ---- cômodo ---- */
 let comodoAbaAtual = 'med';
 function abrirComodo(id){
@@ -3868,6 +3936,7 @@ function calcItem(){
 /* ---- salvar / excluir ---- */
 function salvarModal(){
   if(!ctx) return;
+  if(ctx.tipo === 'planta'){ aplicarPlanta(); return; }
   if(ctx.tipo === 'pasta'){
     const u = vm('pLink').trim();
     if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
