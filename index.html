@@ -1019,7 +1019,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-b';
+const VERSAO = '2026-12-27-c';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2593,12 +2593,12 @@ function renderPlanta(){
   const h = D.comodos.map(c => {
     const gasto = gastoComodo(c.id), orc = n(c.orcado);
     const area = n(c.larg) && n(c.comp) ? numFmt(n(c.larg)*n(c.comp),2)+' m²' : '';
-    const med = n(c.larg) && n(c.comp) ? numFmt(c.larg,2)+' × '+numFmt(c.comp,2)+' m · '+area : 'sem medidas';
+    const med = n(c.larg) && n(c.comp) ? numFmt(c.larg,2)+' × '+numFmt(c.comp,2)+' m · '+area : (n(c.larg) || n(c.comp) ? 'só ' + (n(c.larg) ? 'largura ' + numFmt(c.larg,2) : 'comprimento ' + numFmt(c.comp,2)) + ' m — falta a outra medida' : 'sem medidas');
     const pctv = orc ? Math.min(100,(gasto/orc)*100) : 0;
     const estourou = orc && gasto > orc;
     return '<button class="comodo" style="--cor:'+corComodo(c.id)+'" onclick="abrirComodo(\''+c.id+'\')">' +
       '<div class="topo-c"><i class="ponto"></i><h3>'+esc(c.nome)+'</h3></div>' +
-      '<div class="med">'+med+(paredesArea(c) ? ' · paredes '+numFmt(Math.max(0,paredesArea(c).bruta-paredesArea(c).vaos),1)+' m²' : '')+(fotosQtd(c) ? ' · 📷 '+fotosQtd(c) : '')+'</div>' +
+      '<div class="med">'+med+(paredesArea(c) && paredesArea(c).bruta > 0 ? ' · paredes '+numFmt(Math.max(0,paredesArea(c).bruta-paredesArea(c).vaos),1)+' m²' : '')+(fotosQtd(c) ? ' · 📷 '+fotosQtd(c) : '')+'</div>' +
       '<div class="gasto">'+moeda(gasto)+'</div>' +
       '<div class="meta">'+ (orc ? (estourou ? 'estourou '+moeda(gasto-orc)+' do planejado' : 'de '+moeda(orc)+' planejados') : itensDoComodo(c.id).length+' itens') +'</div>' +
       (orc ? '<div class="mini"><span class="'+(estourou?'estourou':'')+'" style="width:'+pctv+'%"></span></div>' : '') +
