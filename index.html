@@ -85,6 +85,35 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .mt-ed{position:absolute; top:6px; right:6px; border:0; border-radius:8px; background:rgba(255,255,255,.26); color:#fff; padding:3px 8px; font-size:13px; cursor:pointer}
 .mt-ed:hover{background:rgba(255,255,255,.4)}
 .bnav,.gav-fundo,.gav-x{display:none}
+.seg{display:flex; gap:6px; flex-wrap:wrap}
+.seg button{border:1.5px solid var(--linha2); background:var(--carta); color:var(--tinta2); border-radius:12px; padding:9px 13px; font:600 13px "Inter",sans-serif; cursor:pointer}
+.seg button.on{background:var(--c5); border-color:var(--c5); color:var(--sobre)}
+.chips-forma{display:flex; gap:6px; flex-wrap:wrap}
+.lc-soma{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 10px}
+.lc-soma span{background:var(--carta2); border:1px solid var(--linha); border-radius:10px; padding:5px 10px; font-size:12.5px; color:var(--tinta2)} .lc-soma b{color:var(--tinta)}
+.lc-sec{font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--tinta3); margin:14px 0 6px}
+.sino{position:relative; width:42px; height:42px; border-radius:50%; border:1.5px solid var(--linha2); background:var(--carta); cursor:pointer; font-size:19px; display:grid; place-items:center; flex:none; margin-right:10px; padding:0}
+.sino b{position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:#d92d20; color:#fff; font:700 11px/19px "Inter",sans-serif; text-align:center}
+.sino.toca{animation:sinoToca 1.2s ease-in-out 3}
+@keyframes sinoToca{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}}
+.alerta-fundo{position:fixed; inset:0; z-index:125; background:rgba(10,14,24,.55); display:none; align-items:flex-start; justify-content:center; padding:14px; overflow-y:auto; backdrop-filter:blur(2px)}
+.alerta-fundo.on{display:flex}
+.alerta{background:var(--carta); border:1px solid var(--linha); border-top:6px solid #d92d20; border-radius:18px; width:100%; max-width:600px; margin:18px 0; box-shadow:0 24px 60px rgba(0,0,0,.35); overflow:hidden}
+.alerta-cab{display:flex; align-items:center; gap:10px; padding:14px 16px; background:linear-gradient(135deg,color-mix(in srgb,#d92d20 10%,var(--carta)),var(--carta))}
+.alerta-cab h2{margin:0; font:800 18px "Bricolage Grotesque",sans-serif; flex:1}
+.alerta-cab button{border:0; background:transparent; font-size:22px; cursor:pointer; color:var(--tinta2)}
+.alerta-corpo{padding:6px 14px 14px}
+.al-sec{font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.1em; margin:14px 2px 6px; color:var(--tinta3); display:flex; align-items:center; gap:8px}
+.al-sec.hoje{color:#b42318} .al-sec.atraso{color:#b54708}
+.al-lin{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px; border:1px solid var(--linha); border-left:5px solid var(--vc,var(--c4)); border-radius:12px; margin-bottom:8px; background:var(--carta)}
+.al-lin.atraso{background:color-mix(in srgb,#f79009 9%,var(--carta))}
+.al-lin .tx b{display:block; font-size:14px} .al-lin .tx small{color:var(--tinta3); font-size:12px}
+.al-lin .vl{text-align:right; font:700 14px "Bricolage Grotesque",sans-serif}
+.al-lin .acoes{grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.al-lin input[type=checkbox]{width:20px; height:20px}
+.alerta-pe{display:flex; gap:8px; flex-wrap:wrap; padding:12px 14px; border-top:1px solid var(--linha); background:var(--carta2)}
+.alerta-pe .dica{flex-basis:100%; margin:0}
+
 /* ---- paredes, fotos, medidas por tipo de item ---- */
 .par-topo{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:12px}
 .par-topo .campo{width:210px; margin:0}
@@ -365,6 +394,7 @@ html[data-tema="escuro"] .aviso.ok{border-color:var(--ok)}
 /* ---------- identidade e menu ---------- */
 .logo{width:38px; height:38px; flex:none; display:block}
 .menu-wrap{position:relative; flex:none}
+.topo-in .sino{margin-left:auto} .topo-in .sino + .menu-wrap{margin-left:0}
 .avatar{
   width:42px; height:42px; border-radius:50%; padding:0; overflow:hidden; cursor:pointer;
   border:2.5px solid var(--c1); background:none; display:block; transition:.15s;
@@ -750,6 +780,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
       <h1 onclick="irPagina('ini')" style="cursor:pointer">Casa própria</h1>
       <span class="nuvem" id="stNuvem" onclick="abrirNuvem()" title="Situação da sincronização">só neste aparelho</span>
     </div>
+    <button class="sino" id="sino" onclick="alertaAbrir()" aria-label="Contas a pagar" title="Contas a pagar / vencimentos">🔔<b id="sinoN" hidden>0</b></button>
     <div class="menu-wrap">
       <button class="avatar" id="btnMenu" onclick="alternaMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Menu">
         <img src="data:image/jpeg;base64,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" alt="">
@@ -938,6 +969,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <span class="mono" style="font-size:11.5px" id="rodapeVersao"></span></p>
 </main>
 </div>
+<div class="alerta-fundo" id="alertas" onclick="if(event.target===this)alertaFechar()"><div class="alerta" role="dialog" aria-label="Contas a pagar"><div class="alerta-cab"><span style="font-size:26px">⏰</span><h2 id="alTitulo">Contas para pagar</h2><button onclick="alertaFechar()" aria-label="Fechar">✕</button></div><div class="alerta-corpo" id="alCorpo"></div><div class="alerta-pe" id="alPe"></div></div></div>
 <div class="lb" id="lightbox" hidden>
   <div class="lb-top">
     <input id="lbLeg" placeholder="Legenda (ex.: parede da janela, vista da sala)" onchange="fotoLegenda(this.value)">
@@ -978,7 +1010,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-23-a';
+const VERSAO = '2026-12-27-a';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -1190,7 +1222,7 @@ const FORMAS = ['Pix','Transferência','Boleto','Cartão de débito','Cartão de
 const MODALIDADES = ['SBPE','Minha Casa Minha Vida','FGTS','Direto com a construtora','Consórcio','Outro'];
 const SISTEMAS = ['SAC','Price','Ainda não confirmado'];
 const INDEXADORES = ['TR','Poupança','IPCA','Taxa fixa','Outro'];
-const CATEGORIAS = ['Alvenaria e acabamento','Piso e revestimento','Elétrica','Hidráulica','Pintura','Marcenaria sob medida','Móveis prontos','Eletrodomésticos','Iluminação','Esquadrias e vidros','Climatização','Decoração','Mão de obra','Ferramentas e insumos','Outros'];
+const CATEGORIAS = ['Alvenaria e acabamento','Piso e revestimento','Elétrica','Hidráulica','Pintura','Marcenaria sob medida','Móveis prontos','Eletrodomésticos','Iluminação','Esquadrias e vidros','Climatização','Decoração','Eletrônicos e tecnologia','Automação e segurança','Cama, mesa e banho','Utensílios e cozinha','Banheiro e metais','Jardim e área externa','Frete e montagem','Mão de obra','Ferramentas e insumos','Outros'];
 const PROFISSOES = ['Pedreiro','Eletricista','Encanador','Pintor','Gesseiro','Marceneiro','Serralheiro','Vidraceiro','Azulejista','Marmorista','Montador de móveis','Instalador de ar-condicionado','Arquiteto / projetista','Limpeza pós-obra','Outro'];
 const UNIDADES = ['un','m²','m linear','m','peça','cx','saco','L','kg','diária','hora','serviço'];
 const STATUS_ITEM = ['Orçado','Aprovado','Comprado','Entregue','Instalado','Cancelado'];
@@ -1453,13 +1485,14 @@ function itemValorParcela(i, k){
   const q = itemQtdParc(i), total = totalItem(i), base = Math.round((total / q) * 100) / 100;
   return k === q - 1 ? Math.round((total - base * (q - 1)) * 100) / 100 : base;
 }
+function itemVencUnico(i){ return i.inicioPag || i.data || ''; }
 function itemGarantirParcelas(i){
   if(!itemParcelado(i)) return [];
   const q = itemQtdParc(i), antes = Array.isArray(i.pagamentos) ? i.pagamentos : [], novo = [];
   const desloc = /cart/i.test(i.forma || '') ? 1 : 0;   /* no cartão a 1ª parcela cai na fatura do mês seguinte */
   for(let k = 0; k < q; k++){
     const a = antes[k] || {};
-    novo.push({venc:a.venc || mesesDepois(i.data, k + desloc), pago:!!a.pago, dataPago:a.dataPago || '', desconto:n(a.desconto)});
+    novo.push({venc:a.venc || (i.inicioPag ? mesesDepois(i.inicioPag, k) : mesesDepois(i.data, k + desloc)), pago:!!a.pago, dataPago:a.dataPago || '', desconto:n(a.desconto)});
   }
   i.pagamentos = novo;
   return novo;
@@ -3299,6 +3332,14 @@ const TIPOS_ITEM = {
     'Geladeira / freezer':['larg','alt','prof','capac','volt','cor'], 'Fogão / cooktop':['larg','alt','prof','bocas','volt','cor'], 'Forno / micro-ondas / coifa':['larg','alt','prof','capac','potencia','volt'],
     'Máquina de lavar / secar':['larg','alt','prof','capac','volt'], 'Lava-louças':['larg','alt','prof','volt'], 'Televisão':['tela','larg','alt','prof','volt'],
     'Ar-condicionado':['btus','larg','alt','prof','volt'], 'Outro eletro':['larg','alt','prof','potencia','volt']}},
+  'Eletrônicos e tecnologia': {cat:'Eletrônicos e tecnologia', t:{
+    'Câmera IP / segurança':['larg','alt','prof','volt','cor'], 'Soundbar / caixa de som':['comp','alt','prof','potencia','volt'],
+    'Roteador / Wi-Fi mesh':['larg','alt','prof','volt'], 'Computador / notebook / monitor':['tela','larg','alt','prof'],
+    'Fechadura digital / videoporteiro':['larg','alt','esp','cor'], 'Smart home (hub, sensor, tomada)':['larg','alt','prof','volt'],
+    'Impressora / outro eletrônico':['larg','alt','prof','volt']}},
+  'Utensílios e outros': {cat:'Utensílios e cozinha', t:{
+    'Utensílio / louça / panela':['larg','alt','prof','cor'], 'Cama, mesa e banho (roupa de cama, toalha)':['comp','larg','cor'],
+    'Organizador / cesto / varal':['larg','alt','prof','cor'], 'Planta / vaso':['diam','alt','cor'], 'Outro':['comp','larg','alt','prof']}},
   'Decoração e acabamentos': {cat:'Decoração', t:{
     'Cortina / persiana':['larg','alt','mat','cor'], 'Tapete':['comp','larg','esp','cor'], 'Espelho / quadro':['larg','alt','esp','cor'],
     'Luminária / lustre':['diam','alt','potencia','volt','cor'], 'Porta':['larg','alt','esp','mat','cor'], 'Janela / box / vidro':['larg','alt','esp','mat'],
@@ -3346,6 +3387,137 @@ function dimResumo(i){
   });
   return (i.tipo ? i.tipo + ': ' : '') + partes.join(' · ');
 }
+
+
+/* =========================================================
+   Central de vencimentos — avisa na tela no dia de cada pagamento
+   ========================================================= */
+const ALERTA_ATRASO_DIAS = 90;
+function dataMaisDias(iso, k){ const p = String(iso).split('-'); const d = new Date(+p[0], +p[1] - 1, +p[2] + k); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function diasEntre(a, b){ const A = String(a).split('-'), B = String(b).split('-'); return Math.round((new Date(+B[0], +B[1] - 1, +B[2]) - new Date(+A[0], +A[1] - 1, +A[2])) / 86400000); }
+function lsGet(k, v){ try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : v; }catch(e){ return v; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+/* Tudo o que está em aberto e tem data, com a ação de "marcar como pago". */
+function contasPagar(){
+  const L = [], add = o => { if(o.d) L.push(o); };
+  D.entradas.forEach(e => { const q = qtdParcelas(e); garantirParcelas(e).forEach((p, i) => { if(!p.pago) add({k:'e:' + e.id + ':' + i, d:p.venc, o:'Entrada', q:(e.desc || e.tipo || 'Entrada') + (q > 1 ? ' ' + (i + 1) + '/' + q : ''), v:valorParcela(e, i), cor:'var(--c2)', ir:['entrada', e.id], pagar:() => setParcela(e.id, i, 'pago', true)}); }); });
+  D.custos.forEach(c => { if(!c.pago && n(c.valor) > 0) add({k:'c:' + c.id, d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor), cor:'var(--c4)', ir:['custo', c.id], pagar:() => baixarPagamento('custo', c.id, true)}); });
+  itensAtivos().forEach(i => {
+    const mo = i.categoria === 'Mão de obra';
+    if(itemParcelado(i)){ const q = itemQtdParc(i); itemGarantirParcelas(i).forEach((p, k) => { if(!p.pago) add({k:'i:' + i.id + ':' + k, d:p.venc, o:(mo ? 'Mão de obra' : 'Produtos') + (i.forma ? ' · ' + i.forma : ''), q:i.desc + ' ' + (k + 1) + '/' + q, v:itemValorParcela(i, k), cor:'var(--c3)', ir:['item', i.id], pagar:() => setParcelaItem(i.id, k, 'pago', true)}); }); }
+    else if(!i.pago) add({k:'i:' + i.id, d:itemVencUnico(i), o:(mo ? 'Mão de obra' : 'Produtos') + (i.forma ? ' · ' + i.forma : ''), q:i.desc, v:totalItem(i), cor:'var(--c3)', ir:['item', i.id], pagar:() => baixarPagamento('item', i.id, true)});
+  });
+  cronoAtivas().forEach(r => { if(!r.pago) add({k:'f:' + r.n, d:r.venc, o:'Financiamento', q:'Parcela ' + r.n, v:n(r.enc), cor:'var(--c1)', ir:['crono', r.n], pagar:() => cronoPago(r.n, true)}); });
+  Object.keys(D.condominio || {}).forEach(k => { const c = D.condominio[k]; if(c && !c.pago && condTotal(c) > 0) add({k:'d:' + k, d:c.venc || (k + '-01'), o:'Condomínio', q:MESES_NOME[+k.slice(5) - 1] + '/' + k.slice(0, 4), v:condTotal(c), cor:'var(--c6)', ir:['cond', k], pagar:() => condPago(k, true)}); });
+  return L.sort((a, b) => String(a.d).localeCompare(String(b.d)));
+}
+/* hoje: vence hoje · atraso: venceu nos últimos 90 dias · prox: próximos 7 dias */
+function alertasAgora(){
+  const h = hojeISO(), adiar = lsGet('casa-alerta-adiar', {}), r = {hoje:[], atraso:[], prox:[]};
+  contasPagar().forEach(c => {
+    if(adiar[c.k] && adiar[c.k] > h) return;
+    const df = diasEntre(h, c.d);
+    if(df === 0) r.hoje.push(c);
+    else if(df < 0 && df >= -ALERTA_ATRASO_DIAS) r.atraso.push(c);
+    else if(df > 0 && df <= 7) r.prox.push(c);
+  });
+  return r;
+}
+let _alQtd = 0;
+function alertaAtualizar(){
+  const a = alertasAgora(), qtd = a.hoje.length + a.atraso.length;
+  const b = document.getElementById('sinoN'), s = document.getElementById('sino');
+  if(b){ b.hidden = !qtd; b.textContent = qtd > 99 ? '99+' : qtd; }
+  if(s){ s.title = qtd ? qtd + ' conta(s) para pagar' : 'Nenhuma conta vencendo'; }
+  if(document.getElementById('alertas').classList.contains('on')) alertaDesenhar();
+  return a;
+}
+function alertaLinha(c, tipo){
+  const h = hojeISO(), df = diasEntre(h, c.d);
+  const quando = df === 0 ? 'vence hoje' : (df < 0 ? 'venceu há ' + (-df) + (df === -1 ? ' dia' : ' dias') + ' · ' + dataBR(c.d) : 'vence em ' + df + (df === 1 ? ' dia' : ' dias') + ' · ' + dataBR(c.d));
+  return '<div class="al-lin' + (tipo === 'atraso' ? ' atraso' : '') + '" style="--vc:' + c.cor + '" data-k="' + esc(c.k) + '">' +
+    '<input type="checkbox" class="al-ck" data-k="' + esc(c.k) + '"' + (tipo !== 'prox' ? ' checked' : '') + ' aria-label="Selecionar">' +
+    '<div class="tx"><b>' + esc(c.q) + '</b><small>' + esc(c.o) + ' · ' + quando + '</small></div><div class="vl">' + moeda(c.v) + '</div>' +
+    '<div class="acoes"><button class="btn pequeno primario" onclick="alertaPagar(\'' + esc(c.k) + '\')">✓ Já paguei</button>' +
+    '<button class="btn pequeno" onclick="alertaAdiar([\'' + esc(c.k) + '\'])">Lembrar amanhã</button>' +
+    '<button class="btn pequeno" onclick="alertaIr(\'' + c.ir[0] + '\',\'' + c.ir[1] + '\')">Abrir</button></div></div>';
+}
+function alertaDesenhar(){
+  const a = alertasAgora(), corpo = document.getElementById('alCorpo'), pe = document.getElementById('alPe');
+  const qtd = a.hoje.length + a.atraso.length;
+  const marcados = new Set(Array.from(document.querySelectorAll('#alCorpo .al-ck:checked')).map(e => e.dataset.k)), tinha = document.querySelectorAll('#alCorpo .al-ck').length > 0;
+  document.getElementById('alTitulo').textContent = qtd ? (a.hoje.length ? a.hoje.length + (a.hoje.length > 1 ? ' contas vencem hoje' : ' conta vence hoje') : 'Contas vencidas') : 'Nenhuma conta para hoje';
+  let h = '';
+  if(a.hoje.length) h += '<div class="al-sec hoje">Vencem hoje · ' + moeda(a.hoje.reduce((s, c) => s + c.v, 0)) + '</div>' + a.hoje.map(c => alertaLinha(c, 'hoje')).join('');
+  if(a.atraso.length) h += '<div class="al-sec atraso">Vencidas e ainda em aberto · ' + moeda(a.atraso.reduce((s, c) => s + c.v, 0)) + '</div>' + a.atraso.map(c => alertaLinha(c, 'atraso')).join('');
+  if(a.prox.length) h += '<div class="al-sec">Nos próximos 7 dias</div>' + a.prox.map(c => alertaLinha(c, 'prox')).join('');
+  if(!h) h = '<p class="vazio" style="padding:22px">Tudo em dia. Quando algum pagamento vencer, ele aparece aqui e no sino lá em cima.</p>';
+  corpo.innerHTML = h;
+  if(tinha) corpo.querySelectorAll('.al-ck').forEach(e => { e.checked = marcados.has(e.dataset.k); });
+  const nots = ('Notification' in window) ? Notification.permission : 'unsupported';
+  pe.innerHTML = (qtd || a.prox.length ? '<button class="btn primario" onclick="alertaPagarMarcadas()">✓ Marcar selecionadas como pagas</button><button class="btn" onclick="alertaAdiar()">Lembrar amanhã (selecionadas)</button>' : '') +
+    '<button class="btn" onclick="alertaFechar()">Fechar</button>' +
+    '<span class="dica">O aviso aparece na tela sempre que você abre o app no dia do vencimento (e enquanto ele estiver aberto). ' +
+    (nots === 'default' ? '<a href="#" onclick="alertaPermissao(); return false">Ativar também avisos do navegador</a>.' : (nots === 'granted' ? 'Avisos do navegador ativados.' : '')) + '</span>';
+}
+function alertaAbrir(){
+  document.getElementById('alertas').classList.add('on'); document.body.style.overflow = 'hidden'; alertaDesenhar();
+  lsSet('casa-alerta-visto', hojeISO());
+}
+function alertaFechar(){
+  document.getElementById('alertas').classList.remove('on');
+  const m = document.getElementById('fundo'); document.body.style.overflow = (m && m.classList.contains('on')) ? 'hidden' : '';
+}
+function alertaChaves(){ return Array.from(document.querySelectorAll('#alCorpo .al-ck:checked')).map(e => e.dataset.k); }
+function alertaPosPago(){ try{ tudo(); }catch(e){} alertaAtualizar(); }
+function alertaPagar(k){
+  const c = contasPagar().find(x => x.k === k); if(!c) return;
+  c.pagar(); alertaPosPago();
+}
+function alertaPagarMarcadas(){
+  const ks = alertaChaves(); if(!ks.length){ toast('Marque as contas que você pagou'); return; }
+  const todas = contasPagar(); let nPag = 0;
+  /* parcelas do mesmo item são resolvidas uma a uma; recalcula a lista a cada baixa */
+  ks.forEach(k => { const c = contasPagar().find(x => x.k === k); if(c){ c.pagar(); nPag++; } });
+  alertaPosPago(); toast(nPag + (nPag > 1 ? ' contas marcadas como pagas' : ' conta marcada como paga'));
+}
+function alertaAdiar(chaves){
+  const ks = chaves || alertaChaves(); if(!ks.length){ toast('Marque as contas que quer adiar'); return; }
+  const adiar = lsGet('casa-alerta-adiar', {}), amanha = dataMaisDias(hojeISO(), 1);
+  ks.forEach(k => { adiar[k] = amanha; }); lsSet('casa-alerta-adiar', adiar);
+  alertaAtualizar(); toast('Aviso adiado para amanhã');
+}
+function alertaIr(tipo, id){ alertaFechar(); irOrigem(tipo, id); }
+function alertaPermissao(){
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(() => { alertaDesenhar(); alertaNotificar(); });
+}
+function alertaNotificar(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const a = alertasAgora(), qtd = a.hoje.length + a.atraso.length, h = hojeISO();
+  if(!qtd || lsGet('casa-alerta-notif', '') === h) return;
+  lsSet('casa-alerta-notif', h);
+  try{ new Notification('Casa própria — contas para pagar', {body:(a.hoje.length ? a.hoje.length + ' vencem hoje' : '') + (a.hoje.length && a.atraso.length ? ' · ' : '') + (a.atraso.length ? a.atraso.length + ' vencidas' : '')}); }catch(e){}
+}
+/* Abre sozinho uma vez por dia; nunca por cima de outra janela aberta (fica só o sino piscando). */
+function alertaVerificar(){
+  const a = alertaAtualizar(), qtd = a.hoje.length + a.atraso.length, h = hojeISO();
+  if(!qtd) return;
+  const s = document.getElementById('sino');
+  if(s && qtd > _alQtd){ s.classList.remove('toca'); void s.offsetWidth; s.classList.add('toca'); }
+  _alQtd = qtd;
+  alertaNotificar();
+  if(lsGet('casa-alerta-visto', '') === h) return;
+  const ocupado = document.getElementById('fundo').classList.contains('on') || (document.getElementById('lightbox') && !document.getElementById('lightbox').hidden) || document.body.classList.contains('imprimindo') || (document.getElementById('relatorio') && getComputedStyle(document.getElementById('relatorio')).display !== 'none');
+  if(!ocupado) alertaAbrir();
+}
+function alertaIniciar(){
+  setTimeout(alertaVerificar, 900);
+  let ultimo = hojeISO();
+  setInterval(() => { ultimo = hojeISO(); alertaVerificar(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) alertaVerificar(); });
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('alertas').classList.contains('on')) alertaFechar(); });
 
 /* ---- cômodo ---- */
 let comodoAbaAtual = 'med';
@@ -3414,34 +3586,66 @@ function saldoComodo(){
    com loja, produto, valor, parcelamento e baixa de pagamento. O que muda aqui
    é gravado na hora, sem depender do botão Salvar do cômodo. */
 function blocoCompras(comodoId){
-  return '<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap">' +
-      '<strong class="disp" style="font-size:15px">Itens adquiridos neste cômodo</strong>' +
+  return '<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap">' +
+      '<strong class="disp" style="font-size:15px">Itens e serviços deste cômodo</strong>' +
       '<span class="dica" id="comodoTotal"></span></div>' +
     '<div id="listaComodo"></div>' +
     '<div class="grade" style="margin-top:14px; background:var(--carta2); padding:13px; border-radius:12px; border:1px solid var(--linha)">' +
-      '<div class="campo l4"><strong class="disp" style="font-size:14px">Novo item</strong></div>' +
-      '<div class="campo l2"><label>Produto ou serviço</label>' +
+      '<div class="campo l4"><strong class="disp" style="font-size:14px">Novo lançamento</strong></div>' +
+      '<div class="campo l4"><div class="seg" id="ciKindSeg"><button type="button" class="on" data-v="prod" onclick="ciKindSet(\'prod\')">📦 Produto</button><button type="button" data-v="mo" onclick="ciKindSet(\'mo\')">👷 Mão de obra</button></div><input type="hidden" id="ciKind" value="prod"></div>' +
+      '<div class="campo l2"><label id="ciProdLbl">Produto</label>' +
         '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\''+comodoId+'\')"></div>' +
-      '<div class="campo"><label>Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
-      '<div class="campo"><label>Categoria</label><select id="ciCat">'+opcoes(CATEGORIAS,'Móveis prontos')+'</select></div>' +
+      '<div class="campo"><label id="ciLojaLbl">Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
+      '<div class="campo"><label>Categoria</label><select id="ciCat" onchange="ciKindSet(this.value===\'Mão de obra\' ? \'mo\' : \'prod\', true)">'+opcoes(CATEGORIAS,'Móveis prontos')+'</select></div>' +
+      '<div class="campo l2" id="ciProfBox" style="display:none"><label>Profissional</label><select id="ciProf">'+opcoes(PROFISSOES,'Pedreiro')+'</select></div>' +
       '<div class="campo"><label>Valor total</label><input class="mo" id="ciValor" inputmode="decimal" placeholder="0,00" oninput="previaParcela()"></div>' +
+      '<div class="campo"><label>Data da compra / contratação</label><input type="date" id="ciData" value="'+hojeISO()+'" oninput="previaParcela()"></div>' +
+      '<div class="campo l4"><label>Como é o pagamento?</label><div class="seg" id="ciModoSeg">' +
+        '<button type="button" data-v="pago" onclick="ciModoSet(\'pago\')">✅ Já pago</button>' +
+        '<button type="button" class="on" data-v="avista" onclick="ciModoSet(\'avista\')">⏳ À vista, a pagar</button>' +
+        '<button type="button" data-v="parc" onclick="ciModoSet(\'parc\')">💳 Parcelado / cartão / boleto</button></div>' +
+        '<input type="hidden" id="ciModo" value="avista"></div>' +
       '<div class="campo"><label>Forma de pagamento</label><select id="ciForma" onchange="previaParcela()">'+opcoes(FORMAS,'')+'</select></div>' +
-      '<div class="campo"><label>Vezes</label><input class="mo" id="ciParc" inputmode="numeric" value="1" oninput="previaParcela()"></div>' +
-      '<div class="campo"><label>Data da compra</label><input type="date" id="ciData" value="'+hojeISO()+'" oninput="previaParcela()"></div>' +
-      '<div class="campo" id="ciPagoBox"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="ciPago"> Já pago</label></div>' +
-      '<div class="campo l2"><span class="dica" id="ciPrevia"></span></div>' +
-      '<div class="campo"><label>&nbsp;</label><button class="btn primario" onclick="addItemComodo(\''+comodoId+'\')">Adicionar item</button></div>' +
+      '<div class="campo ci-pago" style="display:none"><label>Data do pagamento</label><input type="date" id="ciDataPago" value="'+hojeISO()+'"></div>' +
+      '<div class="campo ci-avista"><label>Vencimento (dia do alerta)</label><input type="date" id="ciVenc" oninput="previaParcela()"></div>' +
+      '<div class="campo ci-parc" style="display:none"><label>Nº de parcelas</label><input class="mo" id="ciParc" inputmode="numeric" value="2" oninput="previaParcela()"></div>' +
+      '<div class="campo ci-parc" style="display:none"><label>1º vencimento (início do pagamento)</label><input type="date" id="ciVenc2" oninput="previaParcela()"></div>' +
+      '<div class="campo l4 ci-parc" style="display:none"><div class="chips-forma"><button type="button" class="btn pequeno" onclick="ciForma(\'Cartão de crédito\')">💳 Cartão de crédito</button><button type="button" class="btn pequeno" onclick="ciForma(\'Boleto\')">🧾 Boleto</button><button type="button" class="btn pequeno" onclick="ciForma(\'Carnê\')">📒 Carnê</button><button type="button" class="btn pequeno" onclick="ciForma(\'Pix\')">⚡ Pix parcelado</button></div></div>' +
+      '<div class="campo l3"><span class="dica" id="ciPrevia"></span></div>' +
+      '<div class="campo"><label>&nbsp;</label><button class="btn primario" onclick="addItemComodo(\''+comodoId+'\')">Adicionar</button></div>' +
     '</div>';
 }
+function ciKindSet(v, doCat){
+  const k = document.getElementById('ciKind'); if(k) k.value = v;
+  document.querySelectorAll('#ciKindSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const mo = v === 'mo';
+  const set = (id, t) => { const e = document.getElementById(id); if(e) e.textContent = t; };
+  set('ciProdLbl', mo ? 'Serviço' : 'Produto'); set('ciLojaLbl', mo ? 'Profissional / empresa' : 'Loja / fornecedor');
+  const pb = document.getElementById('ciProfBox'); if(pb) pb.style.display = mo ? '' : 'none';
+  const pr = document.getElementById('ciProd'); if(pr) pr.placeholder = mo ? 'Ex.: instalação do piso, pintura da sala, gesso' : 'Ex.: fechadura eletrônica, cortina, piso';
+  const cat = document.getElementById('ciCat');
+  if(cat && !doCat){ if(mo) cat.value = 'Mão de obra'; else if(cat.value === 'Mão de obra') cat.value = 'Móveis prontos'; }
+}
+function ciForma(f){ const e = document.getElementById('ciForma'); if(e){ e.value = f; previaParcela(); } }
+function ciModoSet(m){
+  document.getElementById('ciModo').value = m;
+  document.querySelectorAll('#ciModoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  const mostra = (cls, on) => document.querySelectorAll('#mCorpo .' + cls).forEach(e => { e.style.display = on ? '' : 'none'; });
+  mostra('ci-pago', m === 'pago'); mostra('ci-avista', m === 'avista'); mostra('ci-parc', m === 'parc');
+  const forma = document.getElementById('ciForma');
+  if(m === 'parc' && forma && !forma.value) forma.value = 'Cartão de crédito';
+  previaParcela();
+}
+function ciMoSelecionado(){ return vm('ciKind') === 'mo'; }
 function ajustaParcelas(){ previaParcela(); }
 function previaParcela(){
   const el = document.getElementById('ciPrevia'); if(!el) return;
-  const v = n(vm('ciValor')), q = Math.max(1, Math.round(n(vm('ciParc'))) || 1), forma = vm('ciForma'), data = vm('ciData') || hojeISO();
-  const box = document.getElementById('ciPagoBox'); if(box) box.style.display = q > 1 ? 'none' : '';
-  if(q <= 1){ el.textContent = '1 = à vista. Para cartão ou boleto parcelado, informe em quantas vezes.'; return; }
-  const ini = mesesDepois(data, /cart/i.test(forma) ? 1 : 0);
+  const m = vm('ciModo') || 'avista', v = n(vm('ciValor'));
+  if(m === 'pago'){ el.textContent = 'Será lançado como pago na data informada.'; return; }
+  if(m === 'avista'){ const d = vm('ciVenc'); el.textContent = d ? '🔔 Vai avisar na tela no dia ' + dataBR(d) + ' para você marcar como pago.' : 'Informe o vencimento para ser avisado no dia.'; return; }
+  const q = Math.max(2, Math.round(n(vm('ciParc'))) || 2), forma = vm('ciForma'), ini = vm('ciVenc2') || mesesDepois(vm('ciData') || hojeISO(), /cart/i.test(forma) ? 1 : 0);
   el.textContent = (v ? q + 'x de ' + moeda(v / q) + ' — total ' + moeda(v) : q + ' parcelas — informe o valor total') +
-    (ini ? ' · 1ª parcela em ' + dataBR(ini) : '') + '. Depois de adicionar, marque cada parcela como paga na lista.';
+    (ini ? ' · 1ª parcela em ' + dataBR(ini) : '') + '. 🔔 Cada vencimento avisa na tela; marque como paga na lista ou no aviso.';
 }
 const itemParcAbertas = {};
 /* Painel de parcelas de um item: vencimento, valor, pago, data do pagamento e desconto — igual ao da entrada. */
@@ -3518,13 +3722,20 @@ function renderListaComodoIn(alvo, comodoId){
     alvo.innerHTML = '<p class="vazio" style="padding:14px">Nenhum item adquirido neste cômodo ainda.</p>';
     return;
   }
-  alvo.innerHTML = '<div class="compras">' + lista.map(i => {
+  const ehMo = i => i.categoria === 'Mão de obra';
+  const somaMo = lista.filter(ehMo).reduce((s, i) => s + totalItem(i), 0), somaProd = gasto - somaMo;
+  const lista2 = lista.filter(i => !ehMo(i)).concat(lista.filter(ehMo));
+  const temAmbos = lista.some(ehMo) && lista.some(i => !ehMo(i));
+  let _cab = '';
+  alvo.innerHTML = '<div class="lc-soma"><span>📦 Produtos <b>' + moeda(somaProd) + '</b></span><span>👷 Mão de obra <b>' + moeda(somaMo) + '</b></span></div><div class="compras">' + lista2.map(i => {
+    let cabSec = '';
+    if(temAmbos){ const sec = ehMo(i) ? 'mo' : 'prod'; if(sec !== _cab){ _cab = sec; cabSec = '<div class="lc-sec">' + (sec === 'mo' ? '👷 Mão de obra e serviços' : '📦 Produtos') + '</div>'; } }
     const t = totalItem(i), q = itemQtdParc(i), parcelado = q > 1, quit = itemQuitado(i), pg = itemPagas(i);
     const pgto = parcelado ? (i.forma ? esc(i.forma) + ' · ' : '') + q + 'x de ' + moeda(t / q) : esc(i.forma || 'à vista');
     const dI = itemDesconto(i);
     const cls = quit ? ' quitada' : (pg > 0 ? ' parcial' : '');
-    let h = '<div class="li-compra' + cls + '"><div class="lc-topo">' +
-      '<div class="lc-nome"><strong>' + esc(i.desc) + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + (fotosQtd(i) ? ' · 📷 ' + fotosQtd(i) : '') + '</span>' + (dimResumo(i) ? '<span class="lc-medidas">📏 ' + esc(dimResumo(i)) + '</span>' : '') + '</div>' +
+    let h = cabSec + '<div class="li-compra' + cls + '"><div class="lc-topo">' +
+      '<div class="lc-nome"><strong>' + esc(i.desc) + (i.profissao ? ' <span class="tag roxa">' + esc(i.profissao) + '</span>' : '') + '</strong><span>' + (i.empresa ? esc(i.empresa) + ' · ' : '') + esc(i.categoria || '') + (i.data ? ' · ' + dataBR(i.data) : '') + (!parcelado && !i.pago && itemVencUnico(i) ? ' · 🔔 vence ' + dataBR(itemVencUnico(i)) : '') + (fotosQtd(i) ? ' · 📷 ' + fotosQtd(i) : '') + '</span>' + (dimResumo(i) ? '<span class="lc-medidas">📏 ' + esc(dimResumo(i)) + '</span>' : '') + '</div>' +
       '<div class="lc-pgto">' + pgto + '</div>' +
       '<div class="lc-val dinheiro">' + moeda(t) + (dI ? '<small>desconto ' + moeda(dI) + '</small>' : '') + '</div>' +
       (parcelado
@@ -3550,27 +3761,28 @@ function pagoNoComodo(itemId, comodoId, pago){
   toast(pago ? 'Pago em ' + dataBR(it.dataPago) : 'Pagamento desmarcado');
 }
 function addItemComodo(comodoId){
-  const desc = vm('ciProd').trim();
-  if(!desc){ toast('Diga o que foi comprado'); document.getElementById('ciProd').focus(); return; }
-  const q = Math.max(1, Math.round(n(vm('ciParc'))) || 1), parcelado = q > 1;
-  const pago = !parcelado && cm('ciPago'), data = vm('ciData') || hojeISO();
+  const desc = vm('ciProd').trim(), mo = ciMoSelecionado();
+  if(!desc){ toast(mo ? 'Diga qual serviço foi contratado' : 'Diga o que foi comprado'); document.getElementById('ciProd').focus(); return; }
+  const modo = vm('ciModo') || 'avista';
+  const q = modo === 'parc' ? Math.max(2, Math.round(n(vm('ciParc'))) || 2) : 1, parcelado = q > 1;
+  const pago = modo === 'pago', data = vm('ciData') || hojeISO();
+  const inicio = modo === 'avista' ? vm('ciVenc') : (modo === 'parc' ? vm('ciVenc2') : '');
   const novo = {
-    id:uid(), comodoId:comodoId, categoria:vm('ciCat')||'Outros', profissao:'', desc:desc,
-    empresa:vm('ciLoja').trim(), contato:'', medida:0, unidade:'un', qtd:1,
+    id:uid(), comodoId:comodoId, categoria:mo ? 'Mão de obra' : (vm('ciCat') || 'Outros'), profissao:mo ? vm('ciProf') : '', desc:desc,
+    empresa:vm('ciLoja').trim(), contato:'', medida:0, unidade:mo ? 'serviço' : 'un', qtd:1,
     valorUnit:n(vm('ciValor')), forma:vm('ciForma'), parcelas:q,
     status:(pago || parcelado) ? 'Comprado' : 'Orçado', pago:pago,
-    dataPago:pago ? hojeISO() : '', desconto:0, data:data, obs:''
+    dataPago:pago ? (vm('ciDataPago') || hojeISO()) : '', desconto:0, data:data, inicioPag:inicio, obs:''
   };
   D.itens.push(novo);
   if(parcelado){ itemMigrar(novo); itemParcAbertas[novo.id] = true; }
-  ['ciProd','ciLoja','ciValor'].forEach(k => { const el = document.getElementById(k); if(el) el.value=''; });
-  const p = document.getElementById('ciParc'); if(p) p.value = '1';
-  const c = document.getElementById('ciPago'); if(c) c.checked = false;
+  ['ciProd','ciLoja','ciValor','ciVenc','ciVenc2'].forEach(k => { const el = document.getElementById(k); if(el) el.value=''; });
+  ciKindSet('prod');
   previaParcela();
   salvar(); renderListaComodo(comodoId);
-  renderItens(); renderPlanta(); renderKPIs(); renderResumo();
+  renderItens(); renderPlanta(); renderKPIs(); renderResumo(); try{ alertaAtualizar(); }catch(e){}
   document.getElementById('ciProd').focus();
-  toast(parcelado ? 'Item parcelado lançado — marque as parcelas conforme pagar' : 'Item lançado em ' + comodoNome(comodoId));
+  toast(parcelado ? 'Lançado em ' + q + 'x — vai avisar em cada vencimento' : (pago ? 'Lançado como pago' : (mo ? 'Serviço lançado em ' : 'Item lançado em ') + comodoNome(comodoId)));
 }
 /* ---- item ---- */
 function abrirItem(id){
@@ -3600,6 +3812,7 @@ function abrirItem(id){
     '<div class="campo"><label>Nº de parcelas</label><input class="mo" id="iParc" value="'+(n(i.parcelas)||1)+'" oninput="calcItem()"></div>' +
     '<div class="campo"><label>Situação</label><select id="iStatus">'+opcoes(STATUS_ITEM, i.status||'Orçado')+'</select></div>' +
     '<div class="campo"><label>Data da compra / serviço</label><input type="date" id="iData" value="'+esc(i.data)+'"></div>' +
+    '<div class="campo l2"><label>Vencimento — ou 1º vencimento, se parcelado (dia do alerta)</label><input type="date" id="iInicio" value="'+esc(i.inicioPag||'')+'"></div>' +
     '<div class="campo pgunico"><label>&nbsp;</label><label class="checa"><input type="checkbox" id="iPago"'+(i.pago?' checked':'')+
       ' onchange="autoDataPgto(this,\'iDataPago\',\'iDesconto\')"> Já pago</label></div>' +
     '<div class="campo pgunico"><label>Data do pagamento</label><input type="date" id="iDataPago" value="'+esc(i.dataPago||'')+'"'+(i.pago?'':' disabled')+'></div>' +
@@ -3720,13 +3933,15 @@ function salvarModal(){
       parcelas:Math.max(1,Math.round(n(vm('iParc')))||1), status:vm('iStatus')||'Orçado',
       pago:cm('iPago'), dataPago:cm('iPago')?(vm('iDataPago')||hojeISO()):'',
       desconto:cm('iPago')?n(vm('iDesconto')):0, data:vm('iData'), obs:vm('iObs'),
-      tipo:vm('iTipo'), dim:(vm('iTipo') ? dimLer() : {}), dimObs:vm('iDimObs')};
+      tipo:vm('iTipo'), dim:(vm('iTipo') ? dimLer() : {}), dimObs:vm('iDimObs'), inicioPag:vm('iInicio')};
     if(!obj.desc){ toast('Descreva o que é o item'); return; }
     let alvo;
     if(ctx.id){
       alvo = D.itens.find(x=>x.id===ctx.id);
-      const antes = {pago:alvo.pago, dataPago:alvo.dataPago, desconto:alvo.desconto};
+      const antes = {pago:alvo.pago, dataPago:alvo.dataPago, desconto:alvo.desconto}, iniAntes = alvo.inicioPag || '';
       Object.assign(alvo, obj);
+      /* mudou o 1º vencimento: as parcelas ainda não pagas acompanham */
+      if(obj.inicioPag && obj.inicioPag !== iniAntes && Array.isArray(alvo.pagamentos)) alvo.pagamentos.forEach((pg, k) => { if(!pg.pago) pg.venc = mesesDepois(obj.inicioPag, k); });
       /* item parcelado: o pago de cada parcela manda; os campos únicos do formulário ficam escondidos */
       if(obj.parcelas > 1) Object.assign(alvo, Array.isArray(alvo.pagamentos) ? {} : antes);
     }
@@ -4362,7 +4577,7 @@ function pendenciasHome(max){
   D.custos.filter(c => !c.pago && n(c.valor) > 0).forEach(c => L.push({d:c.data, o:'Aquisição', q:c.desc, v:n(c.valor), cor:'var(--c4)', ir:['custo', c.id]}));
   itensAtivos().forEach(i => {
     if(itemParcelado(i)){ const q = itemQtdParc(i); itemGarantirParcelas(i).forEach((p, k) => { if(!p.pago) L.push({d:p.venc, o:'Produtos', q:i.desc + ' ' + (k+1) + '/' + q, v:itemValorParcela(i, k), cor:'var(--c3)', ir:['item', i.id]}); }); }
-    else if(!i.pago) L.push({d:i.data, o:'Produtos', q:i.desc, v:totalItem(i), cor:'var(--c3)', ir:['item', i.id]});
+    else if(!i.pago) L.push({d:itemVencUnico(i), o:(i.categoria === 'Mão de obra' ? 'Mão de obra' : 'Produtos'), q:i.desc, v:totalItem(i), cor:'var(--c3)', ir:['item', i.id]});
   });
   cronoAtivas().filter(r => !r.pago).slice(0, 2).forEach(r => L.push({d:r.venc, o:'Financiamento', q:'Parcela ' + r.n, v:n(r.enc), cor:'var(--c1)', ir:['crono', r.n]}));
   Object.keys(D.condominio || {}).sort().forEach(k => { const c = D.condominio[k]; if(c && !c.pago && condTotal(c) > 0) L.push({d:c.venc || (k + '-01'), o:'Condomínio', q:MESES_NOME[+k.slice(5) - 1] + '/' + k.slice(0, 4), v:condTotal(c), cor:'var(--c6)', ir:['cond', k]}); });
@@ -4633,6 +4848,7 @@ function tudo(){
   renderKPIs(); renderImovel(); renderEntradas(); renderFin(); renderCustos();
   renderCronograma(); renderAmortiz(); renderFechamento(); renderPlanta(); renderChips(); renderItens(); renderResumo(); renderCondominio(); renderAnexos(); renderInicio();
   blindarAutofill(); aplicarRecolher();
+  try{ alertaAtualizar(); }catch(e){}
 }
 (async function(){
   try{ const t = localStorage.getItem(CHAVE+'-tema'); if(t){ document.documentElement.setAttribute('data-tema', t); $('#btnTema').textContent = t==='claro'?'Tema escuro':'Tema claro'; } }catch(e){}
@@ -4646,6 +4862,7 @@ function tudo(){
   statusPadrao();
   avisoArmazenamento();
   if(sbLigado()) nuvemBaixar(false);
+  alertaIniciar();
 })();
 </script>
 </body>
