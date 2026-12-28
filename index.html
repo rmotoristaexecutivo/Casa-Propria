@@ -94,6 +94,13 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 @media (max-width:640px){ .pl-lin{grid-template-columns:auto 1fr 1fr} .pl-lin .pl-nome{grid-column:2/-1} .pl-lin .pl-nota{grid-column:1/-1} }
 
 .seg{display:flex; gap:6px; flex-wrap:wrap}
+.tr-faixa{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:10px; width:100%; border:0; background:none; padding:0; margin:0 0 14px; cursor:pointer; text-align:left; font:inherit; color:inherit}
+.tr-tile{border:1px solid var(--linha); border-left:5px solid var(--tc); border-radius:13px; padding:11px 14px; background:color-mix(in srgb, var(--tc) 6%, var(--carta)); min-width:0}
+.tr-t{font:700 11.5px "Inter",sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--tc)}
+.tr-v{font-size:22px; font-weight:800; margin:3px 0 2px; white-space:nowrap}
+.tr-s{font-size:12px; color:var(--tinta2); line-height:1.35}
+.tr-faixa:hover .tr-tile{border-color:var(--tc)}
+@media (max-width:720px){ .tr-faixa{grid-template-columns:1fr 1fr} .tr-faixa .tr-tile:first-child{grid-column:1 / -1} .tr-v{font-size:20px} }
 .ci-card{border:1px solid var(--linha); border-radius:14px; background:var(--carta); margin-top:12px; overflow:hidden}
 .ci-cab{display:flex; align-items:center; gap:10px; width:100%; padding:13px 15px; border:0; text-align:left; cursor:pointer; font:700 14.5px "Inter",sans-serif; color:var(--tinta)}
 .ci-cab .ci-ico{width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:15px; flex:none}
@@ -966,7 +973,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
-      <div class="corpo"><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
+      <div class="corpo"><div class="totais-reforma" id="totaisReforma"></div><div id="lavAviso"></div><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
     </div>
 
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
@@ -975,6 +982,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" onclick="abrirTotalReforma()">💰 Total da reforma</button>
         <button class="btn primario pequeno" onclick="abrirItem()">Adicionar item</button>
       </div>
+      <div class="totais-reforma" id="totaisReforma2" style="margin:14px 18px 0"></div>
       <div class="corpo" style="padding:14px 16px 0">
         <div class="chips" id="chipsComodo"></div>
         <div class="chips" id="chipsCat"></div>
@@ -1057,7 +1065,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-l';
+const VERSAO = '2026-12-27-m';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2678,7 +2686,7 @@ function renderPlanta(){
       '</button>';
   }).join('');
   const faltam = D.comodos.filter(c => { const it = plAlvoItem(c); return it && it.larg && it.comp && !(n(c.larg) || n(c.comp)); }).length;
-  nfDesenharAviso();
+  nfDesenharAviso(); lavDesenharAviso(); totaisReformaDesenhar();
   const bp = document.getElementById('btnPlanta'); if(bp) bp.style.display = faltam ? '' : 'none';
   const av = document.getElementById('plantaAviso');
   if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
@@ -3816,6 +3824,38 @@ function abrirTotalReforma(){
     '<p class="dica" style="margin-top:12px">Soma só os itens e serviços lançados nos cômodos (cancelados ficam de fora). Os custos de aquisição do imóvel e o financiamento não entram aqui.</p>', false);
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Fechar';
   const bc = document.querySelector('#fundo .pe .btn:not(.primario):not(.perigo)'); if(bc) bc.style.display = 'none';
+}
+
+/* ---- Totais da reforma no topo das telas Cômodos e Produtos ---- */
+function totaisReformaHtml(){
+  const ativos = itensAtivos(), ehMo = i => i.categoria === 'Mão de obra';
+  const agg = arr => ({n:arr.length, tot:arr.reduce((s, i) => s + totalItem(i), 0), pago:arr.reduce((s, i) => s + itemPagoValor(i), 0)});
+  const P = agg(ativos.filter(i => !ehMo(i))), M = agg(ativos.filter(ehMo)), T = {tot:P.tot + M.tot, pago:P.pago + M.pago, n:P.n + M.n};
+  const pct = (v) => T.tot ? Math.round(v / T.tot * 100) + '%' : '0%';
+  const tile = (tit, cor, a, big) => '<div class="tr-tile" style="--tc:' + cor + '"><div class="tr-t">' + tit + '</div><div class="tr-v dinheiro">' + moeda(a.tot) + '</div>' +
+    '<div class="tr-s">' + (big ? 'pago <b>' + moeda(a.pago) + '</b> · a pagar <b>' + moeda(Math.max(0, a.tot - a.pago)) + '</b>' : a.n + ' lanç. · ' + pct(a.tot) + ' · pago <b>' + moeda(a.pago) + '</b>') + '</div></div>';
+  return '<button type="button" class="tr-faixa" onclick="abrirTotalReforma()" title="Ver detalhes por cômodo e categoria">' +
+    tile('💰 Total da reforma', 'var(--c2)', T, true) + tile('📦 Produtos', 'var(--c5)', P) + tile('👷 Mão de obra', 'var(--c3)', M) + '</button>';
+}
+function totaisReformaDesenhar(){
+  const h = totaisReformaHtml();
+  ['totaisReforma', 'totaisReforma2'].forEach(id => { const e = document.getElementById(id); if(e) e.innerHTML = h; });
+}
+/* ---- Lavanderia 2 x 2 m (novo projeto) ---- */
+function lavCom(){ return D.comodos.find(c => /lavander|area de servi/.test(plNorm(c.nome))); }
+function lavDesenharAviso(){
+  const el = document.getElementById('lavAviso'); if(!el) return;
+  const c = lavCom();
+  if((D.imports && D.imports['lav-2x2']) || !c || (n(c.larg) === 2 && n(c.comp) === 2)){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">🧺 <b>Lavanderia: 2,00 × 2,00 m</b> — no novo projeto ela vai para a área garden. Lançar essa medida?</span><button class="btn primario" onclick="lavAplicar()">Lançar 2 × 2 m</button></div>';
+}
+function lavAplicar(){
+  const c = lavCom(); if(!c) return;
+  c.larg = 2; c.comp = 2;
+  const nota = 'Novo projeto: lavanderia vai para a área garden — 2,00 × 2,00 m (medida definida pelo proprietário).';
+  if(!(c.obs || '').includes('área garden')) c.obs = ((c.obs || '') + (c.obs ? '\n' : '') + nota).trim();
+  D.imports = D.imports || {}; D.imports['lav-2x2'] = true;
+  salvar(); tudo(); toast('Lavanderia lançada com 2,00 × 2,00 m (4,00 m²)');
 }
 
 function aplicarPlanta(){
