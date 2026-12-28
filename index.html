@@ -962,6 +962,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <div class="cartao" data-pg="comodos" style="--cc:var(--c3)">
       <div class="cab">
         <h2>Cômodos</h2>
+        <button class="btn pequeno" onclick="abrirTotalReforma()">💰 Total da reforma</button>
         <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
@@ -971,6 +972,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
       <div class="cab">
         <h2 id="tituloItens">Produtos e serviços</h2>
+        <button class="btn pequeno" onclick="abrirTotalReforma()">💰 Total da reforma</button>
         <button class="btn primario pequeno" onclick="abrirItem()">Adicionar item</button>
       </div>
       <div class="corpo" style="padding:14px 16px 0">
@@ -1055,7 +1057,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-k';
+const VERSAO = '2026-12-27-l';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3112,11 +3114,12 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
-const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)'};
+const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)', total:'var(--c2)'};
 function abrirModal(titulo, corpo, podeExcluir){
   const mdl = document.querySelector('#fundo .modal');
   if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
   $('#mTitulo').textContent = titulo;
+  document.querySelectorAll('#fundo .pe .btn').forEach(b => { b.style.display = ''; });
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Salvar';
   $('#mCorpo').innerHTML = corpo;
   $('#mExcluir').style.visibility = podeExcluir ? 'visible' : 'hidden'; $('#mExcluir').textContent = 'Excluir'; _exclT = 0;
@@ -3777,6 +3780,44 @@ function aplicarNF(){
   salvar(); fecharModal(); tudo(); toast(lancados + ' itens lançados · ' + moeda(total) + (criados ? ' · ' + criados + ' cômodo(s) criado(s)' : ''));
 }
 
+/* ---- Total da reforma: produtos x mão de obra ---- */
+function abrirTotalReforma(){
+  ctx = {tipo:'total', id:null};
+  const ativos = itensAtivos(), ehMo = i => i.categoria === 'Mão de obra';
+  const agg = arr => ({n:arr.length, tot:arr.reduce((s, i) => s + totalItem(i), 0), pago:arr.reduce((s, i) => s + itemPagoValor(i), 0)});
+  const P = agg(ativos.filter(i => !ehMo(i))), M = agg(ativos.filter(ehMo)), T = {n:P.n + M.n, tot:P.tot + M.tot, pago:P.pago + M.pago};
+  const pct = (v, t) => t ? Math.round(v / t * 100) + '%' : '0%';
+  const orc = D.comodos.reduce((s, c) => s + n(c.orcado), 0);
+  const card = (tit, cor, a) => '<div style="flex:1; min-width:200px; border:1px solid var(--linha); border-left:5px solid ' + cor + '; border-radius:13px; padding:13px 15px; background:var(--carta)">' +
+    '<div style="font:700 12px Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:' + cor + '">' + tit + ' <span style="color:var(--tinta3); text-transform:none; letter-spacing:0">· ' + a.n + ' lançamento(s) · ' + pct(a.tot, T.tot) + ' do total</span></div>' +
+    '<div class="dinheiro" style="font-size:26px; font-weight:800; margin:6px 0">' + moeda(a.tot) + '</div>' +
+    '<div style="font-size:13px; color:var(--tinta2)">Pago <b>' + moeda(a.pago) + '</b> · A pagar <b>' + moeda(Math.max(0, a.tot - a.pago)) + '</b></div></div>';
+  const linhas = D.comodos.map(c => {
+    const its = ativos.filter(i => i.comodoId === c.id), p = its.filter(i => !ehMo(i)).reduce((s, i) => s + totalItem(i), 0), m = its.filter(ehMo).reduce((s, i) => s + totalItem(i), 0);
+    return {nome:c.nome, p:p, m:m, t:p + m, pago:its.reduce((s, i) => s + itemPagoValor(i), 0), orc:n(c.orcado)};
+  });
+  const sem = ativos.filter(i => !D.comodos.some(c => c.id === i.comodoId));
+  if(sem.length){ const p = sem.filter(i => !ehMo(i)).reduce((s, i) => s + totalItem(i), 0), m = sem.filter(ehMo).reduce((s, i) => s + totalItem(i), 0); linhas.push({nome:'Sem cômodo', p:p, m:m, t:p + m, pago:sem.reduce((s, i) => s + itemPagoValor(i), 0), orc:0}); }
+  linhas.sort((a, b) => b.t - a.t);
+  const td = 'padding:7px 8px; text-align:right; white-space:nowrap', th = td + '; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--tinta3)';
+  const tabela = '<div style="overflow-x:auto"><table style="width:100%; border-collapse:collapse; font-size:13.5px"><thead><tr><th style="' + th + '; text-align:left">Cômodo</th><th style="' + th + '">📦 Produtos</th><th style="' + th + '">👷 Mão de obra</th><th style="' + th + '">Total</th><th style="' + th + '">Pago</th><th style="' + th + '">A pagar</th></tr></thead><tbody>' +
+    linhas.map(l => '<tr style="border-top:1px solid var(--linha)"><td style="' + td + '; text-align:left; font-weight:600">' + esc(l.nome) + '</td><td class="dinheiro" style="' + td + '">' + moeda(l.p) + '</td><td class="dinheiro" style="' + td + '">' + moeda(l.m) + '</td><td class="dinheiro" style="' + td + '; font-weight:700">' + moeda(l.t) + '</td><td class="dinheiro" style="' + td + '">' + moeda(l.pago) + '</td><td class="dinheiro" style="' + td + '">' + moeda(Math.max(0, l.t - l.pago)) + '</td></tr>').join('') +
+    '</tbody><tfoot><tr style="border-top:2px solid var(--tinta3); font-weight:800"><td style="' + td + '; text-align:left">Total geral</td><td class="dinheiro" style="' + td + '">' + moeda(P.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(M.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(T.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(T.pago) + '</td><td class="dinheiro" style="' + td + '">' + moeda(Math.max(0, T.tot - T.pago)) + '</td></tr></tfoot></table></div>';
+  const cats = {}; ativos.forEach(i => { const k = i.categoria || 'Outros'; cats[k] = (cats[k] || 0) + totalItem(i); });
+  const catL = Object.keys(cats).map(k => [k, cats[k]]).sort((a, b) => b[1] - a[1]), maxC = catL.length ? catL[0][1] : 1;
+  const porCat = catL.map(a => '<div style="display:flex; align-items:center; gap:10px; padding:4px 0"><span style="flex:0 0 190px; font-size:13px">' + esc(a[0]) + '</span><span style="flex:1; height:9px; background:var(--carta2); border-radius:6px; overflow:hidden"><i style="display:block; height:100%; width:' + Math.max(2, a[1] / maxC * 100) + '%; background:' + (a[0] === 'Mão de obra' ? 'var(--c3)' : 'var(--c5)') + '"></i></span><b class="dinheiro" style="flex:0 0 105px; text-align:right; font-size:13px">' + moeda(a[1]) + '</b></div>').join('');
+  abrirModal('Total da reforma',
+    '<div style="text-align:center; padding:6px 0 14px"><div style="font:700 12px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tinta3)">Total lançado na reforma</div>' +
+    '<div class="dinheiro" style="font-size:38px; font-weight:800; line-height:1.15">' + moeda(T.tot) + '</div>' +
+    '<div style="font-size:13.5px; color:var(--tinta2)">Pago <b>' + moeda(T.pago) + '</b> · A pagar <b>' + moeda(Math.max(0, T.tot - T.pago)) + '</b>' + (orc ? ' · Orçado nos cômodos <b>' + moeda(orc) + '</b> (' + (orc >= T.tot ? 'sobram ' + moeda(orc - T.tot) : 'estourou ' + moeda(T.tot - orc)) + ')' : '') + '</div></div>' +
+    '<div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px">' + card('📦 Produtos', 'var(--c5)', P) + card('👷 Mão de obra', 'var(--c3)', M) + '</div>' +
+    '<h4 style="margin:6px 0 4px; font:700 13px Inter,sans-serif">Por cômodo</h4>' + tabela +
+    '<h4 style="margin:18px 0 4px; font:700 13px Inter,sans-serif">Por categoria</h4>' + porCat +
+    '<p class="dica" style="margin-top:12px">Soma só os itens e serviços lançados nos cômodos (cancelados ficam de fora). Os custos de aquisição do imóvel e o financiamento não entram aqui.</p>', false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Fechar';
+  const bc = document.querySelector('#fundo .pe .btn:not(.primario):not(.perigo)'); if(bc) bc.style.display = 'none';
+}
+
 function aplicarPlanta(){
   const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
   document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
@@ -4309,6 +4350,7 @@ function salvarModal(){
   if(!ctx) return;
   if(ctx.tipo === 'planta'){ aplicarPlanta(); return; }
   if(ctx.tipo === 'nf'){ aplicarNF(); return; }
+  if(ctx.tipo === 'total'){ fecharModal(); return; }
   if(ctx.tipo === 'pasta'){
     const u = vm('pLink').trim();
     if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
