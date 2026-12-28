@@ -965,7 +965,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
-      <div class="corpo"><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
+      <div class="corpo"><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
     </div>
 
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
@@ -1055,7 +1055,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-i';
+const VERSAO = '2026-12-27-k';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -1275,6 +1275,34 @@ const ATALHOS_SERVICO = [
   ['🪟','Vidraceiro','Vidro / espelho / box'],['🏠','Gesseiro','Gesso / forro'],['🔲','Instalador de piso / revestimento','Instalação de piso / revestimento'],['📹','Instalador de câmeras / alarme / interfone','Câmeras / alarme / interfone'],
   ['📺','Instalador de TV / suporte / som','Instalação de TV / som'],['🪞','Instalador de cortina / persiana','Instalação de cortina / persiana'],['🚚','Frete / mudança / carreto','Frete / mudança'],['🧹','Limpeza pós-obra / diarista','Limpeza pós-obra']
 ];
+/* Campo de profissional: lista que abre ao toque (select) + opção "Outro" para digitar. O valor final fica num input oculto com o id informado. */
+function profCampo(id, valor, cb){
+  valor = valor || '';
+  const lista = PROFISSOES.filter(x => x !== 'Outro'), naLista = lista.includes(valor), outro = !!valor && !naLista;
+  return '<div class="prof-campo" data-cb="' + esc(cb || '') + '">' +
+    '<select id="' + id + '_sel" onchange="profSel(\'' + id + '\')"><option value="">— escolha —</option>' + lista.map(x => '<option' + (x === valor ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="__outro"' + (outro ? ' selected' : '') + '>✏️ Outro (digitar)…</option></select>' +
+    '<input id="' + id + '_txt" placeholder="Digite o tipo de profissional" value="' + esc(outro ? valor : '') + '" style="margin-top:6px;' + (outro ? '' : 'display:none') + '" oninput="profTxt(\'' + id + '\')" onchange="profTxt(\'' + id + '\', true)" autocomplete="off">' +
+    '<input type="hidden" id="' + id + '" value="' + esc(valor) + '"></div>';
+}
+function profGrava(id, fim){
+  const h = document.getElementById(id); if(!h) return;
+  const cb = h.closest('.prof-campo').dataset.cb;
+  if(fim && cb){ try{ new Function('H', cb)(h); }catch(e){} }
+}
+function profSel(id){
+  const sel = document.getElementById(id + '_sel'), txt = document.getElementById(id + '_txt'), h = document.getElementById(id);
+  if(sel.value === '__outro'){ txt.style.display = ''; txt.focus(); h.value = txt.value.trim(); }
+  else { txt.style.display = 'none'; h.value = sel.value; profGrava(id, true); }
+}
+function profTxt(id, fim){ const h = document.getElementById(id); h.value = document.getElementById(id + '_txt').value.trim(); profGrava(id, fim); }
+function profSet(id, v){
+  const sel = document.getElementById(id + '_sel'), txt = document.getElementById(id + '_txt'), h = document.getElementById(id); if(!sel || !h) return;
+  const lista = PROFISSOES.filter(x => x !== 'Outro');
+  if(!v){ sel.value = ''; txt.style.display = 'none'; txt.value = ''; }
+  else if(lista.includes(v)){ sel.value = v; txt.style.display = 'none'; txt.value = ''; }
+  else { sel.value = '__outro'; txt.style.display = ''; txt.value = v; }
+  h.value = v || '';
+}
 function dlProfissoes(){ return '<datalist id="dlProf">' + PROFISSOES.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>'; }
 const UNIDADES = ['un','m²','m linear','m','peça','cx','saco','L','kg','diária','hora','serviço'];
 const STATUS_ITEM = ['Orçado','Aprovado','Comprado','Entregue','Instalado','Cancelado'];
@@ -2648,6 +2676,7 @@ function renderPlanta(){
       '</button>';
   }).join('');
   const faltam = D.comodos.filter(c => { const it = plAlvoItem(c); return it && it.larg && it.comp && !(n(c.larg) || n(c.comp)); }).length;
+  nfDesenharAviso();
   const bp = document.getElementById('btnPlanta'); if(bp) bp.style.display = faltam ? '' : 'none';
   const av = document.getElementById('plantaAviso');
   if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
@@ -3083,7 +3112,7 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
-const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)'};
+const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)'};
 function abrirModal(titulo, corpo, podeExcluir){
   const mdl = document.querySelector('#fundo .modal');
   if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
@@ -3650,6 +3679,104 @@ function plPreencherComodo(){
   document.getElementById('oLarg').value = numFmt(it.larg, 2); if(it.comp) document.getElementById('oComp').value = numFmt(it.comp, 2);
   areaComodo(); paredesResumo(); toast('Medidas da planta preenchidas — clique em Salvar medidas para gravar');
 }
+
+/* =========================================================
+   Lote de notas fiscais (26/12/2026) — lançamento assistido
+   ========================================================= */
+const NF_ID = 'nf-2026-12-26';
+const NF_COMODOS = {
+  sala:     {rx:/^sala/, nome:'Sala'},
+  terraco:  {rx:/terraco|varanda/, nome:'Terraço'},
+  cozinha:  {rx:/cozinha/, nome:'Cozinha'},
+  banheiro: {rx:/banh|wc|lavabo/, nome:'Banheiro (WC)'}
+};
+function nfItens(){
+  const D1 = '2026-12-26', LOJA = 'Busca Busca';
+  const base = {empresa:LOJA, data:D1};
+  const coz = (desc, qtd, unit, extra) => Object.assign({}, base, {nf:'C', cm:'cozinha', desc:desc, qtd:qtd, unit:unit, cat:'Utensílios e cozinha', tipo:'', forma:'Dinheiro', pago:true, obs:'NF 26/12/2026 — R$ 400,00 em dinheiro'}, extra || {});
+  const lista = [
+    // NF 1 — Red Poa Arts (R$ 350,00, dinheiro)
+    Object.assign({}, base, {nf:'A', cm:'sala', desc:'Quadro 63 x 128 cm com vidro', qtd:1, unit:350, cat:'Decoração', tipo:'Espelho / quadro', dim:{larg:63, alt:128}, forma:'Dinheiro', pago:true, obs:'NF 26/12/2026 — R$ 350,00 em dinheiro'}),
+    // NF 2 — painel ripado (28 x R$ 39,00 = R$ 1.092,00; cobrado R$ 1.201,20 no cartão)
+    Object.assign({}, base, {nf:'B', cm:'terraco', desc:'Placa painel ripado 17 x 280 cm', qtd:28, unit:42.9, cat:'Piso e revestimento', tipo:'Revestimento de parede / azulejo', dim:{comp:280, larg:17}, medida:13.33, unidade:'m²', forma:'Cartão de crédito', pago:false, parcelas:3, venc:'painel', obs:'NF 26/12/2026 — produtos R$ 1.092,00 (28 x R$ 39,00) + acréscimo do cartão R$ 109,20 = R$ 1.201,20, em 3x de R$ 400,40'}),
+    // NF 3 — cozinha (os itens que não entram no projeto ficam de fora)
+    coz('Colher medidora — kit com 8 peças', 1, 11),
+    coz('Concha de silicone', 1, 10),
+    coz('Conjunto de bandeja com 3 peças', 1, 17),
+    coz('Descanso de panela', 2, 7, {obs:'NF 26/12/2026 — a nota tem 4; só 2 entram no projeto'}),
+    coz('Frasco de condimento (2 unidades)', 1, 10),
+    coz('Fruteira de metal', 1, 20),
+    coz('Kit porta tempero 12 potes', 1, 67),
+    coz('Kit talheres', 1, 28),
+    coz('Petisqueira 4 divisórias', 2, 37),
+    coz('Porta-lenço de papel de rattan', 1, 10),
+    coz('Ralador 3 faces', 1, 5),
+    coz('Saca-rolhas Alpha Premium 17 cm', 1, 13),
+    // tapetes -> banheiro
+    coz('Tapete 100% poliéster', 1, 13, {cm:'banheiro', cat:'Cama, mesa e banho', tipo:'Cortina de box / tapete de banheiro'}),
+    coz('Tapete de banheiro 39 x 59 cm', 1, 14, {cm:'banheiro', cat:'Cama, mesa e banho', tipo:'Cortina de box / tapete de banheiro', dim:{comp:59, larg:39}})
+  ];
+  const ord = (a, b) => (a.desc).localeCompare(b.desc, 'pt-BR', {sensitivity:'base'});
+  return lista.filter(x => x.nf !== 'C').concat(lista.filter(x => x.nf === 'C').sort(ord));
+}
+function nfPendente(){ return !(D.imports && D.imports[NF_ID]); }
+function nfDesenharAviso(){
+  const el = document.getElementById('nfAviso'); if(!el) return;
+  if(!nfPendente()){ el.innerHTML = ''; return; }
+  const it = nfItens(), tot = it.reduce((s, x) => s + x.qtd * x.unit, 0);
+  el.innerHTML = '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; background:color-mix(in srgb, var(--c5) 12%, var(--carta)); border-color:var(--c5)">' +
+    '<span style="flex:1; min-width:220px">🧾 <b>3 notas fiscais de 26/12/2026 prontas para lançar</b> — ' + it.length + ' itens · ' + moeda(tot) + ' (quadro da sala, painel ripado do terraço, utensílios da cozinha e tapetes do banheiro). Você confere antes.</span>' +
+    '<button class="btn primario" onclick="abrirNF()">Conferir e lançar</button></div>';
+}
+function nfAlvoPadrao(chave){
+  const c = D.comodos.find(x => NF_COMODOS[chave].rx.test(plNorm(x.nome)));
+  return c ? c.id : '';
+}
+function abrirNF(){
+  ctx = {tipo:'nf', id:null};
+  const its = nfItens(), ordem = ['sala','terraco','cozinha','banheiro'];
+  let h = '<p class="dica" style="margin-top:0">Itens lidos das 3 notas. Ficaram <b>de fora</b>: acessório de cabelo, óculos de natação e garrafa térmica, e só <b>2 dos 4</b> descansos de panela entram. Desmarque o que não quiser lançar. Loja: <b>Busca Busca</b>.</p>' +
+    '<div class="grade" style="margin-bottom:6px">' +
+    '<div class="campo l2"><label>1º vencimento do cartão — painel ripado</label><input type="date" id="nfVenc" value="2027-01-01"></div>' +
+    '<div class="campo l2"><label>Data da nota dos utensílios (cozinha / tapetes)</label><input type="date" id="nfData3" value="2026-12-26"></div></div>';
+  ordem.forEach(ch => {
+    const g = its.map((x, k) => [x, k]).filter(a => a[0].cm === ch); if(!g.length) return;
+    const alvo = nfAlvoPadrao(ch);
+    const opts = D.comodos.map(c => '<option value="' + c.id + '"' + (alvo === c.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>').join('') + (alvo ? '' : '<option value="__novo" selected>➕ Criar “' + esc(NF_COMODOS[ch].nome) + '”</option>');
+    const soma = g.reduce((s, a) => s + a[0].qtd * a[0].unit, 0);
+    h += '<div class="ci-bloco" style="margin-top:12px" data-ch="' + ch + '"><h4>' + esc(NF_COMODOS[ch].nome) + ' <span style="margin-left:auto; text-transform:none; letter-spacing:0; color:var(--tinta2)">' + moeda(soma) + '</span></h4>' +
+      '<div class="campo" style="margin-bottom:8px"><label>Lançar no cômodo</label><select class="nf-alvo">' + opts + '</select></div>' +
+      g.map(a => '<label class="checa" style="display:flex; gap:9px; align-items:center; padding:5px 0; border-top:1px dashed var(--linha)"><input type="checkbox" class="nf-ck" data-k="' + a[1] + '" checked><span style="flex:1">' + esc(a[0].desc) + (a[0].qtd > 1 ? ' <small>× ' + a[0].qtd + '</small>' : '') + (a[0].parcelas ? ' <small>· ' + a[0].parcelas + 'x no cartão</small>' : (a[0].pago ? ' <small>· pago</small>' : '')) + '</span><b class="dinheiro">' + moeda(a[0].qtd * a[0].unit) + '</b></label>').join('') +
+      '</div>';
+  });
+  abrirModal('Lançar notas fiscais de 26/12/2026', h, false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Lançar itens selecionados';
+}
+function aplicarNF(){
+  const its = nfItens(), venc = vm('nfVenc'), data3 = vm('nfData3') || '2026-12-26';
+  const alvoPor = {}; let criados = 0, lancados = 0, total = 0;
+  document.querySelectorAll('#mCorpo .ci-bloco[data-ch]').forEach(b => {
+    const ch = b.dataset.ch; let v = b.querySelector('.nf-alvo').value;
+    if(v === '__novo'){ const c = {id:uid(), nome:NF_COMODOS[ch].nome, larg:'', comp:'', orcado:0}; D.comodos.push(c); v = c.id; criados++; }
+    alvoPor[ch] = v;
+  });
+  document.querySelectorAll('#mCorpo .nf-ck').forEach(ck => {
+    if(!ck.checked) return;
+    const k = +ck.dataset.k, x = its[k], ref = NF_ID + ':' + k;
+    if(D.itens.some(i => i.nfRef === ref)) return;
+    const data = x.nf === 'C' ? data3 : x.data, q = x.parcelas || 1;
+    const novo = {id:uid(), comodoId:alvoPor[x.cm], categoria:x.cat, profissao:'', desc:x.desc, empresa:x.empresa, contato:'',
+      medida:x.medida || 0, unidade:x.unidade || 'un', qtd:x.qtd, valorUnit:x.unit, forma:x.forma, parcelas:q, tipo:x.tipo || '',
+      status:'Comprado', pago:!!x.pago, dataPago:x.pago ? data : '', desconto:0, data:data,
+      inicioPag:x.venc === 'painel' ? venc : '', obs:x.obs, dim:x.dim || {}, dimObs:'', nfRef:ref};
+    D.itens.push(novo);
+    if(q > 1) itemMigrar(novo);
+    lancados++; total += x.qtd * x.unit;
+  });
+  D.imports = D.imports || {}; D.imports[NF_ID] = true;
+  salvar(); fecharModal(); tudo(); toast(lancados + ' itens lançados · ' + moeda(total) + (criados ? ' · ' + criados + ' cômodo(s) criado(s)' : ''));
+}
+
 function aplicarPlanta(){
   const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
   document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
@@ -3749,7 +3876,7 @@ function ciAbertura(){
 }
 function ciAtalho(prof, desc){
   ciKindSet('mo');
-  const pf = document.getElementById('ciProf'); if(pf) pf.value = prof;
+  profSet('ciProf', prof);
   const d = document.getElementById('ciProd'); if(d && !d.value.trim()) d.value = desc;
   if(d) d.focus();
 }
@@ -3774,7 +3901,7 @@ function blocoCompras(comodoId){
               '<input id="ciProd" placeholder="Ex.: fechadura eletrônica, cortina, piso" onkeydown="if(event.key===\'Enter\')addItemComodo(\'' + comodoId + '\')"></div>' +
             '<div class="campo l2"><label id="ciLojaLbl">Loja / fornecedor</label><input id="ciLoja" placeholder="Ex.: Mercado Livre"></div>' +
             '<div class="campo l2"><label>Categoria</label><select id="ciCat" onchange="ciKindSet(this.value===\'Mão de obra\' ? \'mo\' : \'prod\', true)">' + opcoes(CATEGORIAS, 'Móveis prontos') + '</select></div>' +
-            '<div class="campo l2" id="ciProfBox" style="display:none"><label>Tipo de profissional (escolha ou digite)</label><input id="ciProf" list="dlProf" placeholder="Ex.: Chaveiro, Pedreiro…" autocomplete="off">' + dlProfissoes() + '</div>' +
+            '<div class="campo l2" id="ciProfBox" style="display:none"><label>Tipo de profissional</label>' + profCampo('ciProf', '') + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="ci-bloco b2">' +
@@ -3973,7 +4100,7 @@ function lcEditor(i, comodoId){
     '<div class="campo l4"><label>Nome / descrição</label>' + txt('desc', i.desc) + '</div>' +
     '<div class="campo l2"><label>' + (mo ? 'Profissional / empresa' : 'Loja / fornecedor') + '</label>' + txt('empresa', i.empresa) + '</div>' +
     '<div class="campo l2"><label>Categoria</label><select' + ed('categoria') + '>' + opcoes(CATEGORIAS, i.categoria) + '</select></div>' +
-    (mo ? '<div class="campo l4"><label>Tipo de profissional</label><input list="dlProf" value="' + esc(i.profissao || '') + '"' + ed('profissao') + ' autocomplete="off">' + dlProfissoes() + '</div>' : '') +
+    (mo ? '<div class="campo l4"><label>Tipo de profissional</label>' + profCampo('lcProf_' + I, i.profissao, "lcEdit('" + I + "','profissao',H)") + '</div>' : '') +
     '<div class="campo"><label>Quantidade</label>' + num('qtd', i.qtd || 1) + '</div>' +
     '<div class="campo"><label>Valor unitário (R$)</label>' + num('valorUnit', i.valorUnit) + '</div>' +
     '<div class="campo"><label>Metragem / medida</label>' + num('medida', i.medida) + '</div>' +
@@ -4087,6 +4214,7 @@ function addItemComodo(comodoId){
   ['ciProd','ciLoja','ciValor','ciVenc','ciVenc2','ciMed'].forEach(k => { const el = document.getElementById(k); if(el){ el.value = ''; if(el.dataset) delete el.dataset.auto; } });
   const qq = document.getElementById('ciQtd'); if(qq) qq.value = '1';
   const tt2 = document.getElementById('ciTipo'); if(tt2) tt2.value = '';
+  profSet('ciProf', '');
   const vv = document.getElementById('ciVm'); if(vv) vv.value = 'un';
   ciKindSet('prod');
   previaParcela();
@@ -4108,7 +4236,7 @@ function abrirItem(id, voltar){
     '<div class="grade">' +
     '<div class="campo l2"><label>Cômodo</label><select id="iComodo">'+selComodo+'</select></div>' +
     '<div class="campo l2"><label>Categoria</label><select id="iCat" onchange="alternaProfissao()">'+opcoes(CATEGORIAS, i.categoria)+'</select></div>' +
-    '<div class="campo l2" id="boxProf" style="'+(i.categoria==='Mão de obra'?'':'display:none')+'"><label>Tipo de profissional (escolha ou digite)</label><input id="iProf" list="dlProf" value="'+esc(i.profissao||'')+'" placeholder="Ex.: Chaveiro, Pedreiro…" autocomplete="off">'+dlProfissoes()+'</div>' +
+    '<div class="campo l2" id="boxProf" style="'+(i.categoria==='Mão de obra'?'':'display:none')+'"><label>Tipo de profissional</label>'+profCampo('iProf', i.profissao)+'</div>' +
     '<div class="campo l4"><label>O que é</label><input id="iDesc" value="'+esc(i.desc)+'" placeholder="Ex.: porcelanato 80×80 acetinado"></div>' +
     '<div class="campo l4"><label>Tipo do item — abre os campos de medidas (altura, largura, profundidade…)</label><select id="iTipo" onchange="dimRender()">'+opcoesTipoItem(i.tipo||'')+'</select></div>' +
     '<div class="campo l4" id="dimBox"></div>' +
@@ -4180,6 +4308,7 @@ function calcItem(){
 function salvarModal(){
   if(!ctx) return;
   if(ctx.tipo === 'planta'){ aplicarPlanta(); return; }
+  if(ctx.tipo === 'nf'){ aplicarNF(); return; }
   if(ctx.tipo === 'pasta'){
     const u = vm('pLink').trim();
     if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
