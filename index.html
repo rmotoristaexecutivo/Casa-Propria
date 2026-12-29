@@ -973,7 +973,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
-      <div class="corpo"><div class="totais-reforma" id="totaisReforma"></div><div id="lavAviso"></div><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
+      <div class="corpo"><div class="totais-reforma" id="totaisReforma"></div><div id="lavAviso"></div><div id="mlAviso"></div><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
     </div>
 
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
@@ -1065,7 +1065,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-27-m';
+const VERSAO = '2026-12-28-d';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2686,7 +2686,7 @@ function renderPlanta(){
       '</button>';
   }).join('');
   const faltam = D.comodos.filter(c => { const it = plAlvoItem(c); return it && it.larg && it.comp && !(n(c.larg) || n(c.comp)); }).length;
-  nfDesenharAviso(); lavDesenharAviso(); totaisReformaDesenhar();
+  nfDesenharAviso(); lavDesenharAviso(); mlDesenharAviso(); totaisReformaDesenhar();
   const bp = document.getElementById('btnPlanta'); if(bp) bp.style.display = faltam ? '' : 'none';
   const av = document.getElementById('plantaAviso');
   if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
@@ -3122,7 +3122,7 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
-const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)', total:'var(--c2)'};
+const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)', total:'var(--c2)', ml:'var(--c5)'};
 function abrirModal(titulo, corpo, podeExcluir){
   const mdl = document.querySelector('#fundo .modal');
   if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
@@ -3858,6 +3858,165 @@ function lavAplicar(){
   salvar(); tudo(); toast('Lavanderia lançada com 2,00 × 2,00 m (4,00 m²)');
 }
 
+/* =========================================================
+   Compra do Mercado Livre (28/12/2026) — Pix + cartão 3x
+   ========================================================= */
+const ML_ID = 'ml-2026-12-28';
+const ML_LIQ = 1787.48, ML_JUROS = 98.60, ML_PIX = 787.48, ML_CARTAO = 1000.00;
+const ML_COMODOS = {
+  sala:{rx:/^sala/, nome:'Sala'}, cozinha:{rx:/cozinha/, nome:'Cozinha'}, corredor:{rx:/corredor/, nome:'Corredor'},
+  qcasal:{rx:/casal/, nome:'Quarto casal'}, qsolt:{rx:/solteir/, nome:'Quarto Solteiro'}, banheiro:{rx:/banh|wc|lavabo/, nome:'Banheiro'},
+  terraco:{rx:/terraco|varanda|garden/, nome:'Terraço / Garden'}
+};
+const r2 = x => Math.round(x * 100) / 100;
+function mlLinhas(){
+  // g = valor bruto (da linha do pedido, antes de desconto/cupom/frete)
+  const L = [];
+  const add = (prod, desc, cm, qtd, g, cat, tipo, obs) => L.push({prod:prod, desc:desc, cm:cm, qtd:qtd, g:g, cat:cat, tipo:tipo || '', obs:obs || ''});
+  add('canal', 'Canaleta industrial fechada', 'cozinha', 1, 41.87 / 2, 'Elétrica');
+  add('canal', 'Canaleta industrial fechada', 'sala', 1, 41.87 / 2, 'Elétrica');
+  add('cabo', 'Cabo elétrico flexível unipolar 1,5 mm — rolo preto', 'sala', 1, 188, 'Elétrica', '', 'Uso na casa toda: spots de todos os cômodos e fitas LED da sala e da cozinha (lançado na Sala só para registro).');
+  add('painel', 'Painel de LED plafon 36 W quadrado', 'banheiro', 1, 189.90, 'Iluminação', 'Plafon / spot / embutido');
+  add('fita', 'Fita LED 24 V 18 W/m, 240 LEDs, 4100 K (5 m)', 'sala', 2, 243 / 2, 'Iluminação', 'Fita LED / perfil');
+  add('fita', 'Fita LED 24 V 18 W/m, 240 LEDs, 4100 K (5 m)', 'cozinha', 2, 243 / 2, 'Iluminação', 'Fita LED / perfil');
+  add('emerg', 'Luminária de emergência (kit com 2)', 'qcasal', 1, 31.27 / 2, 'Iluminação', 'Lâmpada / refletor');
+  add('emerg', 'Luminária de emergência (kit com 2)', 'qsolt', 1, 31.27 / 2, 'Iluminação', 'Lâmpada / refletor');
+  add('fonte', 'Fonte chaveada 10 A 24 V 240 W', 'sala', 2, 240 / 2, 'Iluminação');
+  add('fonte', 'Fonte chaveada 10 A 24 V 240 W', 'cozinha', 2, 240 / 2, 'Iluminação');
+  add('perfil', 'Perfil slim 2 m para fita LED', 'sala', 5, 181.50 / 2, 'Iluminação', 'Fita LED / perfil');
+  add('perfil', 'Perfil slim 2 m para fita LED', 'cozinha', 5, 181.50 / 2, 'Iluminação', 'Fita LED / perfil');
+  const spotG = 118.50 + 286.40, un = spotG / 22;
+  [['cozinha', 4], ['sala', 8], ['corredor', 3], ['qcasal', 3], ['qsolt', 3]].forEach(a => add('spot', 'Spot LED embutido', a[0], a[1], un * a[1], 'Iluminação', 'Plafon / spot / embutido'));
+  add('spot', 'Spot LED embutido — reserva', 'sala', 1, un, 'Iluminação', 'Plafon / spot / embutido', 'Itens de reserva.');
+  add('borne', 'Conectores borne Sak de passagem (kit com 10)', 'sala', 1, 67.48 / 2, 'Elétrica');
+  add('borne', 'Conectores borne Sak de passagem (kit com 10)', 'cozinha', 1, 67.48 / 2, 'Elétrica');
+  add('fiopp', 'Fio cabinho PP 2 x 1,5 mm — rolo de 20 m', 'terraco', 1, 85, 'Elétrica');
+  add('trilho', 'Trilho DIN perfurado galvanizado (meio metro)', 'sala', 1, 28.99 / 2, 'Elétrica');
+  add('trilho', 'Trilho DIN perfurado galvanizado (meio metro)', 'cozinha', 1, 28.99 / 2, 'Elétrica');
+  add('quadro', 'Quadro de distribuição de embutir Steck 16 (caixa da fonte)', 'sala', 1, 139.14 / 2, 'Elétrica', 'Tomada / interruptor / quadro de luz');
+  add('quadro', 'Quadro de distribuição de embutir Steck 16 (caixa da fonte)', 'cozinha', 1, 139.14 / 2, 'Elétrica', 'Tomada / interruptor / quadro de luz');
+  add('fioflex', 'Fio cabo flexível 1,5 mm — rolo vermelho', 'sala', 1, 200, 'Elétrica', '', 'Uso na casa toda: spots de todos os cômodos e fitas LED da sala e da cozinha (lançado na Sala só para registro).');
+  const bruto = L.reduce((t, x) => t + x.g, 0), f = ML_LIQ / bruto;
+  L.forEach(x => { x.v = r2(x.g * f); });
+  let dif = r2(ML_LIQ - L.reduce((t, x) => t + x.v, 0)); L.slice().sort((a, b) => b.v - a.v)[0].v = r2(L.slice().sort((a, b) => b.v - a.v)[0].v + dif);
+  // cartão: começa pelas fitas LED (que levam os juros) e segue na ordem do pedido; o item da virada é dividido
+  const ordem = L.filter(x => x.prod === 'fita').concat(L.filter(x => x.prod !== 'fita'));
+  const out = []; let cum = 0;
+  // procura, em centavos, um conjunto de linhas inteiras que some exatamente o valor do cartão (sem dividir nenhum item);
+  // prefere as fitas LED e depois a ordem do pedido
+  const cents = ordem.map(x => Math.round(x.v * 100)), alvoC = Math.round(ML_CARTAO * 100), n_ = ordem.length;
+  const reach = []; for(let i = 0; i <= n_; i++) reach.push(new Uint8Array(alvoC + 1));
+  reach[n_][0] = 1;
+  for(let i = n_ - 1; i >= 0; i--){ const c = cents[i], ri = reach[i], rn = reach[i + 1]; for(let r = 0; r <= alvoC; r++){ if(rn[r] || (r >= c && rn[r - c])) ri[r] = 1; } }
+  if(reach[0][alvoC]){
+    let rem = alvoC;
+    ordem.forEach((x, i) => { const c = cents[i]; if(rem >= c && reach[i + 1][rem - c]){ rem -= c; out.push(Object.assign({}, x, {forma:'cartao'})); } else out.push(Object.assign({}, x, {forma:'pix'})); });
+  } else {
+    ordem.forEach(x => {
+      if(cum >= ML_CARTAO - 0.005){ out.push(Object.assign({}, x, {forma:'pix'})); return; }
+      if(cum + x.v <= ML_CARTAO + 0.005){ out.push(Object.assign({}, x, {forma:'cartao'})); cum = r2(cum + x.v); return; }
+      const c = r2(ML_CARTAO - cum), pix = r2(x.v - c);
+      out.push(Object.assign({}, x, {forma:'cartao', v:c, parte:'cartão'}), Object.assign({}, x, {forma:'pix', v:pix, parte:'Pix'})); cum = ML_CARTAO;
+    });
+  }
+  const fitas = out.filter(x => x.prod === 'fita' && x.forma === 'cartao'), sf = fitas.reduce((t, x) => t + x.v, 0);
+  fitas.forEach((x, k) => { x.j = k === fitas.length - 1 ? r2(ML_JUROS - fitas.slice(0, -1).reduce((t, y) => t + y.j, 0)) : r2(ML_JUROS * x.v / sf); });
+  out.forEach(x => { if(x.j == null) x.j = 0; });
+  // cada linha de fita guarda os juros para o caso de o usuário trocar a forma; só vale no cartão
+  return out;
+}
+function mlPendente(){ return !(D.imports && D.imports[ML_ID]); }
+function mlDesenharAviso(){
+  const el = document.getElementById('mlAviso'); if(!el) return;
+  if(!mlPendente()){ el.innerHTML = ''; return; }
+  const L = mlLinhas();
+  el.innerHTML = '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; background:color-mix(in srgb, var(--c5) 12%, var(--carta)); border-color:var(--c5)">' +
+    '<span style="flex:1; min-width:220px">🛒 <b>Compra do Mercado Livre pronta para lançar</b> — iluminação e elétrica, ' + L.length + ' lançamentos · R$ 1.886,08 — Pix R$ 787,48 (pago) + cartão 3x de R$ 366,20 a partir de 15/01/2027. Um clique lança tudo.</span>' +
+    '<button class="btn" onclick="abrirML()">Conferir antes</button><button class="btn primario" onclick="mlLancarTudo()">Lançar tudo agora</button></div>';
+}
+function mlResumoVivo(){
+  let pix = 0, cart = 0, jur = 0;
+  document.querySelectorAll('#mCorpo .ml-lin').forEach(r => {
+    const on = r.querySelector('.ml-ck').checked, f = r.querySelector('.ml-forma').value, v = +r.dataset.v, j = +r.dataset.j;
+    const tot = v + (f === 'cartao' ? j : 0);
+    r.querySelector('.ml-val').textContent = moeda(tot);
+    if(!on) return;
+    if(f === 'pix') pix += v; else { cart += v; jur += j; }
+  });
+  const el = document.getElementById('mlBarra'); if(!el) return;
+  const okP = Math.abs(pix - ML_PIX) < 0.05, okC = Math.abs(cart + jur - (ML_CARTAO + ML_JUROS)) < 0.05;
+  el.innerHTML = '<span style="color:' + (okP ? 'var(--c2)' : 'var(--c4, #d33)') + '">Pix <b>' + moeda(pix) + '</b> <small>(compra: ' + moeda(ML_PIX) + ')</small></span> · ' +
+    '<span style="color:' + (okC ? 'var(--c2)' : 'var(--c4, #d33)') + '">Cartão <b>' + moeda(cart + jur) + '</b> <small>(compra: ' + moeda(ML_CARTAO + ML_JUROS) + ' = 3x ' + moeda((cart + jur) / 3) + ')</small></span> · Total <b>' + moeda(pix + cart + jur) + '</b>';
+}
+function abrirML(){
+  ctx = {tipo:'ml', id:null};
+  const L = mlLinhas(), ordem = ['sala','cozinha','corredor','qcasal','qsolt','banheiro','terraco','?'];
+  const cmp = (a, b) => a.desc.localeCompare(b.desc, 'pt-BR', {sensitivity:'base'});
+  let h = '<p class="dica" style="margin-top:0">Compra única no <b>Mercado Livre</b>: R$ 1.886,08 = Pix R$ 787,48 + cartão 3x de R$ 366,20 (R$ 1.000,00 + R$ 98,60 de juros). O desconto, os cupons e o frete já estão diluídos nos itens, e os juros ficam nas fitas LED. Ajuste a forma de pagamento de cada linha se precisar — a barra abaixo confere os totais.</p>' +
+    '<div id="mlBarra" style="position:sticky; top:0; z-index:5; margin-bottom:10px; font-size:13px; padding:10px 14px; border-radius:11px; background:var(--carta2); border:1px solid var(--linha); box-shadow:0 4px 10px rgba(0,0,0,.06)"></div>' +
+    '<div class="grade"><div class="campo l2"><label>Data da compra</label><input type="date" id="mlData" value="2026-12-28"></div>' +
+    '<div class="campo l2"><label>1º vencimento do cartão</label><input type="date" id="mlVenc" value="2027-01-15"></div></div>';
+  ordem.forEach(ch => {
+    const g = L.map((x, k) => [x, k]).filter(a => a[0].cm === ch).sort((a, b) => cmp(a[0], b[0])); if(!g.length) return;
+    const nome = ch === '?' ? '⚠️ Definir o cômodo' : ML_COMODOS[ch].nome;
+    let opts = '';
+    if(ch !== '?'){ const c = D.comodos.find(x => ML_COMODOS[ch].rx.test(plNorm(x.nome))); opts = D.comodos.map(x => '<option value="' + x.id + '"' + (c && c.id === x.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>').join('') + (c ? '' : '<option value="__novo:' + ch + '" selected>➕ Criar “' + esc(ML_COMODOS[ch].nome) + '”</option>'); }
+    h += '<div class="ci-bloco" style="margin-top:12px" data-ch="' + ch + '"><h4>' + esc(nome) + '</h4>' +
+      (ch === '?' ? '' : '<div class="campo" style="margin-bottom:8px"><label>Lançar no cômodo</label><select class="ml-alvo">' + opts + '</select></div>') +
+      g.map(a => { const x = a[0];
+        const rooms = ch === '?' ? '<select class="ml-room" style="margin-top:6px; width:100%"><option value="">— escolha o cômodo —</option>' + D.comodos.map(c => '<option value="' + c.id + '">' + esc(c.nome) + '</option>').join('') + '</select>' : '';
+        return '<div class="ml-lin" data-k="' + a[1] + '" data-v="' + x.v + '" data-j="' + x.j + '" style="padding:7px 0; border-top:1px dashed var(--linha)">' +
+          '<div style="display:flex; gap:9px; align-items:center"><input type="checkbox" class="ml-ck" checked onchange="mlResumoVivo()" style="width:20px; height:20px; flex:none; margin:0"><span style="flex:1; font-size:13.5px">' + esc(x.desc) + (x.qtd > 1 ? ' <small>× ' + x.qtd + '</small>' : '') + (x.parte ? ' <small>· parte no ' + x.parte + '</small>' : '') + '</span><b class="dinheiro ml-val" style="font-size:13px"></b></div>' +
+          '<div style="margin:5px 0 0 26px; display:flex; gap:8px; flex-wrap:wrap"><select class="ml-forma" onchange="mlResumoVivo()" style="flex:0 0 auto; width:auto; min-width:170px"><option value="pix"' + (x.forma === 'pix' ? ' selected' : '') + '>⚡ Pix — pago</option><option value="cartao"' + (x.forma === 'cartao' ? ' selected' : '') + '>💳 Cartão 3x</option></select>' +
+          (x.j ? '<small style="align-self:center; color:var(--tinta2)">inclui juros do cartão ' + moeda(x.j) + '</small>' : '') + '</div>' + rooms + '</div>'; }).join('') + '</div>';
+  });
+  abrirModal('Lançar compra do Mercado Livre', h, false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Lançar itens selecionados';
+  mlResumoVivo();
+}
+function mlExecutar(sel, data, venc){
+  const L = mlLinhas(), alvoPor = {};
+  const resolve = (ch) => {
+    if(alvoPor[ch]) return alvoPor[ch];
+    let c = D.comodos.find(x => ML_COMODOS[ch].rx.test(plNorm(x.nome)));
+    if(!c){ c = {id:uid(), nome:ML_COMODOS[ch].nome, larg:'', comp:'', orcado:0}; D.comodos.push(c); }
+    return (alvoPor[ch] = c.id);
+  };
+  let lanc = 0, total = 0;
+  sel.forEach(it => {
+    const x = L[it.k], ref = ML_ID + ':' + it.k; if(!x || D.itens.some(i => i.nfRef === ref)) return;
+    let cid = it.cid; if(!cid || cid.indexOf('__novo') === 0) cid = resolve(x.cm);
+    const card = it.forma === 'cartao', tot = r2(x.v + (card ? x.j : 0)), q = card ? 3 : 1;
+    const novo = {id:uid(), comodoId:cid, categoria:x.cat, profissao:'', desc:x.desc + (x.parte ? ' (parte ' + (card ? 'no cartão' : 'no Pix') + ')' : ''), empresa:'Mercado Livre', contato:'',
+      medida:0, unidade:'un', qtd:x.qtd, valorUnit:tot / x.qtd, forma:card ? 'Cartão de crédito' : 'Pix', parcelas:q, tipo:x.tipo || '',
+      status:'Comprado', pago:!card, dataPago:card ? '' : data, desconto:0, data:data, inicioPag:card ? venc : '',
+      obs:'Mercado Livre ' + data.split('-').reverse().join('/') + ' — valor líquido (desconto, cupons e frete diluídos)' + (card && x.j ? ' + juros do cartão R$ ' + String(x.j.toFixed(2)).replace('.', ',') : '') + (x.parte ? '; compra dividida entre Pix e cartão' : '') + (x.obs ? '\n' + x.obs : ''), dim:{}, dimObs:'', nfRef:ref};
+    D.itens.push(novo); if(q > 1) itemMigrar(novo); lanc++; total += tot;
+  });
+  D.imports = D.imports || {}; D.imports[ML_ID] = true;
+  salvar(); tudo(); toast(lanc + ' lançamentos · ' + moeda(total));
+  return lanc;
+}
+function mlLancarTudo(){
+  const sel = mlLinhas().map((x, k) => ({k:k, forma:x.forma, cid:''}));
+  mlExecutar(sel, '2026-12-28', '2027-01-15');
+}
+function aplicarML(){
+  const data = vm('mlData') || '2026-12-28', venc = vm('mlVenc') || '2027-01-15';
+  const falta = [];
+  document.querySelectorAll('#mCorpo .ml-lin').forEach(r => { if(r.querySelector('.ml-ck').checked){ const rm = r.querySelector('.ml-room'); if(rm && !rm.value) falta.push(r); } });
+  if(falta.length){ toast('Escolha o cômodo dos itens marcados com ⚠️ (' + falta.length + ')'); falta[0].scrollIntoView({block:'center'}); return; }
+  const porBloco = {};
+  document.querySelectorAll('#mCorpo .ci-bloco[data-ch]').forEach(b => { const se = b.querySelector('.ml-alvo'); if(se) porBloco[b.dataset.ch] = se.value; });
+  const sel = [];
+  document.querySelectorAll('#mCorpo .ml-lin').forEach(r => {
+    if(!r.querySelector('.ml-ck').checked) return;
+    const rm = r.querySelector('.ml-room'), bl = r.closest('.ci-bloco');
+    sel.push({k:+r.dataset.k, forma:r.querySelector('.ml-forma').value, cid:rm ? rm.value : (porBloco[bl.dataset.ch] || '')});
+  });
+  fecharModal(); mlExecutar(sel, data, venc);
+}
+
 function aplicarPlanta(){
   const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
   document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
@@ -4391,6 +4550,7 @@ function salvarModal(){
   if(ctx.tipo === 'planta'){ aplicarPlanta(); return; }
   if(ctx.tipo === 'nf'){ aplicarNF(); return; }
   if(ctx.tipo === 'total'){ fecharModal(); return; }
+  if(ctx.tipo === 'ml'){ aplicarML(); return; }
   if(ctx.tipo === 'pasta'){
     const u = vm('pLink').trim();
     if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
