@@ -1072,7 +1072,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-28-h';
+const VERSAO = '2026-12-29-a';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3854,7 +3854,25 @@ function aplicarNF(){
 }
 
 /* ---- Total da reforma: produtos x mão de obra ---- */
-function abrirTotalReforma(){
+let _trCats = [], trCatAberta = '';
+function trCatToggle(x, btn){
+  const nome = _trCats[x]; trCatAberta = (trCatAberta === nome) ? '' : nome;
+  document.querySelectorAll('.tr-cat').forEach(b => {
+    const on = b === btn && trCatAberta === nome, l = b.nextElementSibling;
+    b.setAttribute('aria-expanded', on); if(l) l.hidden = !on;
+    const sg = b.querySelector('.lc-seta'); if(sg) sg.style.transform = 'rotate(' + (on ? 90 : 0) + 'deg)';
+  });
+}
+function trCatMudar(id, cat){
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  i.categoria = cat; salvar(); try{ tudo(); }catch(e){}
+  const corpo = document.getElementById('mCorpo'), y = corpo ? corpo.scrollTop : 0;
+  abrirTotalReforma(true);
+  const c2 = document.getElementById('mCorpo'); if(c2) c2.scrollTop = y;
+  toast('Categoria alterada para ' + cat);
+}
+function abrirTotalReforma(manter){
+  if(!manter) trCatAberta = '';
   ctx = {tipo:'total', id:null};
   const ativos = itensAtivos(), ehMo = i => i.categoria === 'Mão de obra';
   const agg = arr => ({n:arr.length, tot:arr.reduce((s, i) => s + totalItem(i), 0), pago:arr.reduce((s, i) => s + itemPagoValor(i), 0)});
@@ -3878,7 +3896,21 @@ function abrirTotalReforma(){
     '</tbody><tfoot><tr style="border-top:2px solid var(--tinta3); font-weight:800"><td style="' + td + '; text-align:left">Total geral</td><td class="dinheiro" style="' + td + '">' + moeda(P.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(M.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(T.tot) + '</td><td class="dinheiro" style="' + td + '">' + moeda(T.pago) + '</td><td class="dinheiro" style="' + td + '">' + moeda(Math.max(0, T.tot - T.pago)) + '</td></tr></tfoot></table></div>';
   const cats = {}; ativos.forEach(i => { const k = i.categoria || 'Outros'; cats[k] = (cats[k] || 0) + totalItem(i); });
   const catL = Object.keys(cats).map(k => [k, cats[k]]).sort((a, b) => b[1] - a[1]), maxC = catL.length ? catL[0][1] : 1;
-  const porCat = catL.map(a => '<div style="display:flex; align-items:center; gap:10px; padding:4px 0"><span style="flex:0 0 190px; font-size:13px">' + esc(a[0]) + '</span><span style="flex:1; height:9px; background:var(--carta2); border-radius:6px; overflow:hidden"><i style="display:block; height:100%; width:' + Math.max(2, a[1] / maxC * 100) + '%; background:' + (a[0] === 'Mão de obra' ? 'var(--c3)' : 'var(--c5)') + '"></i></span><b class="dinheiro" style="flex:0 0 105px; text-align:right; font-size:13px">' + moeda(a[1]) + '</b></div>').join('');
+  _trCats = catL.map(a => a[0]);
+  const porCat = catL.map((a, x) => {
+    const lista = ativos.filter(i => (i.categoria || 'Outros') === a[0]).sort((u, v) => totalItem(v) - totalItem(u));
+    const ab = trCatAberta === a[0], mo = a[0] === 'Mão de obra';
+    return '<button type="button" class="tr-cat" onclick="trCatToggle(' + x + ', this)" aria-expanded="' + ab + '" title="Ver o que tem nesta categoria" style="display:flex; align-items:center; gap:10px; padding:5px 0; width:100%; background:none; border:0; cursor:pointer; text-align:left; color:inherit; font:inherit">' +
+      '<span style="flex:0 0 190px; font-size:13px"><span class="lc-seta" style="display:inline-block; width:14px; transition:transform .15s; transform:rotate(' + (ab ? 90 : 0) + 'deg)">▶</span> ' + esc(a[0]) + ' <small style="color:var(--tinta3)">(' + lista.length + ')</small></span>' +
+      '<span style="flex:1; height:9px; background:var(--carta2); border-radius:6px; overflow:hidden"><i style="display:block; height:100%; width:' + Math.max(2, a[1] / maxC * 100) + '%; background:' + (mo ? 'var(--c3)' : 'var(--c5)') + '"></i></span>' +
+      '<b class="dinheiro" style="flex:0 0 105px; text-align:right; font-size:13px">' + moeda(a[1]) + '</b></button>' +
+      '<div class="tr-cat-lista"' + (ab ? '' : ' hidden') + ' style="margin:2px 0 10px 18px; border-left:3px solid var(--linha); padding-left:10px">' +
+      lista.map(i => '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 0; border-bottom:1px dashed var(--linha); font-size:13px">' +
+        '<span style="flex:1 1 180px; min-width:0"><b>' + esc(i.desc || 'Item') + '</b>' + (n(i.qtd) > 1 ? ' <small style="color:var(--tinta3)">× ' + String(n(i.qtd)).replace('.', ',') + '</small>' : '') + '<br><small style="color:var(--tinta3)">' + esc(comodoNome(i.comodoId)) + (i.empresa ? ' · ' + esc(i.empresa) : '') + '</small></span>' +
+        '<b class="dinheiro">' + moeda(totalItem(i)) + '</b>' +
+        (mo ? '' : '<select aria-label="Categoria" onchange="trCatMudar(\'' + esc(i.id) + '\', this.value)" style="width:auto; max-width:175px; font-size:12.5px; padding:4px 6px">' + opcoes(CATEGORIAS.filter(c => c !== 'Mão de obra'), i.categoria || 'Outros') + '</select>') +
+        '</div>').join('') + '</div>';
+  }).join('');
   abrirModal('Total da reforma',
     '<div style="text-align:center; padding:6px 0 14px"><div style="font:700 12px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tinta3)">Total lançado na reforma</div>' +
     '<div class="dinheiro" style="font-size:38px; font-weight:800; line-height:1.15">' + moeda(T.tot) + '</div>' +
