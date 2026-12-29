@@ -144,6 +144,13 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .lc-det{margin-top:10px; padding-top:10px; border-top:1px dashed var(--linha)} .lc-det[hidden]{display:none}
 .lc-sec_old{font:700 12px "Inter",sans-serif; text-transform:uppercase; letter-spacing:.1em; color:var(--tinta3); margin:14px 0 6px}
 .sino{position:relative; width:42px; height:42px; border-radius:50%; border:1.5px solid var(--linha2); background:var(--carta); cursor:pointer; font-size:19px; display:grid; place-items:center; flex:none; margin-right:10px; padding:0}
+.sino b.av{background:#d9822b}
+.al-sec.sem{color:#b54708}
+.al-lin.sa{grid-template-columns:1fr auto; border-left-color:#f79009; background:color-mix(in srgb,#f79009 7%,var(--carta))}
+.al-lin.sa .acoes{align-items:center}
+.al-lin.sa input[type=date]{width:auto; min-width:150px}
+.sa-todos{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 2px 10px}
+.sa-todos input{width:auto; min-width:150px}
 .sino b{position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:10px; background:#d92d20; color:#fff; font:700 11px/19px "Inter",sans-serif; text-align:center}
 .sino.toca{animation:sinoToca 1.2s ease-in-out 3}
 @keyframes sinoToca{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}}
@@ -1065,7 +1072,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-28-e';
+const VERSAO = '2026-12-28-g';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -3551,13 +3558,63 @@ function alertasAgora(){
 }
 let _alQtd = 0;
 function alertaAtualizar(){
-  const a = alertasAgora(), qtd = a.hoje.length + a.atraso.length;
+  const a = alertasAgora(), qtd = a.hoje.length + a.atraso.length, sem = itensSemAlerta().length;
   const b = document.getElementById('sinoN'), s = document.getElementById('sino');
-  if(b){ b.hidden = !qtd; b.textContent = qtd > 99 ? '99+' : qtd; }
-  if(s){ s.title = qtd ? qtd + ' conta(s) para pagar' : 'Nenhuma conta vencendo'; }
+  if(b){ b.hidden = !(qtd || sem); b.textContent = qtd ? (qtd > 99 ? '99+' : qtd) : '!'; b.classList.toggle('av', !qtd); }
+  if(s){ s.title = qtd ? qtd + ' conta(s) para pagar' : (sem ? sem + ' item(ns) sem aviso de vencimento' : 'Nenhuma conta vencendo'); }
   if(document.getElementById('alertas').classList.contains('on')) alertaDesenhar();
   return a;
 }
+/* Itens de compra e mão de obra que NÃO vão avisar: não pagos e sem data de vencimento
+   (ou vencidos há mais tempo do que o sino mostra). "Orçado" fica de fora: ainda não é uma conta. */
+function itensSemAlerta(){
+  const h = hojeISO(), L = [];
+  itensAtivos().forEach(i => {
+    if(i.status === 'Orçado' || n(totalItem(i)) <= 0) return;
+    let sem = 0, velhas = 0;
+    if(itemParcelado(i)){
+      itemGarantirParcelas(i).forEach(p => { if(p.pago) return; if(!p.venc) sem++; else if(diasEntre(h, p.venc) < -ALERTA_ATRASO_DIAS) velhas++; });
+    } else if(!i.pago){
+      const v = itemVencUnico(i); if(!v) sem = 1; else if(diasEntre(h, v) < -ALERTA_ATRASO_DIAS) velhas = 1;
+    }
+    if(!sem && !velhas) return;
+    const par = itemParcelado(i);
+    const motivo = sem ? (par ? sem + (sem > 1 ? ' parcelas sem data de vencimento' : ' parcela sem data de vencimento') : 'sem data de vencimento')
+                       : (par ? velhas + (velhas > 1 ? ' parcelas vencidas' : ' parcela vencida') + ' há mais de ' + ALERTA_ATRASO_DIAS + ' dias' : 'venceu há mais de ' + ALERTA_ATRASO_DIAS + ' dias');
+    L.push({i:i, sem:sem, velhas:velhas, par:par, motivo:motivo});
+  });
+  return L;
+}
+function semAlertaLinha(x){
+  const i = x.i, mo = i.categoria === 'Mão de obra';
+  const pode = x.sem || !x.par;   /* parcelas antigas com data: só abrir o item */
+  return '<div class="al-lin sa"><div class="tx"><b>' + esc(i.desc || 'Item') + '</b><small>' + (mo ? 'Mão de obra' : 'Produtos') + ' · ' + esc(comodoNome(i.comodoId)) + (i.status ? ' · ' + esc(i.status) : '') + (i.forma ? ' · ' + esc(i.forma) : '') + ' · <b style="color:#b54708">' + esc(x.motivo) + '</b></small></div>' +
+    '<div class="vl">' + moeda(totalItem(i)) + '</div>' +
+    '<div class="acoes">' +
+    (pode ? '<input type="date" id="saD_' + esc(i.id) + '" aria-label="' + (x.par ? 'Primeiro vencimento' : 'Vencimento') + '" title="' + (x.par ? 'Primeiro vencimento' : 'Vencimento') + '"><button class="btn pequeno primario" onclick="semAlertaDefinir(\'' + esc(i.id) + '\')">' + (x.par ? 'Definir 1º vencimento' : 'Definir vencimento') + '</button>' : '') +
+    (!x.par ? '<button class="btn pequeno" onclick="semAlertaPagar(\'' + esc(i.id) + '\')">✓ Já paguei</button>' : '') +
+    '<button class="btn pequeno" onclick="alertaIr(\'item\',\'' + esc(i.id) + '\')">Abrir</button></div></div>';
+}
+function semAlertaAplicar(i, d){
+  i.inicioPag = d;
+  if(itemParcelado(i)){ itemGarantirParcelas(i); itemSync(i); }
+}
+function semAlertaDefinir(id){
+  const el = document.getElementById('saD_' + id), d = el && el.value;
+  if(!d){ toast('Escolha a data de vencimento'); return; }
+  const i = D.itens.find(x => x.id === id); if(!i) return;
+  semAlertaAplicar(i, d); salvar(); alertaPosPago();
+  toast('Pronto — esse item vai avisar em ' + dataBR(d));
+}
+function semAlertaTodos(){
+  const d = (document.getElementById('saTodos') || {}).value;
+  if(!d){ toast('Escolha a data que vale para todos'); return; }
+  const L = itensSemAlerta().filter(x => x.sem);
+  if(!L.length) return;
+  L.forEach(x => semAlertaAplicar(x.i, d)); salvar(); alertaPosPago();
+  toast(L.length + (L.length > 1 ? ' itens passaram' : ' item passou') + ' a avisar em ' + dataBR(d));
+}
+function semAlertaPagar(id){ baixarPagamento('item', id, true); alertaPosPago(); }
 function alertaLinha(c, tipo){
   const h = hojeISO(), df = diasEntre(h, c.d);
   const quando = df === 0 ? 'vence hoje' : (df < 0 ? 'venceu há ' + (-df) + (df === -1 ? ' dia' : ' dias') + ' · ' + dataBR(c.d) : 'vence em ' + df + (df === 1 ? ' dia' : ' dias') + ' · ' + dataBR(c.d));
@@ -3578,6 +3635,14 @@ function alertaDesenhar(){
   if(a.atraso.length) h += '<div class="al-sec atraso">Vencidas e ainda em aberto · ' + moeda(a.atraso.reduce((s, c) => s + c.v, 0)) + '</div>' + a.atraso.map(c => alertaLinha(c, 'atraso')).join('');
   if(a.prox.length) h += '<div class="al-sec">Nos próximos 7 dias</div>' + a.prox.map(c => alertaLinha(c, 'prox')).join('');
   if(!h) h = '<p class="vazio" style="padding:22px">Tudo em dia. Quando algum pagamento vencer, ele aparece aqui e no sino lá em cima.</p>';
+  const sa = itensSemAlerta();
+  if(sa.length){
+    const semData = sa.filter(x => x.sem).length;
+    h += '<div class="al-sec sem">⚠ Sem aviso de vencimento · ' + sa.length + '</div>' +
+      '<p class="dica" style="margin:0 2px 8px">O sino só avisa quando o item tem data de vencimento. Estes itens de compra e mão de obra não estão pagos e não vão avisar — defina a data (ou marque como pago).</p>' +
+      (semData > 1 ? '<div class="sa-todos"><span class="dica" style="margin:0">Mesma data para os ' + semData + ' sem data:</span><input type="date" id="saTodos" aria-label="Data para todos"><button class="btn pequeno" onclick="semAlertaTodos()">Aplicar a todos</button></div>' : '') +
+      sa.map(semAlertaLinha).join('');
+  }
   corpo.innerHTML = h;
   if(tinha) corpo.querySelectorAll('.al-ck').forEach(e => { e.checked = marcados.has(e.dataset.k); });
   const nots = ('Notification' in window) ? Notification.permission : 'unsupported';
@@ -4560,6 +4625,8 @@ function salvarModal(){
   }
   if(ctx.tipo === 'nuvem'){
     if(document.getElementById('sbUrl')){
+      const colado = cfgDoTexto(vm('sbUrl'));
+      if(colado){ SB.url = limparUrlSb(colado.u); SB.key = String(colado.k).trim(); sbGravarCfg(); statusPadrao(); abrirNuvem(); toast('Projeto configurado — agora entre com e-mail e senha'); return; }
       const bruto = vm('sbUrl').trim(), k = vm('sbKey').trim();
       if(bruto.indexOf('@') > -1 && bruto.indexOf('/') < 0){ toast('Isso é um e-mail. Aqui vai o endereço do projeto, no formato https://xxxxxxxx.supabase.co — o e-mail fica para o próximo passo.'); return; }
       const u = limparUrlSb(bruto);
@@ -4895,6 +4962,17 @@ const SQL_NUVEM =
 'create policy "dono atualiza" on casa_projeto\n' +
 '  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);';
 
+function cfgDoTexto(t){
+  const m = String(t||'').match(/#cfg=([^\s&]+)/); if(!m) return null;
+  try{ const o = JSON.parse(atob(decodeURIComponent(m[1]))); return (o && o.u && o.k) ? o : null; }catch(e){ return null; }
+}
+function aplicarCfgHash(inicio){
+  const o = cfgDoTexto(location.hash); if(!o) return false;
+  SB.url = limparUrlSb(o.u); SB.key = String(o.k).trim(); SB.tok = ''; sbGravarCfg();
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => { toast('Projeto configurado — entre com e-mail e senha'); abrirNuvem(); }, inicio ? 700 : 50);
+  return true;
+}
 function linkCfg(){ return location.origin + location.pathname + '#cfg=' + encodeURIComponent(btoa(JSON.stringify({u:SB.url, k:SB.key}))); }
 function blocoLinkCfg(){
   if(!SB.url || !SB.key) return '';
@@ -5070,7 +5148,7 @@ function fecharGaveta(){ const l = document.getElementById('lateral'); if(l) l.c
 document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharGaveta(); });
 window.addEventListener('error', e => { try{ toast('Erro: ' + (e.message || 'desconhecido')); }catch(x){} });
 document.addEventListener('click', e => { const l = document.getElementById('lateral'); if(!e.target.isConnected) return; if(l && l.classList.contains('on') && !l.contains(e.target) && !e.target.closest('.bnav')) fecharGaveta(); });
-window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if(id && id !== pagAtual && acharPagina(id)) irPagina(id, false); });
+window.addEventListener('hashchange', () => { if(aplicarCfgHash(false)) return; const id = location.hash.slice(1); if(id && id !== pagAtual && acharPagina(id)) irPagina(id, false); });
 function subMenu(id){
   switch(id){
     case 'imovel': return n(D.valorImovel) ? moeda(D.valorImovel) : 'valor ainda não informado';
@@ -5558,8 +5636,7 @@ function tudo(){
   carregarAbertos();
   await carregar();
   tudo();
-  { const mc = location.hash.match(/^#cfg=(.+)$/);
-    if(mc){ try{ const o = JSON.parse(atob(decodeURIComponent(mc[1]))); if(o && o.u && o.k){ SB.url = limparUrlSb(o.u); SB.key = String(o.k).trim(); SB.tok = ''; sbGravarCfg(); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { toast('Projeto configurado — entre com e-mail e senha'); abrirNuvem(); }, 700); } }catch(e){} } }
+  aplicarCfgHash(true);
   { const h0 = location.hash.slice(1); irPagina(h0 && acharPagina(h0) ? h0 : 'ini', false); }
   const rv = document.getElementById('rodapeVersao');
   if(rv) rv.textContent = 'versão ' + VERSAO;
