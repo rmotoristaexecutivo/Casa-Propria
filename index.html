@@ -1072,7 +1072,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-29-c';
+const VERSAO = '2026-12-29-d';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2683,6 +2683,11 @@ function itensDoComodo(id){ return itensAtivos().filter(i=>i.comodoId===id); }
 function gastoComodo(id){ return itensDoComodo(id).reduce((s,i)=>s+totalItem(i),0); }
 
 /* Área do cômodo: usa a "área total" quando o cômodo não é um retângulo (ex.: terraço em L); senão largura × comprimento. */
+function areaManualLer(){
+  const el = document.getElementById('oArea'); if(!el || !el.dataset.manual) return 0;
+  const a = n(el.value), calc = n(vm('oLarg')) * n(vm('oComp'));
+  return (a && Math.abs(a - calc) > 0.005) ? a : 0;
+}
 function comodoAreaTotal(c){ return n(c.areaTotal) || ((n(c.larg) && n(c.comp)) ? n(c.larg) * n(c.comp) : 0); }
 function renderPlanta(){
   const h = D.comodos.map(c => {
@@ -4185,8 +4190,7 @@ function abrirComodo(id, voltando){
     '<div class="campo l2"><label>Nome do cômodo</label><input id="oNome" value="'+esc(c.nome)+'"></div>' +
     '<div class="campo"><label>Largura (m)</label><input class="mo" id="oLarg" inputmode="decimal" value="'+(n(c.larg)?numFmt(c.larg):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
     '<div class="campo"><label>Comprimento (m)</label><input class="mo" id="oComp" inputmode="decimal" value="'+(n(c.comp)?numFmt(c.comp):'')+'" oninput="areaComodo(); paredesResumo()"></div>' +
-    '<div class="campo l2"><label>Área calculada</label><input id="oArea" readonly></div>' +
-    '<div class="campo l2"><label>Área total (m²) — só se o cômodo não for retangular</label><input class="mo" id="oAreaTot" inputmode="decimal" value="'+(n(c.areaTotal)?numFmt(c.areaTotal,2):'')+'" placeholder="deixe vazio se for retangular" oninput="areaComodo()"></div>' +
+    '<div class="campo l4"><label>Área (m²) — calculada por largura × comprimento; edite se o cômodo não for retangular</label><div class="junto"><input class="mo" id="oArea" inputmode="decimal" value="'+(n(c.areaTotal) ? numFmt(c.areaTotal,2) : (n(c.larg) && n(c.comp) ? numFmt(n(c.larg)*n(c.comp),2) : ''))+'"'+(n(c.areaTotal) ? ' data-manual="1"' : '')+' placeholder="—" oninput="areaComodo(\'manual\')"><button class="btn pequeno" type="button" onclick="areaComodo(\'reset\')" title="Voltar a calcular por largura × comprimento">↺ Recalcular</button></div></div>' +
     (id && plAlvoItem(c) && !(n(c.larg) || n(c.comp)) ? '<div class="campo l4"><button class="btn" type="button" onclick="plPreencherComodo()">📐 Preencher com a planta: ' + numFmt(plAlvoItem(c).larg, 2) + ' × ' + (plAlvoItem(c).comp ? numFmt(plAlvoItem(c).comp, 2) : '?') + ' m</button></div>' : '') +
     '<div class="campo l2"><label>Orçamento planejado para o cômodo</label><input class="mo" id="oOrc" inputmode="decimal" value="'+(n(c.orcado)?numFmt(c.orcado):'')+'" placeholder="0,00" oninput="saldoComodo()"></div>' +
     '<div class="campo l2"><label>Gasto lançado até agora</label><input class="mo" id="oGasto" readonly></div>' +
@@ -4220,10 +4224,13 @@ function comodoAba(t, silencio){
   const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = (t === 'itens' || t === 'fotos') ? 'Concluir' : 'Salvar medidas';
   if(t === 'itens'){ const f = document.getElementById('ciProd'); if(f && !silencio) setTimeout(() => f.focus(), 40); }
 }
-function areaComodo(){
+function areaComodo(origem){
   const el = document.getElementById('oArea'); if(!el) return;
-  const l = n(vm('oLarg')), c = n(vm('oComp')), t = n(vm('oAreaTot'));
-  el.value = t ? numFmt(t, 2) + ' m² (área total informada)' : (l && c) ? numFmt(l * c, 2) + ' m²' : '—';
+  if(origem === 'manual'){ el.dataset.manual = '1'; return; }
+  if(origem === 'reset') delete el.dataset.manual;
+  if(el.dataset.manual) return;
+  const l = n(vm('oLarg')), c = n(vm('oComp'));
+  el.value = (l && c) ? numFmt(l * c, 2) : '';
 }
 function saldoComodo(){
   const o = document.getElementById('oSaldo'); if(!o) return;
@@ -4737,7 +4744,7 @@ function salvarModal(){
     else D.custos.push(Object.assign({id:uid()}, obj));
   }
   else if(ctx.tipo === 'comodo'){
-    const obj = {nome:vm('oNome'), larg:n(vm('oLarg')), comp:n(vm('oComp')), areaTotal:n(vm('oAreaTot')), orcado:n(vm('oOrc')), obs:vm('oObs'),
+    const obj = {nome:vm('oNome'), larg:n(vm('oLarg')), comp:n(vm('oComp')), areaTotal:areaManualLer(), orcado:n(vm('oOrc')), obs:vm('oObs'),
       pe:n(vm('oPe')), paredes:paredesLer().filter(p => p.nome || p.comp || p.alt || p.vaos || p.obs)};
     if(!obj.nome){ toast('Informe o nome do cômodo'); return; }
     if(ctx.id) Object.assign(D.comodos.find(x=>x.id===ctx.id), obj);
