@@ -980,7 +980,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
         <button class="btn pequeno" id="btnPlanta" onclick="abrirPlanta()" title="Preenche largura e comprimento dos cômodos com as cotas da planta de vendas">📐 Medidas da planta</button>
         <button class="btn pequeno" onclick="abrirComodo()">Novo cômodo</button>
       </div>
-      <div class="corpo"><div class="totais-reforma" id="totaisReforma"></div><div id="lavAviso"></div><div id="terAviso"></div><div id="mlAviso"></div><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
+      <div class="corpo"><div class="totais-reforma" id="totaisReforma"></div><div id="lavAviso"></div><div id="terAviso"></div><div id="mlAviso"></div><div id="ml2Aviso"></div><div id="nfAviso"></div><div id="plantaAviso"></div><div class="planta" id="planta"></div></div>
     </div>
 
     <div class="cartao" data-pg="produtos" style="--cc:var(--c5)">
@@ -1072,7 +1072,7 @@ table.rt thead{display:table-header-group} table.rt tr{break-inside:avoid}
    Estado
    ========================================================= */
 const CHAVE = 'casa-propria-v1';
-const VERSAO = '2026-12-29-d';
+const VERSAO = '2026-12-29-f';
 
 const COMODOS_PADRAO = ['Sala','Cozinha','Lavanderia','Quarto 1','Quarto 2','Banheiro','Terraço'];
 
@@ -2705,7 +2705,7 @@ function renderPlanta(){
       '</button>';
   }).join('');
   const faltam = D.comodos.filter(c => { const it = plAlvoItem(c); return it && it.larg && it.comp && !(n(c.larg) || n(c.comp)); }).length;
-  nfDesenharAviso(); lavDesenharAviso(); terDesenharAviso(); mlDesenharAviso(); totaisReformaDesenhar();
+  nfDesenharAviso(); lavDesenharAviso(); terDesenharAviso(); mlDesenharAviso(); ml2DesenharAviso(); totaisReformaDesenhar();
   const bp = document.getElementById('btnPlanta'); if(bp) bp.style.display = faltam ? '' : 'none';
   const av = document.getElementById('plantaAviso');
   if(av) av.innerHTML = faltam ? '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px"><span style="flex:1; min-width:220px">📐 <b>' + faltam + ' cômodo(s) sem medida.</b> Dá para preencher de uma vez com as cotas da planta do seu apartamento (Vivaz Prime, Torre 4, Final 08) — você confere antes de aplicar.</span><button class="btn primario" onclick="abrirPlanta()">Aplicar medidas da planta</button></div>' : '';
@@ -3141,7 +3141,7 @@ function renderResumo(){
 function opcoes(lista, sel){
   return '<option value=""></option>' + lista.map(o => '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>').join('');
 }
-const MODAL_COR = {entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)', total:'var(--c2)', ml:'var(--c5)'};
+const MODAL_COR = {ml2:'var(--c5)', entrada:'var(--c2)', custo:'var(--c4)', comodo:'var(--c3)', item:'var(--c5)', amortiz:'var(--c1)', cronograma:'var(--c6)', pasta:'var(--c5)', nuvem:'var(--c6)', planta:'var(--c3)', nf:'var(--c5)', total:'var(--c2)', ml:'var(--c5)'};
 function abrirModal(titulo, corpo, podeExcluir){
   const mdl = document.querySelector('#fundo .modal');
   if(mdl) mdl.style.setProperty('--mc', MODAL_COR[(ctx && ctx.tipo) || ''] || 'var(--acento)');
@@ -4145,6 +4145,106 @@ function aplicarML(){
   fecharModal(); mlExecutar(sel, data, venc);
 }
 
+/* =========================================================
+   Compra do Mercado Livre (01/01/2027) — materiais, ferramentas e banheiro, cartão 2x
+   ========================================================= */
+const ML2_ID = 'ml-2027-01-01', ML2_CARTAO = 333.59, ML2_FERR = 'Ferramentas e materiais';
+/* cm: 'ferr' = cômodo Ferramentas e materiais; senão regex de cômodo existente */
+const ML2_ITENS = [
+  {k:'ralo',   desc:'Ralo Click 15x15 inteligente inox, pop-up oculto, anti-odor', cm:'banheiro', cat:'Banheiro e metais', p:29.89, ck:1, juros:1},
+  {k:'deca',   desc:'Kit 2 acabamentos para registro quadrado de metal Deca prateado', cm:'banheiro', cat:'Banheiro e metais', p:52.62, ck:1},
+  {k:'supctl', desc:'Suporte para controle remoto, 3 compartimentos, cobre', cm:'sala', cat:'Decoração', p:null, ck:1},
+  {k:'gesso50',desc:'50 buchas de gesso 4–16 mm para drywall, com parafuso Phillips', cm:'ferr', cat:'Ferragens e fixação', p:32.48, ck:1},
+  {k:'dryfix', desc:'Kit 100 buchas Dryfix para gesso/forro drywall, com parafuso', cm:'ferr', cat:'Ferragens e fixação', p:29.47, ck:1},
+  {k:'pistola',desc:'Pistola de fixação Finca Pinos + 100 pinos de aço (drywall/concreto)', cm:'ferr', cat:'Ferramentas manuais e elétricas', p:null, ck:1},
+  {k:'fita',   desc:'Fita dupla face transparente — kit com 2 rolos de 3 m', cm:'ferr', cat:'Ferragens e fixação', p:null, ck:1}
+];
+function ml2Pendente(){ return !(D.imports && D.imports[ML2_ID]); }
+function ml2DesenharAviso(){
+  const el = document.getElementById('ml2Aviso'); if(!el) return;
+  if(!ml2Pendente()){ el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="aviso" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; background:color-mix(in srgb, var(--c5) 12%, var(--carta)); border-color:var(--c5)">' +
+    '<span style="flex:1; min-width:220px">🛒 <b>Compra do Mercado Livre de 01/01</b> (ralo, buchas, pistola…), os <b>chumbadores</b> e a <b>furadeira</b> — pronta para lançar. Falta só conferir os preços.</span>' +
+    '<button class="btn primario" onclick="abrirML2()">Conferir e lançar</button></div>';
+}
+function ml2Resumo(){
+  let soma = 0, falta = 0;
+  document.querySelectorAll('#mCorpo .ml2-lin').forEach(r => {
+    if(!r.querySelector('.ml2-ck').checked) return;
+    const v = n(r.querySelector('.ml2-p').value); if(v > 0) soma += v; else falta++;
+  });
+  const dif = r2(ML2_CARTAO - soma), el = document.getElementById('ml2Barra'); if(!el) return;
+  let msg;
+  if(falta) msg = '<span style="color:var(--c4, #d33)">Faltam <b>' + falta + '</b> preço(s). Já lançado: ' + moeda(soma) + ' — resta <b>' + moeda(dif) + '</b> para o(s) que falta(m).</span>';
+  else if(dif < -0.05) msg = '<span style="color:var(--c4, #d33)">Itens somam <b>' + moeda(soma) + '</b> — passa <b>' + moeda(-dif) + '</b> do que foi cobrado no cartão. Confira os preços.</span>';
+  else msg = '<span style="color:var(--c2)">Itens ' + moeda(soma) + ' · cartão ' + moeda(ML2_CARTAO) + ' · ' + (dif > 0.05 ? 'diferença <b>' + moeda(dif) + '</b> = juros, vai para o ralo' : '<b>bate certinho</b>') + '</span>';
+  el.innerHTML = msg;
+}
+function abrirML2(){
+  ctx = {tipo:'ml2', id:null};
+  const opts = (sel) => D.comodos.map(c => '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.nome) + '</option>').join('') + '<option value="__ferr"' + (sel === '__ferr' ? ' selected' : '') + '>' + (D.comodos.some(c => plNorm(c.nome).indexOf('ferrament') >= 0) ? '' : '➕ ') + ML2_FERR_TXT() + '</option>';
+  const achar = (cm) => { if(cm === 'ferr'){ const c = D.comodos.find(x => plNorm(x.nome).indexOf('ferrament') >= 0); return c ? c.id : '__ferr'; } const c = D.comodos.find(x => ML_COMODOS[cm].rx.test(plNorm(x.nome))); return c ? c.id : ''; };
+  let h = '<p class="dica" style="margin-top:0">Cartão Itaú final 0022, <b>2x</b>: R$ 61,95 + R$ 271,64 = <b>R$ 333,59</b>. Vencimento padrão: <b>25/01/2027</b>. Preencha o preço que falta nos itens; se o total passar do cartão, a diferença vira <b>juros no ralo</b>. Desmarque o que não comprou.</p>' +
+    '<div id="ml2Barra" style="position:sticky; top:0; z-index:5; margin-bottom:10px; font-size:13px; padding:10px 14px; border-radius:11px; background:var(--carta2); border:1px solid var(--linha)"></div>' +
+    '<div class="grade"><div class="campo l2"><label>1º vencimento do cartão</label><input type="date" id="ml2Venc" value="2027-01-25"></div></div>' +
+    '<h4 style="margin:14px 0 4px">Compra de 01/01 · cartão 2x</h4>';
+  ML2_ITENS.forEach(x => {
+    const cid = achar(x.cm);
+    h += '<div class="ml2-lin" data-k="' + x.k + '" style="padding:8px 0; border-top:1px dashed var(--linha)">' +
+      '<div style="display:flex; gap:9px; align-items:center"><input type="checkbox" class="ml2-ck" ' + (x.ck ? 'checked' : '') + ' onchange="ml2Resumo()" style="width:20px; height:20px; flex:none; margin:0"><span style="flex:1; font-size:13.5px">' + esc(x.desc) + '</span></div>' +
+      '<div style="margin:6px 0 0 29px; display:flex; gap:8px; flex-wrap:wrap; align-items:center"><input class="ml2-p" inputmode="decimal" placeholder="preço R$" value="' + (x.p != null ? String(x.p.toFixed(2)).replace('.', ',') : '') + '" oninput="ml2Resumo()" style="width:110px"><select class="ml2-room" style="flex:1; min-width:150px">' + opts(cid) + '</select></div></div>';
+  });
+  h += '<h4 style="margin:16px 0 4px">Furadeira · compra à parte (27/12) · cartão 3x</h4>' +
+    '<div class="ml2-fur" style="padding:8px 0; border-top:1px dashed var(--linha)"><div style="display:flex; gap:9px; align-items:center"><input type="checkbox" id="ml2FurCk" checked style="width:20px; height:20px; flex:none; margin:0"><span style="flex:1; font-size:13.5px">Furadeira de impacto 750 W 1/2" Bosch 127 V, com estojo, brocas e buchas (300 peças) — 3x R$ 171,63 = R$ 514,89</span></div>' +
+    '<div style="margin:6px 0 0 29px"><select id="ml2FurRoom" style="width:100%">' + opts(achar('ferr')) + '</select></div></div>';
+  h += '<h4 style="margin:16px 0 4px">Chumbadores · compra à parte (01/01) · cartão à vista 1x</h4>' +
+    '<div style="padding:8px 0; border-top:1px dashed var(--linha)"><div style="display:flex; gap:9px; align-items:center"><input type="checkbox" id="ml2AlvCk" checked style="width:20px; height:20px; flex:none; margin:0"><span style="flex:1; font-size:13.5px">100 chumbadores (50 M6 + 50 M8), ancoragem em concreto, dourado-escuro — 1x R$ 61,02</span></div>' +
+    '<div style="margin:6px 0 0 29px"><select id="ml2AlvRoom" style="width:100%">' + opts(achar('ferr')) + '</select></div></div>';
+  abrirModal('Lançar compras do Mercado Livre', h, false);
+  const bs = document.querySelector('#fundo .pe .btn.primario'); if(bs) bs.textContent = 'Lançar selecionados';
+  ml2Resumo();
+}
+function ML2_FERR_TXT(){ return ML2_FERR; }
+function ml2Aplicar(){
+  const venc = vm('ml2Venc') || '2027-01-25', linhas = [];
+  let falta = null, soma = 0;
+  document.querySelectorAll('#mCorpo .ml2-lin').forEach(r => {
+    if(!r.querySelector('.ml2-ck').checked) return;
+    const v = n(r.querySelector('.ml2-p').value);
+    if(!(v > 0)){ if(!falta) falta = r; return; }
+    soma += v; linhas.push({k:r.dataset.k, v:v, room:r.querySelector('.ml2-room').value});
+  });
+  if(falta){ toast('Preencha o preço dos itens marcados'); falta.scrollIntoView({block:'center'}); return; }
+  const dif = r2(ML2_CARTAO - soma);
+  if(dif < -0.05){ toast('Os itens passam do valor do cartão (' + moeda(-dif) + ') — confira os preços'); return; }
+  let ferrId = null;
+  const room = (val) => {
+    if(val !== '__ferr') return val;
+    if(!ferrId){ let c = D.comodos.find(x => plNorm(x.nome).indexOf('ferrament') >= 0); if(!c){ c = {id:uid(), nome:ML2_FERR, larg:'', comp:'', orcado:0, obs:'Ferramentas, buchas, parafusos e materiais de apoio da obra (não pertencem a um cômodo específico).'}; D.comodos.push(c); } ferrId = c.id; }
+    return ferrId;
+  };
+  const dataC = '2027-01-01'; let cont = 0, tot = 0;
+  const mk = (x, cid, v, q, data, extraObs) => {
+    const ref = ML2_ID + ':' + x.k; if(D.itens.some(i => i.nfRef === ref)) return;
+    const it = {id:uid(), comodoId:cid, categoria:x.cat, profissao:'', desc:x.desc, empresa:'Mercado Livre', contato:'', medida:0, unidade:'un', qtd:1, valorUnit:v, forma:'Cartão de crédito', parcelas:q, tipo:'',
+      status:'Comprado', pago:false, dataPago:'', desconto:0, data:data, inicioPag:venc, obs:'Mercado Livre ' + data.split('-').reverse().join('/') + ' — cartão final 0022 em ' + q + 'x' + (extraObs || ''), dim:{}, dimObs:'', nfRef:ref};
+    D.itens.push(it); if(q > 1) itemMigrar(it); cont++; tot += v;
+  };
+  linhas.forEach(l => {
+    const x = ML2_ITENS.find(a => a.k === l.k); if(!x) return;
+    const j = (x.juros && dif > 0.05) ? dif : 0;
+    mk(x, room(l.room), r2(l.v + j), 2, dataC, j ? ' (preço R$ ' + String(l.v.toFixed(2)).replace('.', ',') + ' + juros do cartão R$ ' + String(j.toFixed(2)).replace('.', ',') + ' da compra toda)' : '');
+  });
+  if(document.getElementById('ml2FurCk').checked){
+    mk({k:'furadeira', desc:'Furadeira de impacto 750 W 1/2" Bosch 127 V com estojo, brocas e buchas (300 peças)', cat:'Ferramentas manuais e elétricas'}, room(document.getElementById('ml2FurRoom').value), 514.89, 3, '2026-12-27', '; Compra #2000020462716318, entrega 30/12/2026');
+  }
+  if(document.getElementById('ml2AlvCk').checked){
+    mk({k:'alvenaria', desc:'100 chumbadores (50 M6 + 50 M8) ancoragem em concreto, dourado-escuro (50 conjuntos)', cat:'Ferragens e fixação'}, room(document.getElementById('ml2AlvRoom').value), 61.02, 1, dataC, '; Compra #2000016948325511, frete grátis');
+  }
+  D.imports = D.imports || {}; D.imports[ML2_ID] = true;
+  fecharModal(); salvar(); tudo(); toast(cont + ' lançamentos · ' + moeda(tot));
+}
+
 function aplicarPlanta(){
   const pe = n(vm('plPe')), geraP = cm('plParedes'); let cont = 0;
   document.querySelectorAll('#mCorpo .pl-lin').forEach(r => {
@@ -4687,6 +4787,7 @@ function salvarModal(){
   if(ctx.tipo === 'nf'){ aplicarNF(); return; }
   if(ctx.tipo === 'total'){ fecharModal(); return; }
   if(ctx.tipo === 'ml'){ aplicarML(); return; }
+  if(ctx.tipo === 'ml2'){ ml2Aplicar(); return; }
   if(ctx.tipo === 'pasta'){
     const u = vm('pLink').trim();
     if(u && !condLinkOk(u)){ toast('O link precisa começar com http:// ou https://'); return; }
